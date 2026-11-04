@@ -70,6 +70,15 @@ public static class NtsText
         return DecodeBig5Strict(nameBytes);
     }
 
+    /// <summary>Item.Dat name: bytes [1,21) reversed Big5.</summary>
+    public static string DecodeItemName(ReadOnlySpan<byte> rec370)
+    {
+        if (rec370.Length < 21)
+            return string.Empty;
+
+        return DecodeReversedBig5(rec370.Slice(1, 20));
+    }
+
     /// <summary>Forward fixed Big5 field (Scene.Dat name +4..+23).</summary>
     public static string DecodeFixedBig5(ReadOnlySpan<byte> field)
     {

@@ -23,6 +23,18 @@ public readonly record struct SkillRecord(
     int P32,
     int TargetParam);
 
+public readonly record struct ItemRecord(
+    int Id,
+    string Name,
+    int Category,
+    int EquipSlot,
+    int Effect1Code,
+    int Effect1Value,
+    int Effect2Code,
+    int Effect2Value,
+    int IconGroup,
+    int IconId);
+
 public sealed record ResolvedContent(
     int AreaId,
     string SceneName,
