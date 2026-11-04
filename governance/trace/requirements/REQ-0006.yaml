@@ -1,0 +1,16 @@
+id: REQ-0006
+title: 主面板与真装备窗（C1）
+module: MOD-UI
+status: active
+priority: high
+description_zh: >
+  走图提供 main_Status 属性与入口；Item.Dat / item*.BMg 驱动 ItemEquipCatalog；
+  内存背包 + form_Equip 换装；快捷键与角落钮开关。
+acceptance:
+  - ItemTable 抽样字段与 §04.1 一致
+  - 运行时不再仅依赖 StubEquipCatalog
+  - 主面板可 C / 角落钮开关；Esc 关顶层窗
+  - 至少一次真物品换装反映到 EffectiveStats
+  - TEST-0008 覆盖表/目录/背包/图标失败路径
+tests:
+  - TEST-0008

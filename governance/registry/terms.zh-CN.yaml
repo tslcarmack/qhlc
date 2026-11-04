@@ -69,3 +69,24 @@ terms:
     name_zh: 皮肤按钮
     identifier_en: SkinButton
     forbidden_aliases: []
+
+  - concept: item_table
+    name_zh: 物品表
+    identifier_en: ItemTable
+    forbidden_aliases: []
+
+  - concept: item_equip_catalog
+    name_zh: 物品装备目录
+    identifier_en: ItemEquipCatalog
+    forbidden_aliases: []
+
+  - concept: player_inventory
+    name_zh: 玩家背包
+    identifier_en: PlayerInventory
+    forbidden_aliases:
+      - 仓库
+
+  - concept: main_status
+    name_zh: 主面板
+    identifier_en: MainStatus
+    forbidden_aliases: []
