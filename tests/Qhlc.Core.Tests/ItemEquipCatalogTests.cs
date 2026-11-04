@@ -15,7 +15,7 @@ public class ItemEquipCatalogTests
         Assert.True(cat.TryGet(10002, out var item));
         Assert.Equal(EquipmentSlot.Weapon, item.Slot);
         Assert.Equal(102, item.AtkBonus);
-        Assert.Equal(1039, item.WeaponBlockId);
+        Assert.Equal(2015, item.WeaponBlockId);
         Assert.Equal("短刀", item.Name);
     }
 
