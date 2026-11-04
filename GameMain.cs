@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Qhlc.Core.Nts;
+using Qhlc.Core.Nts.Tables;
 using Qhlc.Core.Public;
 using Qhlc.Inventory.Public;
 using Qhlc.World.Public;
@@ -28,7 +30,8 @@ public partial class GameMain : Node2D
 
     public string AssetsRoot { get; private set; } = "";
     public ResolvedContent? ResolvedContent { get; private set; }
-    public IEquipCatalog EquipCatalog { get; } = new StubEquipCatalog();
+    public IEquipCatalog EquipCatalog { get; private set; } = new StubEquipCatalog();
+    public PlayerInventory PlayerInventory { get; private set; } = new();
 
     private WorldSession? _stashedWorldSession;
 
@@ -99,6 +102,19 @@ public partial class GameMain : Node2D
             return;
         }
 
+        try
+        {
+            var items = ItemTable.Load(AssetsRoot);
+            EquipCatalog = new ItemEquipCatalog(items);
+            PlayerInventory = new PlayerInventory(BuildSeedItemIds(items, (ItemEquipCatalog)EquipCatalog));
+        }
+        catch (Exception ex)
+        {
+            GD.PrintErr($"Item.Dat load failed, using StubEquipCatalog: {ex.Message}");
+            EquipCatalog = new StubEquipCatalog();
+            PlayerInventory = new PlayerInventory();
+        }
+
         ChangeState(SliceGameState.Login);
     }
 
@@ -124,6 +140,7 @@ public partial class GameMain : Node2D
         world.AssetsRoot = AssetsRoot;
         world.ResolvedContent = ResolvedContent;
         world.EquipCatalog = EquipCatalog;
+        world.PlayerInventory = PlayerInventory;
         world.RestoredSession = _stashedWorldSession;
         _stashedWorldSession = null;
         AttachStateRoot(world);
@@ -174,6 +191,44 @@ public partial class GameMain : Node2D
 
         message = "";
         return true;
+    }
+
+    private static IEnumerable<int> BuildSeedItemIds(
+        IReadOnlyList<ItemRecord> items,
+        ItemEquipCatalog catalog)
+    {
+        var ids = new List<int>();
+
+        void TryAdd(int id)
+        {
+            if (!ItemTable.TryGet(items, id, out _))
+                return;
+            if (!catalog.TryGet(id, out _))
+                return;
+            if (ids.Contains(id))
+                return;
+            ids.Add(id);
+        }
+
+        TryAdd(10002);
+        TryAdd(10003);
+
+        for (var slot = 1; slot <= 6; slot++)
+        {
+            foreach (var row in items)
+            {
+                if (row.EquipSlot != slot)
+                    continue;
+                if (!catalog.TryGet(row.Id, out _))
+                    continue;
+                if (ids.Contains(row.Id))
+                    continue;
+                ids.Add(row.Id);
+                break;
+            }
+        }
+
+        return ids;
     }
 
     private void PrintResolvedContent(ResolvedContent content)
