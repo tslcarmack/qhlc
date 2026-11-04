@@ -36,7 +36,7 @@ documentation:
   - docs/superpowers/plans/2026-11-04-main-status-equip-c1.md
 recovery:
   rollback: code_only
-  notes: ""
+  notes: Godot manual_review pending; hand-test checklist in .superpowers/sdd/task-9-report.md
 approvals:
   implementer: self
   reviewer: optional
