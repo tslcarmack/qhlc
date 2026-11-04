@@ -7,4 +7,5 @@ public enum EquipmentSlot
     Head = 2,
     Shoes = 3,
     Accessory = 4,
+    Wrist = 5,
 }
