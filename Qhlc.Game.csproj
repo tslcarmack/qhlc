@@ -11,6 +11,7 @@
     <Compile Include="scenes\ui\SkinWindow.cs" />
     <Compile Include="scenes\ui\SkinButton.cs" />
     <Compile Include="scenes\ui\MainStatusController.cs" />
+    <Compile Include="scenes\ui\EquipFormController.cs" />
     <Compile Include="scenes\ui\WorldHudController.cs" />
     <Compile Include="scenes\world\ActorView.cs" />
     <Compile Include="scenes\world\PlayerPathDriver.cs" />

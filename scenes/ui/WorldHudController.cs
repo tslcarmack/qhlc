@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
 using Godot;
+using Qhlc.Core.Nts.Tables;
+using Qhlc.Core.Public;
 using Qhlc.Inventory.Public;
 using Qhlc.Player.Public;
 
@@ -75,9 +78,56 @@ public partial class WorldHudController : CanvasLayer
 
     private void OpenEquip()
     {
-        GD.Print("WorldHud: OpenEquip (Task 8)");
+        EnsureEquipForm();
+        if (_equip is null)
+            return;
+
+        _equip.Player = Player;
+        _equip.Inventory = Inventory;
+        _equip.Catalog = Catalog;
+        _equip.AssetsRoot = AssetsRoot;
+        _equip.Show();
+        _equip.MoveToFront();
+        _equip.RefreshSlots();
+    }
+
+    private void EnsureEquipForm()
+    {
+        if (_equip is not null)
+            return;
+
+        var packed = GD.Load<PackedScene>("res://scenes/ui/form_Equip.tscn");
+        _equip = packed.Instantiate<EquipFormController>();
+        _equip.Player = Player;
+        _equip.Inventory = Inventory;
+        _equip.Catalog = Catalog;
+        _equip.AssetsRoot = AssetsRoot;
+        _equip.ItemRows = LoadItemRows();
+        _equip.Equipped = () =>
+        {
+            _status?.Refresh();
+            OnEquipChanged?.Invoke();
+        };
+        AddChild(_equip);
+        _equip.Hide();
+    }
+
+    private IReadOnlyList<ItemRecord>? LoadItemRows()
+    {
+        if (string.IsNullOrEmpty(AssetsRoot))
+        {
+            GD.Print("WorldHud: no AssetsRoot; item table/icons skipped");
+            return null;
+        }
+
+        try
+        {
+            return ItemTable.Load(AssetsRoot);
+        }
+        catch (Exception ex)
+        {
+            GD.Print($"WorldHud: ItemTable load failed: {ex.Message}");
+            return null;
+        }
     }
 }
-
-// Task 8: full implementation moves to EquipFormController.cs
-public partial class EquipFormController : SkinWindow;

@@ -1,35 +1,33 @@
-# Task 8 Report: Player / World 纯逻辑会话
+# Task 8 报告：form_Equip 换装 UI
 
-## 状态
+## Status
 
-**完成** — `PlayerMoverTests` 2/2 通过；`Qhlc.World` 编译通过。
+**完成** — 装备窗六槽 + 背包候选列表；`EquipSwap.TryEquipFromBag`；换装后刷新主面板属性并触发 `OnEquipChanged`（ActorView）。
 
-## 交付物
+## 变更
 
 | 文件 | 说明 |
-|---|---|
-| `src/Qhlc.Player/Public/PartyState.cs` | 小队 Ally/Enemy NpcId 列表 |
-| `src/Qhlc.Player/Public/PlayerMover.cs` | 脚底像素 + 轴分离滑墙 `TryMove` |
-| `src/Qhlc.World/Public/WorldSession.cs` | `ResolvedContent` + `NtsMap` + 玩家/敌人坐标；`TryEncounter` / `MarkEncounterConsumed` |
-| `tests/Qhlc.Core.Tests/PlayerMoverTests.cs` | `TEST-0004`：阻挡不变、对角只滑可走轴 |
-| `tests/Qhlc.Core.Tests/Qhlc.Core.Tests.csproj` | 引用 `Qhlc.Player` |
+|------|------|
+| `scenes/ui/EquipFormController.cs` | 新建：槽位刷新、候选列表、图标（ItemIconResolver） |
+| `scenes/ui/WorldHudController.cs` | `OpenEquip` 懒加载 `form_Equip`；移除 stub partial |
+| `scenes/ui/form_Equip.tscn` | Content 下 6× `Slot_*` + `CandidateList`；脚本接 EquipFormController |
+| `Qhlc.Game.csproj` | 编译 EquipFormController |
 
-## 验证
+## 测试
 
-```text
-dotnet test tests/Qhlc.Core.Tests --filter PlayerMoverTests
-→ 2 passed
+```
+dotnet test tests/Qhlc.Core.Tests --filter TraceId=TEST-0008
+dotnet build Qhlc.Game.csproj
 ```
 
-## 设计要点
+TEST-0008：6 passed。Game 工程编译通过。
 
-- **移动**：先 X 后 Y，每步 `NtsMap.CanWalk(footPx, footPy)`；不可走则保留该轴（spec §5.1）。
-- **遇敌**：玩家 AABB 与 20×20 敌人占位相交且未 `MarkEncounterConsumed` 时 `TryEncounter` 为 true；开战后标记 consumed 防立刻重入。
+## Concerns
+
+- `form_Equip` / `CandidateList` 坐标为占位，需编辑器微调对齐皮肤。
+- `ItemTable.Load` 在 HUD 首次开装备窗时执行；缺 AssetsRoot 或表失败时仅名称、无图标，不崩溃。
+- Task 9：`check_all.ps1` + CHG `manual_review` 收尾。
 
 ## Commit
 
-`feat(player,world): movement and encounter session logic`
-
-## 变更单
-
-`CHG-0004`（scope 已含 player、world、tests）
+`feat(ui): form_Equip swap from memory bag`
