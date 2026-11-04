@@ -38,8 +38,25 @@ public static class ItemTable
                 rec, 93, 1, NtsRecordFields.ItemU8Key, NtsRecordFields.ItemBias);
             var iconId = (int)NtsRecordFields.ReadScrambled(
                 rec, 24, 2, NtsRecordFields.ItemU16Key, NtsRecordFields.ItemBias);
+            var pack1 = (int)NtsRecordFields.ReadScrambled(
+                rec, 50, 4, NtsRecordFields.ItemU32Key, NtsRecordFields.ItemBias);
+            var pack2 = (int)NtsRecordFields.ReadScrambled(
+                rec, 54, 4, NtsRecordFields.ItemU32Key, NtsRecordFields.ItemBias);
+            var pack3 = (int)NtsRecordFields.ReadScrambled(
+                rec, 58, 4, NtsRecordFields.ItemU32Key, NtsRecordFields.ItemBias);
+            var pack4 = (int)NtsRecordFields.ReadScrambled(
+                rec, 62, 4, NtsRecordFields.ItemU32Key, NtsRecordFields.ItemBias);
+            var pack5 = (int)NtsRecordFields.ReadScrambled(
+                rec, 66, 4, NtsRecordFields.ItemU32Key, NtsRecordFields.ItemBias);
+            var pack6 = (int)NtsRecordFields.ReadScrambled(
+                rec, 70, 4, NtsRecordFields.ItemU32Key, NtsRecordFields.ItemBias);
+            var pack7 = (int)NtsRecordFields.ReadScrambled(
+                rec, 74, 4, NtsRecordFields.ItemU32Key, NtsRecordFields.ItemBias);
+            var pack8 = (int)NtsRecordFields.ReadScrambled(
+                rec, 78, 4, NtsRecordFields.ItemU32Key, NtsRecordFields.ItemBias);
             list.Add(new ItemRecord(
-                id, name, category, equipSlot, e1c, e1v, e2c, e2v, iconGroup, iconId));
+                id, name, category, equipSlot, e1c, e1v, e2c, e2v, iconGroup, iconId,
+                pack1, pack2, pack3, pack4, pack5, pack6, pack7, pack8));
         }
 
         return list;

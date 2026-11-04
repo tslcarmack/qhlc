@@ -19,5 +19,8 @@ public class ItemTableTests
         Assert.Equal(102, knife.Effect1Value);
         Assert.Equal(0, knife.IconGroup);
         Assert.Equal(1013, knife.IconId);
+        Assert.Equal(533444444, knife.Pack7);
+        Assert.True(ItemTable.TryGet(rows, 10003, out var knife2));
+        Assert.Equal(551444444, knife2.Pack7);
     }
 }

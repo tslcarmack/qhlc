@@ -33,7 +33,15 @@ public readonly record struct ItemRecord(
     int Effect2Code,
     int Effect2Value,
     int IconGroup,
-    int IconId);
+    int IconId,
+    int Pack1,
+    int Pack2,
+    int Pack3,
+    int Pack4,
+    int Pack5,
+    int Pack6,
+    int Pack7,
+    int Pack8);
 
 public sealed record ResolvedContent(
     int AreaId,
