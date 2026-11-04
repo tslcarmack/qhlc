@@ -1,0 +1,15 @@
+id: REQ-0007
+title: 装备换装同步玩家外观
+module: MOD-PLAYER
+status: active
+priority: high
+description_zh: >
+  槽位 1..6 换装后走图外观更新；武器经 WeapBody；防具 Pack partial。
+  经 ActorView.RefreshAfterEquip 清缓存重绘；造型 7..11 不在范围。
+acceptance:
+  - WeapBody 哨兵格正确
+  - 至少 10002↔10003 换装后武器层块号变化并可合成
+  - RefreshAfterEquip 仍清缓存
+  - TEST-0009
+tests:
+  - TEST-0009

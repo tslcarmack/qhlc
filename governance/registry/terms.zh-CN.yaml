@@ -90,3 +90,13 @@ terms:
     name_zh: 主面板
     identifier_en: MainStatus
     forbidden_aliases: []
+
+  - concept: weap_body
+    name_zh: 武器体块表
+    identifier_en: WeapBody
+    forbidden_aliases: []
+
+  - concept: appearance_layers
+    name_zh: 外观层
+    identifier_en: AppearanceLayers
+    forbidden_aliases: []
