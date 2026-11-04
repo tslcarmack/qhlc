@@ -32,7 +32,7 @@ public static class NtsJma
     ];
 
     private static readonly Dictionary<string, JmaSet> SetCache = new(StringComparer.OrdinalIgnoreCase);
-    private static readonly Dictionary<(int BlockId, int Seq), SeqCanvas> SeqCanvasCache = new();
+    private static readonly Dictionary<(int BlockId, int Seq, int WeaponBlockId), SeqCanvas> SeqCanvasCache = new();
 
     /// <summary>
     /// Synthesize one composited frame for a whitelist block (e.g. 002:2000, parts 0–5 + weapon).
@@ -57,6 +57,29 @@ public static class NtsJma
         int frameIndex,
         out NtsRaster frame,
         out int originX,
+        out int originY) =>
+        TrySynthesizeFrame(
+            assetsRoot,
+            blockId,
+            seq,
+            frameIndex,
+            weaponBlockId: 0,
+            out frame,
+            out originX,
+            out originY);
+
+    /// <summary>
+    /// Synthesize with optional weapon block override (<paramref name="weaponBlockId"/> &gt; 0 loads
+    /// <c>NNNw.jma</c> from weapon family, independent of body whitelist family).
+    /// </summary>
+    public static bool TrySynthesizeFrame(
+        string assetsRoot,
+        int blockId,
+        int seq,
+        int frameIndex,
+        int weaponBlockId,
+        out NtsRaster frame,
+        out int originX,
         out int originY)
     {
         frame = null!;
@@ -73,7 +96,7 @@ public static class NtsJma
             return false;
 
         var familyPrefix = family.ToString("D3");
-        if (!TryGetOrBuildSeqCanvas(jmaDir, familyPrefix, blockId, seq, out var canvas))
+        if (!TryGetOrBuildSeqCanvas(jmaDir, familyPrefix, blockId, seq, weaponBlockId, out var canvas))
             return false;
 
         var layers = new List<LayerDraw>();
@@ -83,7 +106,18 @@ public static class NtsJma
             TryAddLayer(jmaDir, familyPrefix, suffix, blockNum, seq, frameIndex, layers);
         }
 
-        TryAddLayer(jmaDir, familyPrefix, "w", blockId, seq, frameIndex, layers);
+        if (weaponBlockId > 0)
+        {
+            var weaponFamily = weaponBlockId / 1000;
+            if (weaponFamily >= 1 && weaponFamily <= 999)
+            {
+                var weaponPrefix = weaponFamily.ToString("D3");
+                TryAddLayer(jmaDir, weaponPrefix, "w", weaponBlockId, seq, frameIndex, layers);
+            }
+        }
+        else
+            TryAddLayer(jmaDir, familyPrefix, "w", blockId, seq, frameIndex, layers);
+
         if (layers.Count == 0)
             return false;
 
@@ -102,7 +136,15 @@ public static class NtsJma
     /// <summary>
     /// Frame count for a whitelist block at the given sequence slot (max across body/weapon layers).
     /// </summary>
-    public static bool TryGetSeqFrameCount(string assetsRoot, int blockId, int seq, out int frameCount)
+    public static bool TryGetSeqFrameCount(string assetsRoot, int blockId, int seq, out int frameCount) =>
+        TryGetSeqFrameCount(assetsRoot, blockId, seq, weaponBlockId: 0, out frameCount);
+
+    public static bool TryGetSeqFrameCount(
+        string assetsRoot,
+        int blockId,
+        int seq,
+        int weaponBlockId,
+        out int frameCount)
     {
         frameCount = 0;
         if (!JmaWhitelist.Contains(blockId))
@@ -126,7 +168,17 @@ public static class NtsJma
                 max = Math.Max(max, n);
         }
 
-        if (TryGetLayerFrameCount(jmaDir, familyPrefix, "w", blockId, seq, out var wn))
+        if (weaponBlockId > 0)
+        {
+            var weaponFamily = weaponBlockId / 1000;
+            if (weaponFamily >= 1 && weaponFamily <= 999)
+            {
+                var weaponPrefix = weaponFamily.ToString("D3");
+                if (TryGetLayerFrameCount(jmaDir, weaponPrefix, "w", weaponBlockId, seq, out var wn))
+                    max = Math.Max(max, wn);
+            }
+        }
+        else if (TryGetLayerFrameCount(jmaDir, familyPrefix, "w", blockId, seq, out var wn))
             max = Math.Max(max, wn);
 
         if (max <= 0)
@@ -199,9 +251,10 @@ public static class NtsJma
         string familyPrefix,
         int blockId,
         int seq,
+        int weaponBlockId,
         out SeqCanvas canvas)
     {
-        var key = (blockId, seq);
+        var key = (blockId, seq, weaponBlockId);
         lock (SeqCanvasCache)
         {
             if (SeqCanvasCache.TryGetValue(key, out canvas))
@@ -214,9 +267,9 @@ public static class NtsJma
         var maxB = int.MinValue;
         var any = false;
 
-        void ExpandLayer(string suffix, int blockNum)
+        void ExpandLayer(string layerFamilyPrefix, string suffix, int blockNum)
         {
-            var path = Path.Combine(jmaDir, $"{familyPrefix}{suffix}.jma");
+            var path = Path.Combine(jmaDir, $"{layerFamilyPrefix}{suffix}.jma");
             if (!File.Exists(path) || !TryLoadSet(path, out var set))
                 return;
             var blockName = $"{blockNum}.jmp";
@@ -240,8 +293,19 @@ public static class NtsJma
         }
 
         foreach (var (suffix, partIndex) in BodyLayers)
-            ExpandLayer(suffix, blockId + partIndex * 100);
-        ExpandLayer("w", blockId);
+            ExpandLayer(familyPrefix, suffix, blockId + partIndex * 100);
+
+        if (weaponBlockId > 0)
+        {
+            var weaponFamily = weaponBlockId / 1000;
+            if (weaponFamily >= 1 && weaponFamily <= 999)
+            {
+                var weaponPrefix = weaponFamily.ToString("D3");
+                ExpandLayer(weaponPrefix, "w", weaponBlockId);
+            }
+        }
+        else
+            ExpandLayer(familyPrefix, "w", blockId);
 
         if (!any)
         {

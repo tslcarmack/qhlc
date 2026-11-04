@@ -18,6 +18,7 @@ public sealed class ActorAnimator
 
     private string? _assetsRoot;
     private int _bodyBlockId;
+    private int _weaponBlockId;
 
     private NtsRaster? _cachedRaster;
     private int _cachedOriginX;
@@ -32,6 +33,7 @@ public sealed class ActorAnimator
     {
         _cachedRaster = null;
         _bodyBlockId = 0;
+        _weaponBlockId = 0;
         _animFrame = 0;
         _animClock = 0;
     }
@@ -62,9 +64,10 @@ public sealed class ActorAnimator
         out int originX,
         out int originY)
     {
-        var appearance = c.GetAppearanceBlocks();
+        var layers = c.GetAppearanceLayers();
         _assetsRoot = assetsRoot;
-        _bodyBlockId = appearance.BodyBlockId;
+        _bodyBlockId = layers.BodyBlockId;
+        _weaponBlockId = layers.WeaponBlockId;
         var blockId = _bodyBlockId;
         if (blockId <= 0
             || !NtsJma.TrySynthesizeFrame(
@@ -72,6 +75,7 @@ public sealed class ActorAnimator
                 blockId,
                 _animSeq,
                 _animFrame,
+                _weaponBlockId,
                 out var synthesized,
                 out var ox,
                 out var oy))
@@ -142,7 +146,7 @@ public sealed class ActorAnimator
     {
         if (_bodyBlockId <= 0
             || string.IsNullOrEmpty(_assetsRoot)
-            || !NtsJma.TryGetSeqFrameCount(_assetsRoot, _bodyBlockId, _animSeq, out var count)
+            || !NtsJma.TryGetSeqFrameCount(_assetsRoot, _bodyBlockId, _animSeq, _weaponBlockId, out var count)
             || count <= 0)
         {
             _animFrameCount = 1;
