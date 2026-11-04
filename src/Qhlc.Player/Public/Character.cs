@@ -56,13 +56,23 @@ public abstract class Character
         return s with { Atk = atk, Def = def, MaxHp = maxHp, Hp = hp };
     }
 
-    public AppearanceBlocks GetAppearanceBlocks()
+    private static readonly IReadOnlyDictionary<int, int> EmptyPartOverrides =
+        new Dictionary<int, int>();
+
+    public AppearanceLayers GetAppearanceLayers()
     {
-        var weapon = BodyBlockId;
+        var weaponBlockId = 0;
         if (Loadout.TryGet(EquipmentSlot.Weapon, out var wid)
             && _catalog.TryGet(wid, out var w) && w.WeaponBlockId > 0)
-            weapon = w.WeaponBlockId;
-        return new AppearanceBlocks(BodyBlockId, weapon);
+            weaponBlockId = w.WeaponBlockId;
+        return new AppearanceLayers(BodyBlockId, weaponBlockId, EmptyPartOverrides);
+    }
+
+    public AppearanceBlocks GetAppearanceBlocks()
+    {
+        var layers = GetAppearanceLayers();
+        var weapon = layers.WeaponBlockId > 0 ? layers.WeaponBlockId : BodyBlockId;
+        return new AppearanceBlocks(layers.BodyBlockId, weapon);
     }
 
     public virtual void TickBehavior(double dt) { }

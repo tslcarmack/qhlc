@@ -6,6 +6,8 @@ public sealed record EquipmentItem(
     string Name,
     EquipmentSlot Slot,
     int WeaponBlockId,
+    int Pack7,
+    int Pack8,
     int AtkBonus,
     int DefBonus,
     int HpBonus);

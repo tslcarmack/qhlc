@@ -105,7 +105,8 @@ public partial class GameMain : Node2D
         try
         {
             var items = ItemTable.Load(AssetsRoot);
-            EquipCatalog = new ItemEquipCatalog(items);
+            var weapBody = WeapBodyTable.Load(AssetsRoot);
+            EquipCatalog = new ItemEquipCatalog(items, weapBody);
             PlayerInventory = new PlayerInventory(BuildSeedItemIds(items, (ItemEquipCatalog)EquipCatalog));
         }
         catch (Exception ex)

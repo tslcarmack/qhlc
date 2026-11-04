@@ -1,3 +1,5 @@
+using Qhlc.Core.Nts;
+using Qhlc.Core.Nts.Tables;
 using Qhlc.Core.Public;
 
 namespace Qhlc.Inventory.Public;
@@ -8,6 +10,11 @@ public sealed class ItemEquipCatalog : IEquipCatalog
     private readonly Dictionary<int, EquipmentItem> _byId;
 
     public ItemEquipCatalog(IReadOnlyList<ItemRecord> rows)
+        : this(rows, weapBody: null)
+    {
+    }
+
+    public ItemEquipCatalog(IReadOnlyList<ItemRecord> rows, WeapBodyTable? weapBody)
     {
         var list = new List<EquipmentItem>();
         foreach (var r in rows)
@@ -15,7 +22,11 @@ public sealed class ItemEquipCatalog : IEquipCatalog
             if (!TryMapSlot(r.EquipSlot, out var slot))
                 continue;
             var (atk, def, hp) = MapEffects(r);
-            list.Add(new EquipmentItem(r.Id, r.Name, slot, WeaponBlockId: 0, atk, def, hp));
+            var weaponBlockId = weapBody is null
+                ? 0
+                : ItemAppearance.ResolveWeaponBlock(r.Pack7, weapBody);
+            list.Add(new EquipmentItem(
+                r.Id, r.Name, slot, weaponBlockId, r.Pack7, r.Pack8, atk, def, hp));
         }
 
         _byId = list.ToDictionary(i => i.Id);

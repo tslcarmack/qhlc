@@ -10,12 +10,12 @@ public class ItemEquipCatalogTests
     [Trait("TraceId", "TEST-0008")]
     public void ShortKnife_MapsToWeaponAtk102()
     {
-        var rows = ItemTable.Load(NtsPaths.ResolveAssetsRoot());
-        var cat = new ItemEquipCatalog(rows);
+        var root = NtsPaths.ResolveAssetsRoot();
+        var cat = new ItemEquipCatalog(ItemTable.Load(root), WeapBodyTable.Load(root));
         Assert.True(cat.TryGet(10002, out var item));
         Assert.Equal(EquipmentSlot.Weapon, item.Slot);
         Assert.Equal(102, item.AtkBonus);
-        Assert.Equal(0, item.WeaponBlockId);
+        Assert.Equal(1039, item.WeaponBlockId);
         Assert.Equal("短刀", item.Name);
     }
 

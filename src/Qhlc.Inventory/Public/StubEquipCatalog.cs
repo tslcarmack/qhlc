@@ -12,9 +12,9 @@ public sealed class StubEquipCatalog : IEquipCatalog
     {
         var list = new[]
         {
-            new EquipmentItem(DefaultSwordId, "Stub Blade", EquipmentSlot.Weapon, WeaponBlockId: 2000, AtkBonus: 5, DefBonus: 0, HpBonus: 0),
-            new EquipmentItem(TrialSwordId, "Trial Fang", EquipmentSlot.Weapon, WeaponBlockId: 2000, AtkBonus: 25, DefBonus: 0, HpBonus: 0),
-            new EquipmentItem(9100, "Stub Coat", EquipmentSlot.Body, WeaponBlockId: 0, AtkBonus: 0, DefBonus: 8, HpBonus: 20),
+            new EquipmentItem(DefaultSwordId, "Stub Blade", EquipmentSlot.Weapon, WeaponBlockId: 2000, Pack7: 0, Pack8: 0, AtkBonus: 5, DefBonus: 0, HpBonus: 0),
+            new EquipmentItem(TrialSwordId, "Trial Fang", EquipmentSlot.Weapon, WeaponBlockId: 2000, Pack7: 0, Pack8: 0, AtkBonus: 25, DefBonus: 0, HpBonus: 0),
+            new EquipmentItem(9100, "Stub Coat", EquipmentSlot.Body, WeaponBlockId: 0, Pack7: 0, Pack8: 0, AtkBonus: 0, DefBonus: 8, HpBonus: 20),
         };
         _items = list.ToDictionary(i => i.Id);
         All = list;
