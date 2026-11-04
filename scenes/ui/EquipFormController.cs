@@ -84,8 +84,10 @@ public partial class EquipFormController : SkinWindow
             return;
         }
 
+        var slot = _picking.Value;
         RefreshSlots();
         Equipped?.Invoke();
+        OnSlotPressed(slot);
     }
 
     private void TrySetIcon(Button btn, int itemId)

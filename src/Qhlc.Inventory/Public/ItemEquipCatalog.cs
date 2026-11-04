@@ -27,8 +27,7 @@ public sealed class ItemEquipCatalog : IEquipCatalog
     public bool TryGet(int itemId, out EquipmentItem item) =>
         _byId.TryGetValue(itemId, out item!);
 
-    public EquipmentItem? DefaultWeaponForNpc(int npcId) =>
-        All.FirstOrDefault(i => i.Slot == EquipmentSlot.Weapon);
+    public EquipmentItem? DefaultWeaponForNpc(int npcId) => null;
 
     public static bool TryMapSlot(int itemEquipSlot, out EquipmentSlot slot)
     {

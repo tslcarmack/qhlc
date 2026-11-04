@@ -20,6 +20,9 @@ public partial class WorldHudController : CanvasLayer
     private EquipFormController? _equip;
     private Button? _corner;
 
+    public bool SuppressesMapPathing =>
+        (_status is { Visible: true }) || (_equip is { Visible: true });
+
     public override void _Ready()
     {
         _corner = new Button { Text = "状态", Position = new Vector2(16, 16) };

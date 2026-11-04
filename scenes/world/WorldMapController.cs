@@ -39,6 +39,7 @@ public partial class WorldMapController : Node2D
 
     private ActorView? _playerView;
     private readonly PlayerPathDriver _pathDriver = new();
+    private WorldHudController? _hud;
 
     public override void _Ready()
     {
@@ -69,7 +70,7 @@ public partial class WorldMapController : Node2D
 
     private void SetupWorldHud()
     {
-        var hud = new WorldHudController
+        _hud = new WorldHudController
         {
             Player = _session?.Player,
             Inventory = PlayerInventory,
@@ -77,7 +78,7 @@ public partial class WorldMapController : Node2D
             AssetsRoot = AssetsRoot,
             OnEquipChanged = () => _playerView?.RefreshAfterEquip(_session!.Player),
         };
-        AddChild(hud);
+        AddChild(_hud);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -88,8 +89,11 @@ public partial class WorldMapController : Node2D
         if (@event is InputEventMouseButton { Pressed: true } mb
             && (mb.ButtonIndex == MouseButton.Left || mb.ButtonIndex == MouseButton.Right))
         {
-            ForwardMoveTargetFromMouse();
-            GetViewport().SetInputAsHandled();
+            if (!ShouldBlockMapPathing())
+            {
+                ForwardMoveTargetFromMouse();
+                GetViewport().SetInputAsHandled();
+            }
         }
     }
 
@@ -98,7 +102,8 @@ public partial class WorldMapController : Node2D
         if (_session is null || _playerView is null || _battleTriggered)
             return;
 
-        if (Input.IsMouseButtonPressed(MouseButton.Left) || Input.IsMouseButtonPressed(MouseButton.Right))
+        if ((Input.IsMouseButtonPressed(MouseButton.Left) || Input.IsMouseButtonPressed(MouseButton.Right))
+            && !ShouldBlockMapPathing())
             ForwardMoveTargetFromMouse();
 
         _pathDriver.TickMove(delta, _session);
@@ -112,6 +117,13 @@ public partial class WorldMapController : Node2D
         _pathDriver.ClearPath();
         _session.MarkEncounterConsumed();
         GetParent<GameMain>()?.EnterBattle();
+    }
+
+    private bool ShouldBlockMapPathing()
+    {
+        if (GetViewport().GuiGetHoveredControl() is not null)
+            return true;
+        return _hud is not null && _hud.SuppressesMapPathing;
     }
 
     private void ForwardMoveTargetFromMouse()

@@ -7,6 +7,8 @@
 custom_minimum_size = Vector2(320, 240)
 layout_mode = 3
 anchors_preset = 0
+offset_right = 320.0
+offset_bottom = 240.0
 script = ExtResource("1_u05an")
 
 [node name="Background" type="TextureRect" parent="." unique_id=773930945]
