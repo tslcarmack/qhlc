@@ -59,11 +59,25 @@ public partial class WorldMapController : Node2D
         try
         {
             BuildWorld(ResolvedContent);
+            SetupWorldHud();
         }
         catch (Exception ex)
         {
             GD.PrintErr($"WorldMap: build failed: {ex}");
         }
+    }
+
+    private void SetupWorldHud()
+    {
+        var hud = new WorldHudController
+        {
+            Player = _session?.Player,
+            Inventory = PlayerInventory,
+            Catalog = EquipCatalog ?? new StubEquipCatalog(),
+            AssetsRoot = AssetsRoot,
+            OnEquipChanged = () => _playerView?.RefreshAfterEquip(_session!.Player),
+        };
+        AddChild(hud);
     }
 
     public override void _UnhandledInput(InputEvent @event)

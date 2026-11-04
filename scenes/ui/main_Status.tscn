@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://g7cxmdm4toal"]
 
-[ext_resource type="Script" uid="uid://du8qaux630tfy" path="res://scenes/ui/SkinWindow.cs" id="1_u05an"]
+[ext_resource type="Script" path="res://scenes/ui/MainStatusController.cs" id="1_u05an"]
 [ext_resource type="Texture2D" uid="uid://w552g7rrqwgm" path="res://assets/menu/skins/white/main_Status_1.bmp" id="2_m8c1e"]
 
 [node name="SkinWindow" type="Control" unique_id=1788433915]
@@ -29,6 +29,38 @@ offset_top = 28.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="StatsLabel" type="Label" parent="Content"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 304.0
+offset_bottom = 28.0
+text = "HP --/--  ATK --  DEF --"
+
+[node name="BtnEquip" type="Button" parent="Content"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 40.0
+offset_right = 88.0
+offset_bottom = 68.0
+text = "装备"
+
+[node name="BtnBag" type="Button" parent="Content"]
+layout_mode = 0
+offset_left = 96.0
+offset_top = 40.0
+offset_right = 176.0
+offset_bottom = 68.0
+text = "背包"
+
+[node name="BtnPk" type="Button" parent="Content"]
+layout_mode = 0
+offset_left = 184.0
+offset_top = 40.0
+offset_right = 264.0
+offset_bottom = 68.0
+text = "PK"
 
 [node name="TitleBarHit" type="Control" parent="." unique_id=302469353]
 layout_mode = 1
