@@ -10,7 +10,6 @@ public partial class BattleFxPlayer
         int team, bool contact, double strikeSeconds)
     {
         var stages = program.Spawns;
-        if (program.Style == "TRollStone") return PlayRollStone(stages, caster, targets, team);
         var center = targets.Aggregate(Vector2.Zero, (total, point) => total + point) / targets.Count;
         if (program.Style == "TMagmaBomb")
         {
@@ -79,22 +78,7 @@ public partial class BattleFxPlayer
             foreach (var target in targets) AddParticle(stage, target, hit);
             return hit;
         }
-        if (program.Style == "TGoldShield")
-        {
-            var shield = stages.Single(s => s.Sprite == 10501);
-            AddParticle(stages.Single(s => s.Sprite == 10080), caster, 0);
-            AddParticle(shield, caster, 0.8, hold: 8 * shield.Interval / 1000.0);
-            var launch = 0.8 + 8 * shield.Interval / 1000.0;
-            var travel = FlightTime(caster, center);
-            foreach (var target in targets)
-            {
-                AddParticle(shield with { Mode = 3, First = 9, Interval = 30 }, target, launch, caster, travel);
-                AddParticle(shield with { First = 18 }, target, launch + travel);
-            }
-            return launch + travel;
-        }
         if (program.Style == "TBeacon") return PlayBeacon(stages, caster, team);
-        if (program.Style == "TDoom") return PlayDoom(stages, caster, center, targets);
         if (program.Style == "TSkill_14060") return PlayThunder(stages, caster, targets, team);
         if (program.Style == "poison")
         {
@@ -135,50 +119,6 @@ public partial class BattleFxPlayer
             else if (stage.Sprite == Vines) impact = start + 4 * stage.Interval / 1000.0;
             else if (flight > 0) impact = start + flight;
             start = Math.Max(impact, start + stage.Interval / 1000.0);
-        }
-        return impact;
-    }
-
-    // The two stone strips are opposite facings. One rolling object and its dust
-    // traverse the selected column, even when the player clicked the back row.
-    private double PlayRollStone(Spawn[] stages, Vector2 caster, IReadOnlyList<Vector2> targets, int team)
-    {
-        var seal = stages.Single(s => s.Sprite == 10080);
-        var stone = stages.Single(s => s.Sprite == (team == 0 ? 10057 : 10058));
-        var dust = stages.Single(s => s.Sprite == 10016);
-        var axis = BattleLayout.RowStep.Normalized() * (team == 0 ? -1 : 1);
-        var front = targets.MinBy(t => t.Dot(axis));
-        var back = targets.MaxBy(t => t.Dot(axis));
-        if (front != back) axis = (back - front).Normalized();
-        var margin = _textures[stone.Sprite].Texture.GetWidth() * 0.5f;
-        var start = front - axis * margin;
-        var end = back + axis * margin;
-        const double release = 0.8;
-        var travel = FlightTime(start, end, stone.PixelsPerMs);
-        AddParticle(seal, caster, 0);
-        AddParticle(stone, end, release, start, travel);
-        AddParticle(dust, end, release, start, travel);
-        // The battle model resolves both hits once, as the stone crosses the column.
-        return release + travel * 0.5;
-    }
-
-    // TDoom: slots at 0x625db5, 0x625ebd..0x626231 and 0x6262b1..0x626477.
-    private double PlayDoom(Spawn[] stages, Vector2 caster, Vector2 center, IReadOnlyList<Vector2> targets)
-    {
-        Spawn StripFor(int id) => stages.Single(s => s.Sprite == id);
-        AddParticle(StripFor(10080), caster, 0);
-        const double landing = 0.8 + 0.15;
-        foreach (var point in new[] { targets[0], center, targets[^1] }.Distinct())
-        {
-            AddParticle(StripFor(10057), point, 0.8, point + Vector2.Up * 150, 0.15);
-            AddParticle(StripFor(10016), point, landing);
-            AddParticle(StripFor(10008), point, landing);
-        }
-        const double impact = landing + 0.5 + 1;
-        foreach (var point in new[] { targets[0], targets[^1] }.Distinct())
-        {
-            AddParticle(StripFor(10103), point, landing);
-            AddParticle(StripFor(10121), point, impact, opacity: targets.Count == 1 ? 1 : 0.65f);
         }
         return impact;
     }

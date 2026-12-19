@@ -216,7 +216,8 @@ public partial class SkillPlaybackSmoke : Node
             var path = rock.To - rock.From;
             Require(path.X * (team == 0 ? -1 : 1) > 0 && rock.Start < impact && impact < rock.End,
                 "stone must roll from front to back during impact");
-            Require((dust.To - dust.From).IsEqualApprox(path) && dust.Start == rock.Start && dust.End == rock.End,
+            Require((dust.To - dust.From).Normalized().IsEqualApprox(path.Normalized()) && dust.Start == rock.Start &&
+                dust.Anchor == targets[0] && Math.Abs(dust.End - impact) < epsilon && rock.End > dust.End,
                 "dust and stone desynchronized");
             var origin = rock.Anchor - path;
             foreach (var target in targets)
@@ -374,6 +375,16 @@ public partial class SkillPlaybackSmoke : Node
             Require(One(10080).Anchor == caster && impact > 0.8 && events.Max(e => e.End) > impact, "charge or crossing missing");
             Require(events.Where(e => e.Sprite == 10016).Select(e => e.First).Distinct().Order().SequenceEqual(new[] { 3,5,7 }), "missing hoof trail");
         }
+        if (id == 11005)
+        {
+            var water = One(10046);
+            Require(events.Length == 1 && water.Anchor == targets[0] && water.Mode == 2 &&
+                ((water.To - targets[0]) * scale - new Vector2(0, -85)).Length() < 0.01,
+                "water column must grow from the target's feet");
+            Require(water.First == 1 && water.Last == 13 && water.IntervalMs == 80 &&
+                Math.Abs(water.Start - impact) < epsilon && Math.Abs(water.End - impact - 1.04) < epsilon,
+                "fountain strip or timing mismatch");
+        }
         if (id is 10006 or 10021)
         {
             var cracks = events.Where(e => e.Sprite == 10010).OrderBy(e => e.Start).ToArray();
@@ -404,9 +415,18 @@ public partial class SkillPlaybackSmoke : Node
         }
         if (id is >= 10016 and <= 10019)
         {
-            var reverse = events.Single(e => e.First == 4 && e.Last == 1);
-            Require(Math.Abs(reverse.Start - impact) < epsilon && events.Any(e => e.Sprite == 10171) &&
-                events.Any(e => e.Sprite == 10016 && Math.Abs(e.Start - impact) < epsilon), "rocky slam or ground missing");
+            var swings = events.Where(e => e.First == 4 && e.Last == 1).OrderBy(e => e.Start).ToArray();
+            Require(swings.Length == 3, "expected three rocky slams");
+            for (var i = 0; i < swings.Length; i++)
+            {
+                var at = swings[i].Start;
+                var first = 1 + i * (id == 10019 ? 2 : 1);
+                Require(Math.Abs(at - impact - i * (id == 10019 ? 0.7 : 0.8)) < epsilon &&
+                    events.Count(e => e.Sprite == 10171 && e.First == first && e.Last == first + 1 &&
+                        Math.Abs(e.Start - at) < epsilon) == (id == 10016 ? 1 : 2) &&
+                    events.Count(e => e.Sprite == 10016 && Math.Abs(e.Start - at) < epsilon) ==
+                        (id == 10016 ? 1 : id == 10019 ? 3 : 2), "rocky swing or ground layer missing");
+            }
         }
         if (id is >= 11016 and <= 11019 or >= 23011 and <= 23014)
         {
@@ -569,6 +589,101 @@ public partial class SkillPlaybackSmoke : Node
         }
     }
 
+    /// <summary>在己方分层与敌方整图上检查旋风转身、受击不中断、解除与倒地复位。</summary>
+    private void CheckWhirlwindStatus(string root, BattleFxPlayer fx)
+    {
+        foreach (var team in new[] { 0, 1 })
+        {
+            var unit = BattleUnit.Create(1, "target", team);
+            var actor = new BattleActorView(root, new(2000, 0, new Dictionary<int, int>(), team == 0 ? 0 : 1156), unit, fx);
+            AddChild(actor);
+            var status = actor.GetNode<BattleStatusView>("Statuses");
+            var wind = status.GetNode<Sprite2D>("Whirlwind");
+            var body = actor.SkillMotion.GetChild<Sprite2D>(0);
+            void Tick(double time)
+            {
+                actor.Tick(time, 0.05);
+                status._Process(0.05);
+            }
+
+            Tick(0);
+            var idle = body.Texture;
+            unit.Statuses[BattleStatus.Whirlwind] = 2;
+            actor.PlayAction(BattlePose.Hurt, 0.26);
+            var facings = new HashSet<Texture2D>();
+            for (var i = 0; i < 16; i++)
+            {
+                Tick(i * 0.05);
+                if (!wind.Visible || wind.Texture == null || body.Offset.Y >= 0 || fx.IsPlaying())
+                    throw new InvalidOperationException("Whirlwind stopped during a hit or held the action queue");
+                facings.Add(body.Texture);
+            }
+            if (facings.Count != 8) throw new InvalidOperationException($"Whirlwind team {team}: {facings.Count} facings");
+            unit.Statuses.Remove(BattleStatus.Whirlwind);
+            Tick(0.8);
+            if (wind.Visible || body.Offset != Vector2.Zero || body.Texture != idle)
+                throw new InvalidOperationException("Whirlwind did not release the actor");
+            unit.Statuses[BattleStatus.Whirlwind] = 1;
+            Tick(0.85);
+            if (!wind.Visible || wind.Frame != 0) throw new InvalidOperationException("Whirlwind did not restart");
+            unit.Hp = 0;
+            Tick(0.9);
+            if (wind.Visible || body.Offset != Vector2.Zero) throw new InvalidOperationException("Whirlwind survived defeat");
+            actor.Free();
+        }
+        GD.Print("Whirlwind status: PASS");
+    }
+
+    /// <summary>用真实人物帧检查湧泉的顶升、四段横摆、双向倒地和退水回落。</summary>
+    private void CheckFountain(string root, BattleFxPlayer fx, BattleSkill skill)
+    {
+        foreach (var team in new[] { 0, 1 })
+        {
+            var unit = BattleUnit.Create(1, "target", team);
+            var target = new BattleActorView(root, new(2000, 0, new Dictionary<int, int>(), team == 0 ? 0 : 1156), unit, fx);
+            AddChild(target);
+            var slot = new Vector2(150, 70) * (team == 0 ? 1 : -1);
+            target.SetHome(slot);
+            target.Tick(0, 0);
+            var body = target.SkillMotion.GetChild<Sprite2D>(0);
+            var idle = body.Texture;
+            var hits = 0;
+            var impact = fx.Play(skill, -slot, [slot], 1 - team, false, 0.3, () => hits++, views: [target]);
+            var clock = 0.0;
+            void Sample(double time, float x, float y)
+            {
+                var delta = impact + time - clock;
+                clock += delta;
+                fx._Process(delta);
+                target.Tick(clock, delta);
+                if (target.Position != slot || target.SkillMotion.Position.DistanceTo(new(x, y)) > 0.01 || hits != 1)
+                    throw new InvalidOperationException($"Fountain team={team} t={time}: {target.SkillMotion.Position}, hits={hits}");
+            }
+
+            Sample(0.15, 0, -54);
+            const double top = 118 / 360.0;
+            Sample(top + 1.0 / 6, 20, -118);
+            Sample(top + 2.0 / 6, 0, -118);
+            var left = body.Texture;
+            Sample(top + 3.0 / 6, -20, -118);
+            Sample(top + 3.5 / 6, -10, -118);
+            var right = body.Texture;
+            if (left == right || left == idle || right == idle)
+                throw new InvalidOperationException("Fountain must show both knockdown directions");
+            Sample(1.04, 0, -118);
+            Sample(1.14, 0, -46);
+            Sample(1.24, 0, 0);
+            if (body.Texture != (team == 0 ? left : right))
+                throw new InvalidOperationException("Fountain landed facing the wrong side");
+            Sample(2, 0, 0);
+            target.Tick(0, 0);
+            if (fx.IsPlaying() || target.Knockdown != null || body.Texture != idle)
+                throw new InvalidOperationException("Fountain did not release the target");
+            target.Free();
+        }
+        GD.Print("Fountain motion: PASS");
+    }
+
     public override void _Ready()
     {
         try
@@ -580,6 +695,9 @@ public partial class SkillPlaybackSmoke : Node
             var profiles = BattleProfiles.Load();
             var fx = new BattleFxPlayer(root);
             AddChild(fx);
+            CheckWhirlwindStatus(root, fx);
+            CheckFountain(root, fx, battle.Skills[11005]);
+            EarthReactionChecks.Run(this, root, fx, battle);
             CheckRandomSelection(fx, battle, profiles);
             using var strips = Godot.FileAccess.Open("res://.godot/skill-strips.csv", Godot.FileAccess.ModeFlags.Write);
             strips.StoreCsvLine(["id", "name", "visualId", "sprite", "frames", "frameSource", "intervalMs", "pixelsPerMs", "call"]);
@@ -664,6 +782,8 @@ public partial class SkillPlaybackSmoke : Node
                         if (!fx.IsPlaying() || notifications != 0 || !double.IsFinite(impact) || impact <= 0 || impact > 15)
                             throw new InvalidOperationException($"{row.Id}: invalid impact {impact}");
                         Validate(skill.PresentationId, team, caster, positions, fx.ActorScale, impact, events);
+                        if (skill.PresentationId is >= 10000 and <= 10034)
+                            EarthPlaybackChecks.Validate(skill.PresentationId, team, positions, impact, events, fx);
                         var audio = fx.Audio.Scheduled;
                         if (skill.PresentationId is 12002 or 12004 or 12005 or 12006 or 12007)
                         {
@@ -689,7 +809,7 @@ public partial class SkillPlaybackSmoke : Node
                                 !audio[0].File.Equals("WA0065.wav", StringComparison.OrdinalIgnoreCase))
                                 throw new InvalidOperationException("Fire dragon lost its launch, trajectory, bite or sound");
                         }
-                        if (skill.PresentationId is 10006 or 10021 or 12015)
+                        if (skill.PresentationId is 10006 or 10021 or 11005 or 12015)
                         {
                             var sword = skill.PresentationId == 10021;
                             var through = skill.PresentationId == 12015;
@@ -792,6 +912,13 @@ public partial class SkillPlaybackSmoke : Node
                             else fx._Process(impact - 0.00001);
                             if (notifications != 0) throw new InvalidOperationException($"{row.Id}: premature impact");
                             fx._Process(0.00002);
+                            if (skill.PresentationId is 10023 or 10032)
+                            {
+                                var elephants = fx.GetChildren().OfType<Sprite2D>().Where(s => s.Name.ToString().StartsWith("Elephant")).ToArray();
+                                var war = skill.PresentationId == 10032;
+                                if (elephants.Length != (war ? 17 : 9) || elephants.Count(s => s.Visible && s.Texture != null) < (war ? 16 : 9))
+                                    throw new InvalidOperationException($"{row.Id}: missing elephant model at crossing");
+                            }
                             if (notifications != 1) throw new InvalidOperationException($"{row.Id}: missed impact");
                             if (skill.PresentationId is 12015 or 12022 && fx.GetNodeOrNull<Sprite2D>("ThroughShadow") is not { Visible: true, Texture: not null })
                                 throw new InvalidOperationException("Missing Shadow2 under lifted target");
@@ -817,6 +944,7 @@ public partial class SkillPlaybackSmoke : Node
                         cues[1].At != impact || !cues[1].File.Equals("WB0011.wav", StringComparison.OrdinalIgnoreCase)))
                         failures.Add($"{row.Id}: wrong release or impact audio");
                     if (fx.HasNode("ArmyHorse0")) throw new InvalidOperationException("horse left after charge");
+                    if (fx.HasNode("Elephant0")) throw new InvalidOperationException("elephant left after charge");
                     if (skill.PresentationId == 10005 && fx.GetNode<Sprite2D>("ThrowStoneCart") is not { Visible: false, Texture: null })
                         throw new InvalidOperationException("Cart left on field after dust");
                     if (team != 0 || count != skill.TargetCount || formation != count) continue;

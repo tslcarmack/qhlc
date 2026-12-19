@@ -8,6 +8,8 @@
   <ItemGroup>
     <Compile Include="src\Qhlc.Game\**\*.cs" />
     <Compile Include="tests\godot\SkillPlaybackSmoke.cs" Condition="'$(Configuration)' == 'Debug'" />
+    <Compile Include="tests\godot\EarthPlaybackChecks.cs" Condition="'$(Configuration)' == 'Debug'" />
+    <Compile Include="tests\godot\EarthReactionChecks.cs" Condition="'$(Configuration)' == 'Debug'" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="src\Qhlc.Core\Qhlc.Core.csproj" />

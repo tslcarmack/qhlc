@@ -1,0 +1,11 @@
+id: REQ-0009
+title: 旋风状态下人物持续旋转并显示风圈
+module: MOD-COMBAT
+status: active
+priority: high
+description_zh: 旋风命中后，目标持续转身并被旋风包裹，状态解除时恢复正常显示。
+acceptance:
+  - 施法结束后风圈和人物继续循环，不阻塞后续回合。
+  - 状态到期、解除或角色倒地时停止循环，不改变血条、姓名与站位。
+tests:
+  - TEST-0011

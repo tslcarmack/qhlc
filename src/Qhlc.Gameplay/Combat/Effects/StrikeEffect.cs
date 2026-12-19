@@ -35,7 +35,7 @@ internal sealed class StrikeEffect(bool drain = false) : ISkillEffect
         {
             // A reflected hit is terminal: it cannot bounce between mirrors.
             c.Intercepted = true;
-            c.Deal(actor, damage, crit, HitKind.Reflect, "反彈");
+            c.Deal(actor, damage, crit, HitKind.Reflect, "反彈", target.Uid);
             return;
         }
         var lost = Math.Min(damage, target.Hp);

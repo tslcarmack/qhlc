@@ -13,8 +13,8 @@
 Godot 4.7 编辑器按 project.godot 所在目录查找同名程序集的工程文件，因此 [Qhlc.Game.csproj](../Qhlc.Game.csproj) 留在根目录。它编译 [src/Qhlc.Game](../src/Qhlc.Game) 中的脚本。场景树和播放配置仍在 scenes 下，脚本路径以 res://src/Qhlc.Game/ 开头。
 
 1. [GameMain](../src/Qhlc.Game/GameMain.cs) 在启动时校验资源，选择区域和角色，创建装备目录和背包。登录按钮触发 MountWorld。
-2. [WorldMapController](../src/Qhlc.Game/World/WorldMapController.cs) 调用 [WorldSessionFactory.Open](../src/Qhlc.Gameplay/World/Public/WorldSessionFactory.cs) 创建或恢复地图。PlayerPathDriver 推进移动，WorldSession 检查遇敌。进入战斗前，GameMain 保留会话，释放地图场景。地图敌人与战斗单位从 `Character.GetAppearanceLayers()` 取外观；`NpcBlockId>0` 时 Game 读 `001` 整图，否则按 `BodyBlockId` 分层。
-3. [BattleController](../src/Qhlc.Game/Combat/BattleController.cs) 用 [BattleEncounter](../src/Qhlc.Gameplay/Combat/Public/BattleEncounter.cs) 建立单位与原角色的对应关系。选招菜单和自动决策都向 Submit 提交 BattleAction。地图敌人与战斗单位从 `Character.GetAppearanceLayers()` 取外观；`NpcBlockId>0` 时 Game 读 `001` 整图，否则按 `BodyBlockId` 分层。
+2. [WorldMapController](../src/Qhlc.Game/World/WorldMapController.cs) 调用 [WorldSessionFactory.Open](../src/Qhlc.Gameplay/World/Public/WorldSessionFactory.cs) 创建或恢复地图。PlayerPathDriver 推进移动，WorldSession 检查遇敌。进入战斗前，GameMain 保留会话，释放地图场景。地图敌人与战斗单位从 `Character.GetAppearanceLayers()` 取外观；`NpcBlockId>0` 时 Game 读 `001` 整图，否则按 `BodyBlockId` 分层。整图 `DrawOffset` 相对 JMA 实体原点，视图再下移 29 像素落到脚底。
+3. [BattleController](../src/Qhlc.Game/Combat/BattleController.cs) 用 [BattleEncounter](../src/Qhlc.Gameplay/Combat/Public/BattleEncounter.cs) 建立单位与原角色的对应关系。选招菜单和自动决策都向 Submit 提交 BattleAction。地图敌人与战斗单位从 `Character.GetAppearanceLayers()` 取外观；`NpcBlockId>0` 时 Game 读 `001` 整图，否则按 `BodyBlockId` 分层。整图 `DrawOffset` 相对 JMA 实体原点，视图再下移 29 像素落到脚底。
 4. [Battle](../src/Qhlc.Gameplay/Combat/Public/Battle.cs) 先预览目标。BattleFxPlayer 启动 [SkillPlayback](../src/Qhlc.Game/Combat/Playback/SkillPlayback.cs)，到达命中点时回调 OnSkillImpact，控制器才调用 ExecuteAction 结算。多张图、多次音效可以共用一次命中。
 5. [HitPresenter](../src/Qhlc.Game/Combat/Feedback/HitPresenter.cs) 把 BattleStep 中的变化显示为血条、动作和数字。动作归位后继续下一指令。结束时 Complete 回写己方数值，MarkEncounterConsumed 防止回图后原地重复遇敌。
 

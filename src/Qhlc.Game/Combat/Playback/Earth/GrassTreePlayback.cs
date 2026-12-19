@@ -1,7 +1,7 @@
 namespace Qhlc.Game;
 
 /// <summary>复用跳斩动作，在到达目标时安排草木图层。</summary>
-internal class GrassTreePlayback(SkillContext cast) : EarthLeapPlayback(cast)
+internal class GrassTreePlayback(SkillContext cast) : LeapStrikePlayback(cast)
 {
     protected override double ScheduleStrike(double hit)
     {

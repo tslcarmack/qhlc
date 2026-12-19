@@ -9,6 +9,7 @@ namespace Qhlc.Game;
 public partial class BattleFxPlayer : Node2D
 {
     internal const int Ice = 10012, Wall = 10018, Vines = 10023, Boundary = 10007;
+    internal const int Whirlwind = 10017;
     internal Material LightMaterial => _additive.Material;
     internal float ActorScale => 1f;
     private sealed record Strip(Texture2D Texture, bool Solid, int DetectedFrames);
@@ -93,6 +94,7 @@ public partial class BattleFxPlayer : Node2D
         RegisterStatus(BattleStatus.IceWallSkill, Wall);
         RegisterStatus(10004, Vines);
         RegisterStatus(BattleStatus.BoundarySkill, Boundary);
+        RegisterStatus(13002, Whirlwind);
         LoadSprites(_statusStrips.Values);
     }
 
@@ -124,6 +126,27 @@ public partial class BattleFxPlayer : Node2D
 
     internal double? FirstFlightStart() => _particles.Where(p => p.Mode is 3 or 4 && p.From != p.To)
         .Min(p => (double?)(p.Start - _clock));
+
+    /// <summary>仅在结算完成后派发反应。普攻也走这里，不另开施法或清空正在播放的音效。</summary>
+    internal void PresentResults(IReadOnlyList<BattleHit> hits, IReadOnlyDictionary<int, BattleActorView> actors)
+    {
+        _active?.ResolveHits(hits, actors);
+        var reflected = false;
+        foreach (var hit in hits)
+        {
+            if (hit.MirrorOwnerId is not int uid || !actors.TryGetValue(uid, out var owner)) continue;
+            // 0x6c6d34/0x6c6d9b：受击时防守者的镜面固定在第 5 帧，保留 300 毫秒。
+            reflected = true;
+            if (StagesFor(10015).FirstOrDefault(s => s.Sprite == 10142) is not { } strip) continue;
+            var mirror = MirrorPlayback.Face(strip, owner.Team);
+            if (LoadSprites([mirror])) AddParticle(mirror with { First = 5, Last = 5, Interval = 300 }, owner.Position, 0);
+        }
+        if (reflected)
+        {
+            if (_active == null) Audio.Reset();
+            Audio.Reflect(_active?.HitAt ?? 0, !hits.Any(h => h.Kind == HitKind.Damage));
+        }
+    }
 
     /// <summary>以表现编号加载图层，连接命中回调并同步音效，返回命中延迟秒数。</summary>
     internal double Play(BattleSkill skill, Vector2 caster, IReadOnlyList<Vector2> targets, int team, bool contact, double strikeSeconds,
@@ -214,7 +237,7 @@ public partial class BattleFxPlayer : Node2D
 
     // 0x62fd24 launches the second volley only after all five stones arrive.
     // Keep the spread in field pixels even when the actor layer is scaled down.
-    private double PlayVolleys(Spawn[] stages, Vector2 caster, Vector2 primary, int team)
+    internal double PlayVolleys(Spawn[] stages, Vector2 caster, Vector2 primary, int team, List<double>? landings = null)
     {
         var scale = 1f / ActorScale;
         var along = new Vector2(-60, 30).Normalized() * (75 * scale);
@@ -243,6 +266,7 @@ public partial class BattleFxPlayer : Node2D
                 var rock = projectiles[Random.Shared.Next(projectiles.Length)] with { First = facing, Last = facing };
                 var travel = FlightTime(from, points[i], speed);
                 var arrival = start + travel;
+                landings?.Add(arrival);
                 AddParticle(rock, points[i], start, from, travel, scale: scale);
                 foreach (var layer in impacts) AddParticle(layer, points[i], arrival, scale: scale);
                 // The battle model resolves this skill once, on the primary hit.
@@ -296,13 +320,13 @@ public partial class BattleFxPlayer : Node2D
     {
         _clock += delta;
         if (!IsPlaying()) return;
-        Audio.Advance(delta);
         _particles.RemoveAll(p => _clock >= p.Start + p.Life);
         if (_active != null && _active.Advance(delta) && _particles.Count == 0)
         {
             _active.Cleanup();
             _active = null;
         }
+        Audio.Advance(delta);
         QueueRedraw();
         _additive.QueueRedraw();
     }
@@ -403,6 +427,18 @@ public partial class BattleFxPlayer : Node2D
 
     internal bool IsForming(int id, Vector2 anchor) => _particles.Any(p => p.Sprite == id && p.Anchor == anchor);
 
+    /// <summary>给常驻风圈绑定完整图条，返回每帧秒数。各目标独立选帧，不占用施法队列。</summary>
+    internal double BindWhirlwind(Sprite2D sprite)
+    {
+        if (!_textures.TryGetValue(Whirlwind, out var strip) || !_statusStrips.TryGetValue(Whirlwind, out var spawn))
+            return 0;
+        sprite.Texture = strip.Texture;
+        sprite.Vframes = spawn.Frames;
+        sprite.Position = Offset(spawn, strip.Texture.GetHeight() / spawn.Frames);
+        if (!strip.Solid) sprite.Material = LightMaterial;
+        return spawn.Interval / 1000.0;
+    }
+
     internal (Texture2D? Texture, Vector2 Offset) StatusFrame(int id, int team)
     {
         if (!_textures.TryGetValue(id, out var strip) || !_statusStrips.TryGetValue(id, out var spawn)) return default;
@@ -414,6 +450,7 @@ public partial class BattleFxPlayer : Node2D
             frame = new AtlasTexture { Atlas = texture, Region = new Rect2(0, height * (last - 1), texture.GetWidth(), height) };
             _statusFrames.Add(id, frame);
         }
-        return (frame, Offset(spawn, height) + (id == Wall ? WallShift(team) : Vector2.Zero));
+        var shift = id == Wall ? WallShift(team) : id == Boundary && team == 0 ? new Vector2(5, 0) : Vector2.Zero;
+        return (frame, Offset(spawn, height) + shift);
     }
 }

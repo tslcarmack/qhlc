@@ -1,4 +1,5 @@
 using Godot;
+using Qhlc.Combat.Public;
 using static Qhlc.Game.FxCatalog;
 
 namespace Qhlc.Game;
@@ -9,7 +10,7 @@ internal abstract class SkillPlayback(SkillContext context)
     protected SkillContext Cast { get; } = context;
     protected double Elapsed { get; private set; }
     /// <summary>从施法起点算起的结算时刻，单位为秒。</summary>
-    protected double HitAt { get; private set; }
+    protected internal double HitAt { get; private set; }
     /// <summary>允许结束动作的最早时刻，仍须等战场上的临时图层播完。</summary>
     protected double FinishAt { get; set; }
     internal double? ReleaseSound { get; private protected set; }
@@ -23,6 +24,30 @@ internal abstract class SkillPlayback(SkillContext context)
     /// <summary>到达命中时间后通知控制器执行本次指令。</summary>
     internal event Action? Impact;
     private bool _hit;
+    private HashSet<BattleActorView>? _damaged;
+    private readonly List<ImpactMotion> _motions = [];
+
+    /// <summary>安排一次身体反应，不另发伤害事件。位移与抬升均用战场像素。</summary>
+    protected void React(double at, double seconds, Vector2 displacement, float height, bool fall = false, int? index = null)
+    {
+        FinishAt = Math.Max(FinishAt, at + seconds);
+        for (var i = 0; i < Cast.Views.Count; i++)
+        {
+            if (index != null && index != i) continue;
+            _motions.Add(new ImpactMotion(Cast.Views[i], at, seconds, displacement * Cast.Scale, height * Cast.Scale, fall));
+        }
+    }
+
+    /// <summary>收窄到实际受伤者；闪避、护主、镜反弹不应使原目标被炸飞。独立回放无规则结算。</summary>
+    internal void ResolveHits(IReadOnlyList<BattleHit> hits, IReadOnlyDictionary<int, BattleActorView> actors)
+    {
+        _damaged = [];
+        foreach (var hit in hits)
+            if (hit.Kind == HitKind.Damage && hit.Amount > 0 && actors.TryGetValue(hit.Target, out var view))
+                _damaged.Add(view);
+    }
+
+    protected bool WasHit(BattleActorView target) => _damaged == null || _damaged.Contains(target);
 
     internal double Start() => HitAt = Schedule();
     /// <summary>安排图层和声音，返回相对施法起点的命中秒数。</summary>
@@ -32,12 +57,14 @@ internal abstract class SkillPlayback(SkillContext context)
     internal bool Advance(double delta)
     {
         Elapsed += delta;
-        Update();
         if (!_hit && Elapsed >= HitAt)
         {
             _hit = true;
             Impact?.Invoke();
         }
+        Update();
+        foreach (var motion in _motions)
+            if (WasHit(motion.Target)) motion.Sample(Elapsed);
         return _hit && Elapsed >= FinishAt;
     }
 
@@ -56,6 +83,7 @@ internal abstract class SkillPlayback(SkillContext context)
     internal virtual void Cleanup()
     {
         Impact = null;
+        foreach (var motion in _motions) motion.Clear();
         foreach (var view in Cast.Views)
             if (GodotObject.IsInstanceValid(view.SkillMotion)) view.SkillMotion.Transform = Transform2D.Identity;
     }

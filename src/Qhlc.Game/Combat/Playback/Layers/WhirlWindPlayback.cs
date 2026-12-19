@@ -9,6 +9,6 @@ internal class WhirlWindPlayback(SkillContext cast) : SkillPlayback(cast)
         const double launch = 0.8;
         ReleaseSound = launch;
         PlayImpactSound = false;
-        return Cast.Targets.Max(target => Fly(Cast.Strip(10017), Cast.Caster, target, launch));
+        return Cast.Targets.Max(target => Fly(Cast.Strip(BattleFxPlayer.Whirlwind), Cast.Caster, target, launch));
     }
 }

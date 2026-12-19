@@ -1,0 +1,25 @@
+id: CHG-0013
+title: 修正地系技能时间轴、目标动作和分段音效
+requirements: [REQ-0011]
+scope: [combat, tests]
+impact:
+  modules: [MOD-COMBAT]
+  apis: []
+  data_migration: false
+  manual_review: []
+acceptance:
+  - 陷阱按竹刺帧移动和复位目标。
+  - 地系技能按方向、阶段和目标生成图层与音效，不重复结算。
+  - 镜原位施放，反弹时按实际镜持有者显示镜面，普通反伤不触发镜面。
+  - 验证地裂、象阵、岩怪和连击的身体反应、星环与收尾复位。
+verification:
+  tests: [TEST-0013]
+  checks: [architecture, contracts, doc-language]
+documentation:
+  - docs/combat/skill-effects.zh-CN.md
+recovery:
+  rollback: code_only
+  notes: 不涉及数据迁移。
+approvals:
+  implementer: self
+  reviewer: optional

@@ -11,6 +11,7 @@ namespace Qhlc.Game;
 /// <summary>一个战斗单位的显示节点。维护站位、人物动作、血条和状态图层。己方按身体块分层合成；<c>NpcBlockId&gt;0</c> 时播放 001 整图。</summary>
 public partial class BattleActorView : Node2D
 {
+    /// <summary>战斗节点原点在脚底；JMA 实体原点在脚底下方 29 像素。</summary>
     private const int FootY = 29;
     private const double Fps = 10;
     private readonly string _root;
@@ -18,6 +19,12 @@ public partial class BattleActorView : Node2D
     private readonly Node2D _body = new();
     /// <summary>技能临时改变姿态的子节点，归位时恢复，不影响阵位。</summary>
     internal Node2D SkillMotion { get; } = new();
+    internal int Team => _unit.Team;
+    internal int Slot => _unit.Slot;
+    internal bool Alive => _unit.IsAlive;
+    internal void SetDazed(bool active) => _statuses.SetDazed(active);
+    /// <summary>击飞时由技能时间轴指定倒地方向和动作进度（秒），换向不重播起始帧。归位时清空。</summary>
+    internal (bool FaceRight, double Seconds)? Knockdown { get; set; }
     /// <summary>当前阵位在战场中的局部坐标，动作结束后角色回到这里。</summary>
     public Vector2 Home { get; private set; }
     private Vector2 _from, _destination;
@@ -34,6 +41,7 @@ public partial class BattleActorView : Node2D
     };
     private readonly BattleUnit _unit;
     private readonly Sprite2D _sprite;
+    private readonly BattleStatusView _statuses;
     private readonly ProgressBar _hp;
     private readonly Color _teamTint;
     /// <summary>实际取帧用的播放槽。NPC 缺槽回退后可能与 Tick 请求槽不同。</summary>
@@ -68,7 +76,8 @@ public partial class BattleActorView : Node2D
         _sprite = new Sprite2D { Centered = false, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
         _body.AddChild(SkillMotion);
         SkillMotion.AddChild(_sprite);
-        AddChild(new BattleStatusView(unit, fx));
+        _statuses = new BattleStatusView(unit, fx);
+        AddChild(_statuses);
         var name = new Label
         {
             Name = "UnitName",
@@ -189,10 +198,23 @@ public partial class BattleActorView : Node2D
         _poseTime -= delta;
         _elapsed += delta;
         var pose = !_unit.IsAlive ? (int)BattlePose.Down : _poseTime > 0 ? _pose
-            : _unit.Statuses.ContainsKey(BattleStatus.Whirlwind) ? (int)BattlePose.Airborne
             : _unit.Defending || _unit.CannotAct ? (int)BattlePose.Held : (int)BattlePose.Idle;
         var sequence = _duration > 0 && _unit.IsAlive ? _walk : pose + _unit.Team;
+        // 32/33 只有定身姿势。循环八方向站立槽表现转身，只抬高人物，不移动脚下阵位和头顶 UI。
+        var spinning = _statuses.InWhirlwind;
+        if (spinning)
+        {
+            var facing = (int)(clock * Fps) % JmaFacing.OffsetVectors.Length;
+            sequence = JmaFacing.StandSeqForWalkSeq(facing);
+        }
+        else if (_unit.IsAlive && Knockdown is { } fall)
+        {
+            pose = (int)BattlePose.Down;
+            sequence = pose + (fall.FaceRight ? 1 : 0);
+        }
+        _sprite.Offset = spinning ? Vector2.Up * 12 : Vector2.Zero;
         if (_requestedSequence != sequence) SetSequence(sequence);
+        if (!spinning && _unit.IsAlive && Knockdown is { } knockdown) _elapsed = knockdown.Seconds;
         // 缺槽回退后 _sequence 已是队伍待机 16+Team，循环按实际槽判断，避免请求姿势不是待机时播一次就停。
         var loopIdle = pose == 16 || (_usingNpcWholeImage && _sequence == 16 + _unit.Team);
         var next = _duration > 0 ? (int)(_travel * Fps) % _frames
@@ -233,8 +255,9 @@ public partial class BattleActorView : Node2D
     }
 
     /// <summary>
-    /// 按当前实际槽读取一帧并贴到精灵。NPC 整图用帧内 DrawOffset；分层合成仍用 <c>FootY=29</c>。
-    /// 单帧解码失败时保留上一帧，不隐藏角色。禁止把 <c>NpcBlockId</c> 送进分层合成。
+    /// 按当前实际槽读取一帧并贴到精灵。节点原点是脚底：<c>DrawOffset</c> 相对 JMA 实体原点，
+    /// 须再下移 <c>FootY=29</c> 才与分层合成同一套站位。单帧解码失败时保留上一帧，不隐藏角色。
+    /// 禁止把 <c>NpcBlockId</c> 送进分层合成。
     /// </summary>
     private void ApplyFrame()
     {
@@ -248,7 +271,8 @@ public partial class BattleActorView : Node2D
                 if (!NtsJma.TryReadNpcFrame(_root, _layers.NpcBlockId, _sequence, _frame, out var npcFrame))
                     return;
                 using var npcImage = Image.CreateFromData(npcFrame.Raster.Width, npcFrame.Raster.Height, false, Image.Format.Rgba8, npcFrame.Raster.Rgba);
-                frame = (ImageTexture.CreateFromImage(npcImage), new Vector2(npcFrame.OffsetX, npcFrame.OffsetY));
+                // DrawOffset 贴的是实体原点；战斗节点在脚底，与 002 一样把原点抬到 FootY。
+                frame = (ImageTexture.CreateFromImage(npcImage), new Vector2(npcFrame.OffsetX, FootY + npcFrame.OffsetY));
             }
             else
             {

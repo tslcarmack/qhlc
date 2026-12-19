@@ -7,6 +7,9 @@ public enum HitKind { Damage, Heal, Sp, Applied, Removed, Revive, Reflect, Block
 public sealed record BattleHit(int Target, int Amount, bool Critical = false, string? Status = null,
     HitKind Kind = HitKind.Damage, int SpDelta = 0, int? StatusId = null)
 {
+    /// <summary>镜反弹的防守者战斗编号。Target 仍是实际扣血者，其他反伤不带此值。</summary>
+    public int? MirrorOwnerId { get; init; }
+
     public string Text => string.Join(" ", new[] { Status, Critical ? "暴擊" : null,
         Amount == 0 ? null : (-Amount).ToString("+0;-0"), SpDelta == 0 ? null : $"SP {SpDelta:+0;-0}" }
         .Where(s => !string.IsNullOrEmpty(s)));

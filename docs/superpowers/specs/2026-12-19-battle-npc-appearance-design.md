@@ -125,13 +125,13 @@ Character.GetAppearanceLayers() ──► AppearanceLayers
 
 - 每个地图敌人使用与玩家同类的 `ActorView` + `ActorAnimator`。
 - `NpcBlockId>0`：站立用槽 `8–15`，行走用槽 `0–7`，朝向规则与现有 `JmaFacing` 一致。
-- NPC 锚点使用帧内 `DrawOffset`，不套用 `002` 族脚底上移 29 像素的约定。
+- NPC 锚点使用帧内 `DrawOffset`（相对 JMA 实体原点）。地图与战斗节点原点是脚底，因此与分层角色一样再下移视图的 `FootOffsetY`/`FootY`（29 像素）。直接把 `DrawOffset` 当脚底会使敌人浮空。
 - `WorldMapController._Process` 每帧 Tick 敌人视图。
 - 本期敌人 `Behavior` 保持待机，因此看到的是站立循环；行走槽必须能在 `Behavior` 变为行走时切过去。
 
 ### 3.5 战斗显示
 
-- `NpcBlockId>0` 时，`BattleActorView` 用 NPC 整图替换 `TrySynthesizeFrame`。
+- `NpcBlockId>0` 时，`BattleActorView` 用 NPC 整图替换 `TrySynthesizeFrame`。整图贴图位置为 `(DrawOffsetX, FootY + DrawOffsetY)`，与己方分层角色同一脚底原点。
 - 战斗序列仍为 `pose + Team`（己方偶槽、敌方奇槽）。位移仍用行走槽。
 - 目标槽无帧：改播该阵营战斗待机（`16 + Team`）。
 - 待机也失败：回退 `BodyBlockId=2000` 分层合成。

@@ -28,6 +28,17 @@ func _capture(name: String, count: int) -> void:
 	print("Battle capture: ", name, " ", count, " frames")
 	quit()
 
+# 视图节点原点是脚底；贴图底边应落在原点附近，允许动作抖动和 002 族 +29 后的余量。
+func _sprite_planted(sprite: Sprite2D, label: String) -> bool:
+	if sprite == null or sprite.texture == null:
+		_fail("Missing sprite for plant check: " + label)
+		return false
+	var foot_gap := sprite.position.y + sprite.texture.get_height()
+	if foot_gap < -8.0 or foot_gap > 16.0:
+		_fail("%s not planted on origin: foot gap %s" % [label, foot_gap])
+		return false
+	return true
+
 func _run() -> void:
 	var main = load("res://scenes/core/Main.tscn").instantiate()
 	root.add_child(main)
@@ -42,6 +53,15 @@ func _run() -> void:
 	if not main.has_node("WorldMap/Sorted/Player"):
 		_fail("Map not mounted")
 		return
+	var player_sprite = main.get_node("WorldMap/Sorted/Player/Sprite")
+	if not _sprite_planted(player_sprite, "Map player"):
+		return
+	var sorted = main.get_node("WorldMap/Sorted")
+	for child in sorted.get_children():
+		if str(child.name).begins_with("Enemy_"):
+			var enemy_sprites = child.find_children("*", "Sprite2D", true, false)
+			if enemy_sprites.is_empty() or not _sprite_planted(enemy_sprites[0], "Map " + str(child.name)):
+				return
 	main.EnterBattle()
 	await process_frame
 	await process_frame
@@ -79,8 +99,11 @@ func _run() -> void:
 		if floor_image and not floor_image.get_pixelv(Vector2i(actor.global_position - floor_rect.global_position)).a:
 			_fail("Actor outside battlefield: " + actor.name)
 			return
-		if not actor.find_children("*", "Sprite2D", true, false)[0].texture:
+		var sprites = actor.find_children("*", "Sprite2D", true, false)
+		if sprites.is_empty() or not sprites[0].texture:
 			_fail("Missing character sprite: " + actor.name)
+			return
+		if not _sprite_planted(sprites[0], str(actor.name)):
 			return
 		slots[actor.position] = true
 	if slots.size() != (20 if full else 5) or actors.size() != slots.size():
@@ -115,6 +138,12 @@ func _run() -> void:
 	names["flyfire"] = "飛燄劍"
 	names["firedragon"] = "狂龍噬日"
 	names["firedance"] = "炎之舞"
+	names["whirlwind"] = "旋風"
+	names["fountain"] = "湧泉"
+	names["mirror"] = "鏡"
+	names.merge({"trap":"陷阱", "horizontal":"橫掃千軍", "elephants":"驅象突", "war":"戰象衝鋒"})
+	names.merge({"quake":"地動破", "meteor":"流星鐵砲", "wolf":"狼星砲", "snake":"黑屠岩王殺"})
+	names.merge({"axe":"割天裂魂斧", "wave":"無間震波", "log":"擂木", "roll":"滾石"})
 	names["sunblade"] = "殛陽劍"
 	names.merge({"ragfire":"烈火", "fireball":"火球", "fwheel":"火輪"})
 	names.merge({"grasstree":"地牙", "earthsword":"地裂無雙劍"})
@@ -130,6 +159,7 @@ func _run() -> void:
 	var home = caster.position
 	var victim = field.get_node("Actor_1001")
 	var status = {"ice":"Frozen", "multiice":"Frozen", "wall":"IceWall", "roots":"Roots", "boundary":"Boundary"}.get(scenario)
+	if scenario == "whirlwind": status = "Whirlwind"
 	var recipient = caster if scenario in ["wall", "boundary"] else victim
 	if not _press(commands, "特技"):
 		_fail("Missing skills command")
@@ -137,10 +167,10 @@ func _run() -> void:
 	if "--all-skills" in args:
 		var family = {"voodoo":"暗系", "multiice":"其他", "twin":"風系", "light":"光系", "thunder":"其他", "ice":"水系"}.get(scenario,"地系")
 		if scenario.ends_with("phoenix") or scenario in ["beacon", "through", "flyfire", "bombpunch", "firedragon", "ragfire", "fireball", "fwheel", "contact", "firedance"]: family = "火系"
-		if scenario in ["watergod", "wall"]: family = "水系"
+		if scenario in ["watergod", "wall", "fountain"]: family = "水系"
 		if scenario == "sunblade": family = "火系"
 		if scenario == "basalt": family = "暗系"
-		if scenario == "middragon": family = "風系"
+		if scenario in ["middragon", "whirlwind"]: family = "風系"
 		if scenario == "midtiger": family = "光系"
 		if not _press(commands, family):
 			_fail("Missing family: " + family)
@@ -162,11 +192,14 @@ func _run() -> void:
 		await _capture(scenario, 180 if summon else (120 if scenario in ["doom", "thunder", "sand"] else 90))
 		return
 	var dash_lift = scenario in ["through", "firedragon"]
-	var leap = scenario in ["grasstree", "earthsword", "ragfire", "fwheel", "contact", "sunblade"] or dash_lift
+	var leap = scenario in ["grasstree", "earthsword", "fountain", "axe", "ragfire", "fwheel", "contact", "sunblade"] or dash_lift
 	await create_timer(0.13 if leap else 0.36).timeout
 	var distance = caster.position.distance_to(victim.position)
 	var close = scenario == "twin"
-	if not leap and ((close and distance > 75) or (not close and abs(caster.position.x) > 60)):
+	if scenario == "mirror" and caster.position != home:
+		_fail("Mirror caster stepped out of formation")
+		return
+	if not leap and scenario != "mirror" and ((close and distance > 75) or (not close and abs(caster.position.x) > 60)):
 		_fail("Unexpected cast position: %s" % caster.position)
 		return
 	if not fx.IsPlaying() or bars.map(func(bar): return bar.value) != before:
@@ -177,8 +210,20 @@ func _run() -> void:
 	var saw_shadow = false
 	var crossed_back = false
 	var exited_above = false
+	var lifted = false
+	var motion = victim.find_children("*", "Sprite2D", true, false)[0].get_parent()
+	var max_motion = 0.0
+	var star_frames = {}
+	var trap_stage = 0
 	for frame in 240:
 		await process_frame
+		max_motion = max(max_motion, motion.position.length())
+		if scenario == "mirror" and caster.position != home:
+			_fail("Mirror must be cast from home")
+			return
+		if scenario == "rocky" and motion.has_node("DizzyStars"):
+			var stars = motion.get_node("DizzyStars")
+			if stars.visible and stars.texture: star_frames[stars.frame] = true
 		if scenario == "sunblade":
 			if caster.position.y < -250: exited_above = true
 			if exited_above and abs(caster.position.distance_to(victim.position) - 50) < 1 and bars[0].value < before[0]: reached_target = true
@@ -197,7 +242,14 @@ func _run() -> void:
 		if dash_lift:
 			if caster.position.distance_to(victim.position) < 5: reached_target = true
 			if fx.has_node("ThroughShadow") and fx.get_node("ThroughShadow").visible: saw_shadow = true
-		if scenario in ["grasstree", "earthsword"]:
+		if scenario == "fountain" and is_equal_approx(motion.position.y, -118.0): lifted = true
+		if scenario == "trap":
+			if trap_stage == 0 and motion.position.x < -8 and motion.position.y < -24: trap_stage = 1
+			if trap_stage == 1 and motion.position.x > 14 and motion.position.y < -8 and bars[0].value == before[0]: trap_stage = 2
+			if trap_stage == 2 and motion.position == Vector2.ZERO and bars[0].value < before[0]: trap_stage = 3
+		if scenario == "axe" and (caster.position - victim.position).distance_to(Vector2(200, 110)) < 1 and bars[0].value < before[0]:
+			reached_target = true
+		if scenario in ["grasstree", "earthsword", "fountain"]:
 			var contact = caster.position - victim.position
 			if contact.distance_to(Vector2(53, 28)) < 1 and bars[0].value < before[0]: reached_target = true
 		if scenario == "bombpunch":
@@ -219,13 +271,25 @@ func _run() -> void:
 	if scenario == "flyfire" and (not crossed_back or hp_steps.size() != 1):
 		_fail("Fly-fire missed a side or resolved damage more than once")
 		return
+	if scenario == "fountain" and (not lifted or motion.position != Vector2.ZERO):
+		_fail("Fountain failed to lift the victim or release it after landing")
+		return
 	if leap and (not reached_target or hp_steps.size() != 1):
 		_fail("Leap missed contact or duplicated damage")
 		return
 	if (dash_lift or scenario == "contact") and (not saw_shadow or fx.get_node("ThroughShadow").visible):
 		_fail("Through shadow lifetime mismatch")
 		return
-	if scenario in ["throwstone", "firedance", "fireball"] and hp_steps.size() != 1:
+	if scenario == "rocky" and (star_frames.size() != 6 or motion.get_node("DizzyStars").visible):
+		_fail("Missing or lingering rocky stars")
+		return
+	if scenario in ["earthsword", "quake", "elephants", "war", "doom", "snake", "horizontal", "meteor", "wolf", "axe", "wave"] and (max_motion < 22 or motion.position != Vector2.ZERO):
+		_fail("Missing or lingering impact motion: %s %s" % [scenario, max_motion])
+		return
+	if scenario == "trap" and (trap_stage != 3 or motion.position != Vector2.ZERO):
+		_fail("Trap victim failed motion stage %d or did not return home" % trap_stage)
+		return
+	if scenario in ["trap", "rocky", "horizontal", "throwstone", "firedance", "fireball"] and hp_steps.size() != 1:
 		_fail("Expected a single HP change on the primary target")
 		return
 	if scenario == "sand" and hp_steps.size() != 1:
@@ -237,7 +301,11 @@ func _run() -> void:
 	if fx.IsPlaying() or caster.position != home:
 		_fail("Actor did not return home")
 		return
-	if status:
+	if scenario == "mirror":
+		if bars.map(func(bar): return bar.value) != before:
+			_fail("Mirror buff damaged an enemy")
+			return
+	elif status:
 		var sprite = recipient.get_node("Statuses/" + status)
 		if not sprite.is_visible_in_tree() or not sprite.texture or bars.map(func(bar): return bar.value) != before:
 			_fail("Missing persistent " + status)
@@ -245,7 +313,24 @@ func _run() -> void:
 		if scenario == "multiice" and not field.get_node("Actor_1002/Statuses/Frozen").is_visible_in_tree():
 			_fail("Second target missing freeze")
 			return
-	elif bars[0].value >= before[0] or (summon or scenario in ["army", "arrows", "voodoo", "light", "doom", "thunder", "beacon", "sand", "throwstone"]) != (bars[1].value < before[1]):
+		if scenario == "whirlwind":
+			var body = victim.find_children("*", "Sprite2D", true, false)[0]
+			var anchor = victim.position
+			for cycle in 2:
+				var frames = {}
+				var facings = {}
+				for tick in 30:
+					await process_frame
+					if not sprite.is_visible_in_tree() or victim.position != anchor or body.offset.y >= 0:
+						_fail("Whirlwind stopped or moved the target slot")
+						return
+					frames[sprite.frame] = true
+					facings[body.texture] = true
+				if frames.size() != 6 or facings.size() < 8 or fx.IsPlaying():
+					_fail("Whirlwind did not loop independently of the cast")
+					return
+	elif bars[0].value >= before[0] or (summon or scenario in ["army", "arrows", "voodoo", "light", "doom", "thunder", "beacon", "sand", "throwstone",
+			"horizontal", "elephants", "war", "meteor", "wolf", "snake"]) != (bars[1].value < before[1]):
 		_fail("Incorrect targets at impact")
 		return
 	print("Battle smoke: impact HP ", before, " -> ", bars.map(func(bar): return bar.value))

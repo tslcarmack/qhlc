@@ -2,10 +2,8 @@ using Godot;
 
 namespace Qhlc.Game;
 
-// Both attacks jump to selector 1 at distance 60 (0x6c7668), strike on
-// arrival, then start a 500ms recovery timer when the return jump begins.
-/// <summary>地系跳斩的出击与归位流程，命中图层由子类提供。</summary>
-internal abstract class EarthLeapPlayback(SkillContext cast) : SkillPlayback(cast)
+/// <summary>跃至目标前方挥击并跳回阵位。子类安排命中图层和回跳时刻。</summary>
+internal abstract class LeapStrikePlayback(SkillContext cast) : SkillPlayback(cast)
 {
     private Vector2 _contact;
     private double _returnAt, _returnDuration;
@@ -13,18 +11,21 @@ internal abstract class EarthLeapPlayback(SkillContext cast) : SkillPlayback(cas
 
     protected sealed override double Schedule()
     {
+        // 选点 1（0x6c7668）：距目标 60 战场像素，往返速度均为 720 像素/秒。
         _contact = Cast.Primary - (Cast.Forward * 60).Round() * Cast.Scale;
         double Travel(Vector2 point) => Math.Max(0.001, point.DistanceTo(_contact) / Cast.Scale / 720);
         var hit = Travel(Cast.Caster);
         _returnAt = ScheduleStrike(hit);
         _returnDuration = Travel(Cast.Home);
-        FinishAt = _returnAt + Math.Max(0.5, _returnDuration);
+        // 回跳起至少保留 500 毫秒恢复期；目标的落地动作可以更晚结束。
+        FinishAt = Math.Max(FinishAt, _returnAt + Math.Max(0.5, _returnDuration));
         return hit;
     }
 
+    /// <summary>按抵达时刻安排攻击，返回施法者开始回跳的时刻（秒）。</summary>
     protected abstract double ScheduleStrike(double hit);
 
-    protected sealed override void Update()
+    protected override void Update()
     {
         if (Cast.Actor is not { } actor) return;
         var back = Elapsed >= _returnAt;

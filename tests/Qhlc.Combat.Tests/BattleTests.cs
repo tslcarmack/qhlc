@@ -24,6 +24,23 @@ public class BattleTests
     }
 
     [Theory]
+    [Trait("TraceId", "TEST-0013")]
+    [InlineData(2, 6, new int[] { 2, 0, 1, 3, 4 })]
+    [InlineData(7, 8, new int[] { 7, 5, 6, 9 })]
+    public void Horizontal_crush_hits_only_the_selected_rank(int slot, int gap, int[] expected)
+    {
+        var caster = BattleUnit.Create(1, "caster", agi: 90, skills: [10024]);
+        var enemies = Enumerable.Range(0, BattleFormation.Capacity).Where(i => i != gap)
+            .Select(i => BattleUnit.Create(100 + i, "target", team: 1, slot: i, hp: 500)).ToArray();
+        var battle = new Battle([caster], enemies, [new(10024, "橫掃千軍", 1, 17, 5, 5)]);
+        battle.BeginInteractiveRound();
+        var cast = new BattleAction(1, BattleActionKind.Skill, 10024, [100 + slot]);
+        Assert.Equal(expected, battle.PreviewSkillTargets(cast).Select(u => u.Slot));
+        var step = battle.ExecuteAction(cast, new Random(0));
+        Assert.Equal(expected, step.Hits.Select(h => h.Target - 100));
+    }
+
+    [Theory]
     [InlineData(2, -1, new int[] { 2, 1, 3 })]
     [InlineData(4, -1, new int[] { 4, 3 })]
     [InlineData(5, -1, new int[] { 5, 6 })]
@@ -182,6 +199,57 @@ public class BattleTests
         var plan = battle.PlanFor(battle.Units.Single(u => u.Uid == 1));
 
         Assert.Equal(BattleActionKind.Defend, plan.Kind);
+    }
+
+    [Theory]
+    [Trait("TraceId", "TEST-0013")]
+    [Trait("TraceId", "TEST-0012")]
+    [InlineData(11005, "湧泉", 2)]
+    [InlineData(10003, "陷阱", 1)]
+    public void Forced_motion_hits_only_the_selected_enemy_once_without_a_lasting_status(int id, string name, int family)
+    {
+        var row = new Qhlc.Core.Public.SkillRecord(id, name, family, 10, 1, 1);
+        var caster = BattleUnit.Create(1, "caster", agi: 20, skills: [id]);
+        var battle = new Battle([caster], [BattleUnit.Create(101, "other", team: 1),
+            BattleUnit.Create(102, "target", team: 1, slot: 1)], [row]);
+        battle.BeginInteractiveRound();
+
+        var step = battle.ExecuteAction(new(1, BattleActionKind.Skill, id, [102]), new Random(1));
+
+        var hit = Assert.Single(step.Hits);
+        Assert.Equal(102, hit.Target);
+        Assert.True(hit.Amount > 0);
+        Assert.Empty(battle.Units.Single(unit => unit.Uid == 102).Statuses);
+    }
+
+    [Theory]
+    [Trait("TraceId", "TEST-0011")]
+    [InlineData(13002, 1)]
+    [InlineData(20027, 3)]
+    [InlineData(20048, 3)]
+    public void Whirlwind_holds_each_target_until_the_last_round(int id, int count)
+    {
+        var row = new Qhlc.Core.Public.SkillRecord(id, "旋風", 4, 10, 1, count);
+        var caster = BattleUnit.Create(1, "caster", agi: 20, skills: [id]);
+        var foes = Enumerable.Range(0, 3).Select(i => BattleUnit.Create(101 + i, "target", team: 1, slot: i)).ToArray();
+        var battle = new Battle([caster], foes, [row]);
+        var rng = new Random(1);
+        battle.BeginInteractiveRound();
+        battle.ExecuteAction(new(1, BattleActionKind.Skill, id, [101]), rng);
+        var targets = battle.Units.Skip(1).Take(count).ToArray();
+        Assert.All(battle.Units.Skip(1 + count), unit => Assert.False(unit.CannotAct));
+        for (var turns = BattleStatus.Duration(BattleStatus.Whirlwind); turns > 0; turns--)
+        {
+            foreach (var target in targets)
+            {
+                Assert.True(target.CannotAct);
+                Assert.Equal(turns, target.Statuses[BattleStatus.Whirlwind]);
+            }
+            while (battle.CurrentActor is { } actor)
+                battle.ExecuteAction(new(actor.Uid, BattleActionKind.Defend), rng);
+            if (turns > 1) battle.BeginInteractiveRound();
+        }
+        Assert.All(targets, unit => Assert.False(unit.CannotAct));
     }
 
     [Fact]

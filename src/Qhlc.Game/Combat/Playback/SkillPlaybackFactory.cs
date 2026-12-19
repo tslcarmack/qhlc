@@ -4,7 +4,7 @@ namespace Qhlc.Game;
 internal sealed partial class SkillPlaybackFactory(string root)
 {
     // Only the render node and decoded frames survive between casts.
-    internal readonly HorseFrames Horses = new(root);
+    internal readonly ChargeFrames Charges = new(root);
     private ThrowStoneCart? _cart;
     internal ThrowStoneCart GetCart(BattleFxPlayer player)
     {

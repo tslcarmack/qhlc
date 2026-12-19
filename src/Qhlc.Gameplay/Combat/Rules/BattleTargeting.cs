@@ -15,17 +15,19 @@ internal sealed class BattleTargeting(IReadOnlyList<BattleUnit> units)
     public List<BattleUnit> SkillTargets(BattleUnit actor, BattleAction action, BattleSkill skill)
     {
         var pool = Candidates(actor, skill);
-        if (skill.PresentationId is not (10005 or 10007)) return RequestedTargets(action, pool, skill.TargetCount);
+        if (skill.PresentationId is not (10005 or 10007 or 10024)) return RequestedTargets(action, pool, skill.TargetCount);
 
         // Area skills keep the chosen unit first, including when targeting the back row.
         var selected = RequestedTargets(action, pool, 1);
         if (selected.Count == 0) return selected;
         var primary = selected[0];
         var (row, column) = BattleFormation.Cell(primary.Slot);
-        if (skill.PresentationId == 10007)
+        if (skill.PresentationId is 10007 or 10024)
         {
+            // 滚石穿同列，横扫千军只扫同排；空位不从其他排或列补人。
             selected.AddRange(pool.Where(u => u.Team == primary.Team && u.Slot != primary.Slot &&
-                BattleFormation.Cell(u.Slot).Column == column));
+                (skill.PresentationId == 10007 ? BattleFormation.Cell(u.Slot).Column == column :
+                    BattleFormation.Cell(u.Slot).Row == row)));
             return selected;
         }
         foreach (var neighbour in new[] { column - 1, column + 1 })

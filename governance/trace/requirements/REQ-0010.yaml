@@ -1,0 +1,11 @@
+id: REQ-0010
+title: 湧泉击飞与多方向倒地表现
+module: MOD-COMBAT
+status: active
+priority: high
+description_zh: 水柱从脚下涌起，顶飞目标，人物随横摆改变倒地方向。
+acceptance:
+  - 目标落回原位，阵位不移动。
+  - 湧泉仍只结算一次单体伤害。
+tests:
+  - TEST-0012

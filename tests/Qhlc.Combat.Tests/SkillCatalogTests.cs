@@ -63,6 +63,7 @@ public class SkillCatalogTests
         var step = battle.ExecuteAction(new(1, BattleActionKind.Skill, 23009, [2]), new Random(2));
         var hit = Assert.Single(step.Hits);
         Assert.Equal(HitKind.Reflect, hit.Kind);
+        Assert.Equal(2, hit.MirrorOwnerId);
         Assert.Equal(1, hit.Target);
         Assert.Equal(100, battle.Units[1].Hp);
     }

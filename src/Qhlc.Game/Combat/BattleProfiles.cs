@@ -19,9 +19,9 @@ internal sealed record BattleProfiles(int[][] Allies, int[][] Enemies, int[] Con
     }
 
     /// <summary>按表现编号选择出列方式；部分技能自行接管位移。</summary>
-    public IActionMotion Motion(int id) => id is 10006 or 10021 or 12005 or 12006 ? new JumpFromHome(BattlePose.Airborne)
+    public IActionMotion Motion(int id) => id is 10006 or 10021 or 10028 or 11005 or 12005 or 12006 ? new JumpFromHome(BattlePose.Airborne)
         : id == 12002 ? new JumpFromHome(BattlePose.Dash)
-        : id == 12021 ? new JumpFromHome(BattlePose.Cast)
+        : id is 10015 or 12021 ? new JumpFromHome(BattlePose.Cast)
         : id is 12015 or 12022 ? new JumpFromHome(BattlePose.Idle)
         : Contact.Contains(id) ? new CloseStrike(ContactDistance)
         : new RangedCast(CastDistance, Bow.Contains(id) ? BattlePose.Bow : BattlePose.Cast);

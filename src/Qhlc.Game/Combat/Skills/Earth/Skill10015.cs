@@ -2,7 +2,6 @@ namespace Qhlc.Game;
 
 /// <summary>鏡（10015）：友方单体，使目标能够反弹受到的攻击伤害。</summary>
 /// <remarks>
-/// 施法者前移至施法位，在自身位置播放 L10080，在目标处播放L10142图层。
-/// 原表现类：TMirror。音效：WB0011.wav。
+/// TMirror 原地起阵，目标处展开 L10142。施法借用灵镜音 WB0016，实际反弹时才响 WB0014。
 /// </remarks>
 internal sealed class Skill10015(SkillContext cast) : MirrorPlayback(cast);

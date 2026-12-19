@@ -292,6 +292,7 @@ public partial class BattleController : Control
     {
         if (_battle is null || _pendingAction is null || _pendingActor is null) return 0;
         var step = _battle.ExecuteAction(_pendingAction, _random);
+        _fx!.PresentResults(step.Hits, _actors);
         AppendLog(step.Message);
         _hint.Text = $"HP {_pendingActor.Hp}/{_pendingActor.MaxHp}  SP {_pendingActor.Sp}/{_pendingActor.MaxSp}";
         return _hits.Present(step, _actors);

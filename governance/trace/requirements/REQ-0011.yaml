@@ -1,0 +1,13 @@
+id: REQ-0011
+title: 地系技能表现与声音分阶段播放
+module: MOD-COMBAT
+status: active
+priority: high
+description_zh: 陷阱触发人物移动，地系技能使用各自的图层、朝向与音效。
+acceptance:
+  - 移动与召唤结束后清理临时表现。
+  - 陷阱的多段表现只结算一次单体伤害。
+  - 结界与镜的施放不播放受击声，镜反弹反馈与实际反弹对象关联。
+  - 岩怪眩晕、震波、地裂、驱象冲散等受击表现随施法结束复位。
+tests:
+  - TEST-0013

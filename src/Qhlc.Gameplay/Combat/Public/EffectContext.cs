@@ -30,13 +30,14 @@ public sealed record EffectContext(BattleUnit Actor, BattleUnit Target, SkillRec
     }
 
     /// <summary>按实际剩余生命记录伤害；致死时清理状态和护主关系，再通知死亡被动。</summary>
-    public void Deal(BattleUnit recipient, int amount, bool critical = false, HitKind kind = HitKind.Damage, string? label = null)
+    public void Deal(BattleUnit recipient, int amount, bool critical = false, HitKind kind = HitKind.Damage,
+        string? label = null, int? mirrorOwnerId = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(amount);
         if (!recipient.IsAlive) return;
         var actual = Math.Min(recipient.Hp, amount);
         recipient.Hp -= actual;
-        Hits.Add(new(recipient.Uid, actual, critical, label, kind));
+        Hits.Add(new(recipient.Uid, actual, critical, label, kind) { MirrorOwnerId = mirrorOwnerId });
         if (recipient.IsAlive) return;
         recipient.ClearStatuses();
         recipient.Defending = false;

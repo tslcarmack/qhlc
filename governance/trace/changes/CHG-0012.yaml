@@ -1,0 +1,23 @@
+id: CHG-0012
+title: 湧泉从目标脚下涌出并顶飞目标
+requirements: [REQ-0010]
+scope: [combat, tests]
+impact:
+  modules: [MOD-COMBAT]
+  apis: []
+  data_migration: false
+  manual_review: []
+acceptance:
+  - 施法者跃近时触发一次水柱、命中和音效。
+  - 目标升空后左右摆动并切换倒地方向，退水后落回原位。
+verification:
+  tests: [TEST-0012]
+  checks: [architecture, contracts, doc-language]
+documentation:
+  - docs/combat/skill-effects.zh-CN.md
+recovery:
+  rollback: code_only
+  notes: 不涉及数据迁移。
+approvals:
+  implementer: self
+  reviewer: optional

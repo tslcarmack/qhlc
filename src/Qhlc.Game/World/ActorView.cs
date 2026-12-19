@@ -8,7 +8,7 @@ namespace Qhlc.Game;
 /// <summary>地图人物的显示适配器。将角色动画帧、脚底位置和朝向同步到 Godot 节点。</summary>
 public sealed class ActorView
 {
-    /// <summary>002-family measured foot line above entity origin (tsdocs §05.1).</summary>
+    /// <summary>视图脚底原点相对 JMA 实体原点的上移量，与战斗 <c>FootY</c> 同为 29 像素（tsdocs §05.1）。</summary>
     private const int FootOffsetY = 29;
 
     private readonly Node2D _root;
@@ -78,7 +78,7 @@ public sealed class ActorView
     }
 
     /// <summary>
-    /// 把脚底坐标写到节点。仅当当前帧来自 001 整图时使用 DrawOffset；
+    /// 把脚底坐标写到节点。001 整图的 DrawOffset 相对 JMA 实体原点，须再加 <c>FootOffsetY</c> 才落到脚底；
     /// <c>NpcBlockId&gt;0</c> 但动画器回退到身体分层时，仍用 002 族 <c>(-originX, FootOffsetY - originY)</c>。
     /// </summary>
     private void SyncTransform(Character character, int originX, int originY)
@@ -87,7 +87,7 @@ public sealed class ActorView
         if (_spriteW > 0 && _spriteH > 0)
         {
             _sprite.Position = _animator.LastFrameUsedNpcWholeImage
-                ? new Vector2(originX, originY)
+                ? new Vector2(originX, FootOffsetY + originY)
                 : new Vector2(-originX, FootOffsetY - originY);
         }
     }

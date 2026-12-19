@@ -42,7 +42,10 @@ internal sealed class FxCatalog
             {
                 Spawn[] layers = name switch
                 {
+                    "TShootingStarShell" => [.. effect.Strips, new(10016, 15, 0, 60, Last: 15, Bottom: 25,
+                        X: -10, Y: 40, Call: "0x664288")],
                     "TDisPoision" => [.. effect.Strips, new(10049, 3, 0, 50, Last: 3, Bottom: 50, Mode: 4, PixelsPerMs: 0.16, Call: "0x635c41")],
+                    "TToothedBall" => [.. effect.Strips, new(10435, 5, 0, 50, Last: 5, Bottom: 50, Call: "0x65fc49")],
                     "TLandslip" => effect.Strips.Select(s => s.Sprite == 10016 ? s with { X = -10, Y = 20 } : s).ToArray(),
                     "TFallStone" or "TFallWood" or "TBambooTrap" or "TClump" =>
                         [new(10080, 21, 0, 50, Last: 21, Bottom: 80, X: 6), .. effect.Strips],
@@ -103,7 +106,7 @@ internal sealed class FxCatalog
                 _programs[id] = new Program(name, [.. effect.Strips, .. forms], Source: "client-strips");
                 continue;
             }
-            if (name is "TVoodoo" or "TPhoenixRabid" or "TGoldShield" or "TMagmaBomb" or "TBoxingOfSun")
+            if (name is "TVoodoo" or "TPhoenixRabid" or "TMagmaBomb" or "TBoxingOfSun")
             {
                 _programs[id] = new Program(name, effect.Strips, Source: "client-strips");
                 continue;

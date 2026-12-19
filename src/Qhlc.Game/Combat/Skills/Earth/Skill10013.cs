@@ -5,4 +5,4 @@ namespace Qhlc.Game;
 /// 五匹战马列队冲过战场，沿冲锋路径留下蹄下尘土。
 /// 原表现类：TArmyHorse。音效：WA0061.WAV、WB0011.wav。
 /// </remarks>
-internal sealed class Skill10013(SkillContext cast, SkillPlaybackFactory factory) : ArmyHorsePlayback(cast, factory.Horses);
+internal sealed class Skill10013(SkillContext cast, SkillPlaybackFactory factory) : ArmyHorsePlayback(cast, factory.Charges);

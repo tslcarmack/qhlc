@@ -1,0 +1,23 @@
+id: CHG-0011
+title: 将旋风循环表现绑定到目标状态
+requirements: [REQ-0009]
+scope: [combat, tests]
+impact:
+  modules: [MOD-COMBAT]
+  apis: []
+  data_migration: false
+  manual_review: []
+acceptance:
+  - 单体和群体旋风共用目标状态表现，状态结束后移除。
+  - 持续表现不占用一次施法的播放队列，不改变状态时长。
+verification:
+  tests: [TEST-0011]
+  checks: [architecture, contracts, doc-language]
+documentation:
+  - docs/combat/skill-effects.zh-CN.md
+recovery:
+  rollback: code_only
+  notes: 不涉及数据迁移。
+approvals:
+  implementer: self
+  reviewer: optional

@@ -3,18 +3,19 @@ using Godot;
 namespace Qhlc.Game;
 
 /// <summary>万马奔腾的分道运动时间轴，结束时释放本次临时显示对象。</summary>
-internal class ArmyHorsePlayback(SkillContext cast, HorseFrames cache) : SkillPlayback(cast)
+internal class ArmyHorsePlayback(SkillContext cast, ChargeFrames cache) : SkillPlayback(cast)
 {
     private const double Entry = 0.8;
     private const float Speed = 480;
-    private HorseFrames.Frame[] _frames = [];
+    private ChargeFrames.Frame[] _frames = [];
     private readonly List<Sprite2D> _horses = [];
     private Vector2 _start, _path;
 
     protected override double Schedule()
     {
         var charge = Emit(Cast.Strip(10080) with { X = 6 }, Cast.Caster, 0);
-        _frames = cache.Load(Cast.Team == 0 ? 1 : 5);
+        // NPC 18001 的整图模型为 1010。
+        _frames = cache.Load(1010, Cast.Team == 0 ? 1 : 5);
         if (_frames.Length == 0)
         {
             Cast.Player.LastSource = "missing-horse";
