@@ -1,0 +1,15 @@
+id: REQ-0008
+title: 敌方战斗与地图使用 NPC 整图外观
+module: MOD-PLAYER
+status: active
+priority: high
+description_zh: >
+  己方保持 002:2000 分层。敌方按解扰 ModelId 读取 001 整图，
+  地图播放站立并预留行走槽。缺块或缺少战斗待机/出手槽时回退 2000。
+acceptance:
+  - 默认遭遇敌方 10206 为 1156、10209 为 1066
+  - 己方 NpcBlockId 为 0
+  - 缺射箭槽时战斗回退该阵营待机
+  - TEST-0010
+tests:
+  - TEST-0010

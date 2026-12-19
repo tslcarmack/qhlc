@@ -1,0 +1,52 @@
+id: CHG-0010
+title: 实现敌方 NPC 整图外观
+requirements:
+  - REQ-0008
+scope:
+  - core
+  - player
+  - tests
+  - governance
+impact:
+  modules:
+    - MOD-CORE
+    - MOD-PLAYER
+    - MOD-WORLD
+    - MOD-COMBAT
+  apis:
+    - ResolvedContent.NpcIdToNpcBlockId
+    - Character.NpcBlockId
+    - AppearanceLayers.NpcBlockId
+    - NtsJma.TryReadNpcSequence
+    - NtsJma.TryReadNpcFrame
+    - NtsJma.TryGetNpcSeqFrameCount
+  data_migration: false
+  manual_review:
+    - description: 默认遭遇中两名敌人造型不同，己方仍为玩家分层
+      confirmed: false
+    - description: 地图敌人显示站立循环，进入战斗后仍为各自整图
+      confirmed: false
+acceptance:
+  - 符合 REQ-0008
+verification:
+  tests:
+    - TEST-0010
+  checks:
+    - architecture
+    - contracts
+    - doc-language
+documentation:
+  - docs/superpowers/specs/2026-12-19-battle-npc-appearance-design.md
+  - docs/superpowers/plans/2026-12-19-battle-npc-appearance.md
+  - docs/architecture.zh-CN.md
+  - src/Qhlc.Game/Combat/BattleActorView.cs
+  - src/Qhlc.Game/World/ActorView.cs
+  - src/Qhlc.Game/World/WorldMapController.cs
+  - src/Qhlc.Game/GameMain.cs
+recovery:
+  rollback: code_only
+  notes: 001w and ally original looks out of scope
+approvals:
+  implementer: self
+  reviewer: optional
+  merged_by: self
