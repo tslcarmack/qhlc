@@ -39,6 +39,8 @@ public partial class WorldMapController : Node2D
     private Camera2D? _camera;
     private readonly List<Area2D> _enemyAreas = new();
     private readonly List<Node2D> _enemyRoots = new();
+    /// <summary>与 <see cref="WorldSession.MapNpcs"/> 按下标对齐的敌人视图，每帧 Tick 站立循环。</summary>
+    private readonly List<ActorView> _enemyViews = new();
     // 防止换场前的后续帧重复请求战斗。
     private bool _battleTriggered;
 
@@ -115,6 +117,8 @@ public partial class WorldMapController : Node2D
 
         _pathDriver.TickMove(delta, _session);
         _playerView.Tick(delta, _session.Player);
+        for (var i = 0; i < _enemyViews.Count && i < _session.MapNpcs.Count; i++)
+            _enemyViews[i].Tick(delta, _session.MapNpcs[i]);
         _playerView.SyncCamera(_camera!, _session.Player);
 
         if (!_session.TryEncounter())
@@ -163,7 +167,7 @@ public partial class WorldMapController : Node2D
 
         _pathDriver.ClearPath();
         _playerView!.Prime(_session.Player);
-        SpawnEnemies(_session.Content, _session.EnemyPositions);
+        SpawnEnemies();
     }
 
     private void ConfigureCamera(NtsMap map)
@@ -221,6 +225,7 @@ public partial class WorldMapController : Node2D
 
         _enemyAreas.Clear();
         _enemyRoots.Clear();
+        _enemyViews.Clear();
     }
 
     private void LoadMapObjects(NtsMap map)
@@ -258,40 +263,49 @@ public partial class WorldMapController : Node2D
         GD.Print($"WorldMap: loaded {loaded}/{map.Objects.Count} map objects");
     }
 
-    private void SpawnEnemies(ResolvedContent content, IReadOnlyList<(int X, int Y)> positions)
+    /// <summary>按地图 NPC 脚底坐标创建敌人节点、ActorView 和点击盒。优先整图/分层动画，贴图失败时才用静帧或占位。</summary>
+    private void SpawnEnemies()
     {
         foreach (var old in _enemyRoots)
             old.QueueFree();
         _enemyRoots.Clear();
         _enemyAreas.Clear();
+        _enemyViews.Clear();
 
-        if (_sortedRoot is null)
+        if (_sortedRoot is null || _session is null)
             return;
 
-        for (var i = 0; i < positions.Count; i++)
+        var npcs = _session.MapNpcs;
+        for (var i = 0; i < npcs.Count; i++)
         {
-            var (ex, ey) = positions[i];
-            var enemyRoot = new Node2D { Name = $"Enemy_{i}" };
+            var npc = npcs[i];
+            var enemyRoot = new Node2D
+            {
+                Name = $"Enemy_{i}",
+                Position = new Vector2(npc.FootX, npc.FootY),
+            };
+            var sprite = new Sprite2D { Centered = false };
+            enemyRoot.AddChild(sprite);
 
-            Sprite2D sprite;
-            int sw = HitboxPixels, sh = HitboxPixels;
-            if (TryLoadEnemyStandSprite(content, i, out var tex, out var w, out var h))
+            var view = new ActorView(enemyRoot, sprite);
+            view.BindAssetsRoot(AssetsRoot);
+            view.Prime(npc);
+
+            if (sprite.Texture is null)
             {
-                sprite = new Sprite2D { Centered = false, Texture = tex };
-                sw = w;
-                sh = h;
-            }
-            else
-            {
-                sprite = new Sprite2D
+                int sw = HitboxPixels, sh = HitboxPixels;
+                if (TryLoadEnemyStandSprite(_session.Content, i, out var tex, out var w, out var h))
                 {
-                    Texture = PlaceholderTexture(Colors.IndianRed),
-                    Centered = false,
-                };
+                    sprite.Texture = tex;
+                    sw = w;
+                    sh = h;
+                }
+                else
+                    sprite.Texture = PlaceholderTexture(Colors.IndianRed);
+
+                sprite.Position = new Vector2(-sw * 0.5f, -sh);
             }
 
-            enemyRoot.Position = new Vector2(ex, ey);
-            sprite.Position = new Vector2(-sw * 0.5f, -sh);
             var area = new Area2D();
             var shape = new CollisionShape2D
             {
@@ -299,14 +313,15 @@ public partial class WorldMapController : Node2D
                 Position = new Vector2(0, -HitboxPixels * 0.5f),
             };
             area.AddChild(shape);
-            enemyRoot.AddChild(sprite);
             enemyRoot.AddChild(area);
             _sortedRoot.AddChild(enemyRoot);
             _enemyRoots.Add(enemyRoot);
             _enemyAreas.Add(area);
+            _enemyViews.Add(view);
         }
     }
 
+    /// <summary>ActorView 取帧失败时的静帧回退。仍按 <c>NpcIdToBlockId</c> 合成玩家身体块，不把整图块送进分层 API。</summary>
     private bool TryLoadEnemyStandSprite(
         ResolvedContent content,
         int enemyIndex,

@@ -8,7 +8,7 @@ using Qhlc.Player.Public;
 
 namespace Qhlc.Game;
 
-/// <summary>一个战斗单位的显示节点。维护站位、人物动作、血条和状态图层。</summary>
+/// <summary>一个战斗单位的显示节点。维护站位、人物动作、血条和状态图层。己方按身体块分层合成；<c>NpcBlockId&gt;0</c> 时播放 001 整图。</summary>
 public partial class BattleActorView : Node2D
 {
     private const int FootY = 29;
@@ -29,13 +29,18 @@ public partial class BattleActorView : Node2D
     private readonly Sprite2D _sprite;
     private readonly ProgressBar _hp;
     private readonly Color _teamTint;
+    /// <summary>实际取帧用的播放槽。NPC 缺槽回退后可能与 Tick 请求槽不同。</summary>
     private int _sequence = 16;
+    /// <summary>Tick 最近一次请求的槽。用来判断是否需要重新解析，避免回退后每帧重入 SetSequence。</summary>
+    private int _requestedSequence = 16;
+    /// <summary>当前播放是否走 001 整图。与分层回退共用缓存时靠此区分锚点约定。</summary>
+    private bool _usingNpcWholeImage;
     private int _frames = 1;
     private int _frame = -1;
     private double _elapsed;
     private int _pose = 16;
     private double _poseTime;
-    private readonly Dictionary<(int, int), (Texture2D Texture, Vector2 Offset)> _cache = new();
+    private readonly Dictionary<(bool NpcWholeImage, int BlockId, int WeaponBlockId, int Sequence, int Frame), (Texture2D Texture, Vector2 Offset)> _cache = new();
     private bool _active;
     public bool Active { get => _active; set { _active = value; QueueRedraw(); } }
     private Action? _targetAction;
@@ -108,9 +113,18 @@ public partial class BattleActorView : Node2D
     internal Node2D Body => _body;
     internal float SpriteHeight => _sprite.Texture?.GetHeight() ?? 0;
 
-    internal double PoseDuration(BattlePose pose) =>
-        NtsJma.TryGetSeqFrameCount(_root, _layers.BodyBlockId, (int)pose + _unit.Team, _layers.WeaponBlockId, out var count)
+    /// <summary>
+    /// 返回指定战斗姿态的播放时长（秒）。NPC 整图按请求槽计数，缺槽时与绘制相同回退到阵营待机；
+    /// 整图不可用时再按 <c>BodyBlockId</c> 分层计数。技能时间轴用此时长对齐出手。
+    /// </summary>
+    internal double PoseDuration(BattlePose pose)
+    {
+        var sequence = (int)pose + _unit.Team;
+        if (TryCountNpcFrames(sequence, out _, out var npcCount))
+            return npcCount / Fps;
+        return NtsJma.TryGetSeqFrameCount(_root, _layers.BodyBlockId, sequence, _layers.WeaponBlockId, out var count)
             ? count / Fps : 0;
+    }
 
     // The model has already resolved every hit. Only the visual bar advances in steps.
     internal void ShowHealthChange(int damage) => _hp.Value -= damage;
@@ -155,7 +169,7 @@ public partial class BattleActorView : Node2D
             : _unit.Statuses.ContainsKey(BattleStatus.Whirlwind) ? (int)BattlePose.Airborne
             : _unit.Defending || _unit.CannotAct ? (int)BattlePose.Held : (int)BattlePose.Idle;
         var sequence = _duration > 0 && _unit.IsAlive ? _walk : pose + _unit.Team;
-        if (_sequence != sequence) SetSequence(sequence);
+        if (_requestedSequence != sequence) SetSequence(sequence);
         var next = _duration > 0 ? (int)(_travel * Fps) % _frames
             : pose == 16 ? (int)(clock * Fps) % _frames : Math.Min((int)(_elapsed * Fps), _frames - 1);
         if (_frame != next) { _frame = next; ApplyFrame(); }
@@ -171,26 +185,71 @@ public partial class BattleActorView : Node2D
         QueueRedraw();
     }
 
+    /// <summary>
+    /// 切换播放槽。NPC 整图先解析实际槽并记下帧数；解析失败则回退身体分层。
+    /// 副作用：重置帧时钟，并把 <c>_sequence</c> 设为实际播放槽。
+    /// </summary>
     private void SetSequence(int sequence)
     {
-        if (!NtsJma.TryGetSeqFrameCount(_root, _layers.BodyBlockId, sequence, _layers.WeaponBlockId, out _frames) || _frames < 1) _frames = 1;
+        _requestedSequence = sequence;
         _elapsed = 0;
-        _sequence = sequence;
         _frame = -1;
+        if (TryCountNpcFrames(sequence, out var resolved, out var npcCount))
+        {
+            _usingNpcWholeImage = true;
+            _sequence = resolved;
+            _frames = npcCount;
+            return;
+        }
+
+        _usingNpcWholeImage = false;
+        if (!NtsJma.TryGetSeqFrameCount(_root, _layers.BodyBlockId, sequence, _layers.WeaponBlockId, out _frames) || _frames < 1) _frames = 1;
+        _sequence = sequence;
     }
 
+    /// <summary>
+    /// 按当前实际槽读取一帧并贴到精灵。NPC 整图用帧内 DrawOffset；分层合成仍用 <c>FootY=29</c>。
+    /// 单帧解码失败时保留上一帧，不隐藏角色。禁止把 <c>NpcBlockId</c> 送进分层合成。
+    /// </summary>
     private void ApplyFrame()
     {
-        if (!_cache.TryGetValue((_sequence, _frame), out var frame))
+        var blockId = _usingNpcWholeImage ? _layers.NpcBlockId : _layers.BodyBlockId;
+        var weaponBlockId = _usingNpcWholeImage ? 0 : _layers.WeaponBlockId;
+        var cacheKey = (_usingNpcWholeImage, blockId, weaponBlockId, _sequence, _frame);
+        if (!_cache.TryGetValue(cacheKey, out var frame))
         {
-            if (!NtsJma.TrySynthesizeFrame(_root, _layers.BodyBlockId, _sequence, _frame, _layers.WeaponBlockId,
-                    out var raster, out var ox, out var oy)) return;
-            using var image = Image.CreateFromData(raster.Width, raster.Height, false, Image.Format.Rgba8, raster.Rgba);
-            frame = (ImageTexture.CreateFromImage(image), new Vector2(-ox, FootY - oy));
-            _cache[(_sequence, _frame)] = frame;
+            if (_usingNpcWholeImage)
+            {
+                if (!NtsJma.TryReadNpcFrame(_root, _layers.NpcBlockId, _sequence, _frame, out var npcFrame))
+                    return;
+                using var npcImage = Image.CreateFromData(npcFrame.Raster.Width, npcFrame.Raster.Height, false, Image.Format.Rgba8, npcFrame.Raster.Rgba);
+                frame = (ImageTexture.CreateFromImage(npcImage), new Vector2(npcFrame.OffsetX, npcFrame.OffsetY));
+            }
+            else
+            {
+                if (!NtsJma.TrySynthesizeFrame(_root, _layers.BodyBlockId, _sequence, _frame, _layers.WeaponBlockId,
+                        out var raster, out var ox, out var oy)) return;
+                using var image = Image.CreateFromData(raster.Width, raster.Height, false, Image.Format.Rgba8, raster.Rgba);
+                frame = (ImageTexture.CreateFromImage(image), new Vector2(-ox, FootY - oy));
+            }
+            _cache[cacheKey] = frame;
         }
         _sprite.Texture = frame.Texture;
         _sprite.Position = frame.Offset;
+    }
+
+    /// <summary>
+    /// 解析 NPC 战斗槽并读取帧数。前置条件：调用方仅在需要整图计数时使用。
+    /// 解析或计数失败时返回 false，由调用方回退分层；不得把整图块送进分层 API。
+    /// </summary>
+    private bool TryCountNpcFrames(int requestedSequence, out int resolved, out int frameCount)
+    {
+        resolved = requestedSequence;
+        frameCount = 0;
+        return _layers.NpcBlockId > 0
+            && NpcJmaPlayback.ResolveBattleSequence(_root, _layers.NpcBlockId, requestedSequence, _unit.Team, out resolved)
+            && NtsJma.TryGetNpcSeqFrameCount(_root, _layers.NpcBlockId, resolved, out frameCount)
+            && frameCount > 0;
     }
 
 }

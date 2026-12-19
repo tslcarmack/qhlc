@@ -77,14 +77,18 @@ public sealed class ActorView
         _spriteH = raster.Height;
     }
 
+    /// <summary>
+    /// 把脚底坐标写到节点。仅当当前帧来自 001 整图时使用 DrawOffset；
+    /// <c>NpcBlockId&gt;0</c> 但动画器回退到身体分层时，仍用 002 族 <c>(-originX, FootOffsetY - originY)</c>。
+    /// </summary>
     private void SyncTransform(Character character, int originX, int originY)
     {
         _root.Position = new Vector2(character.FootX, character.FootY);
         if (_spriteW > 0 && _spriteH > 0)
         {
-            _sprite.Position = new Vector2(
-                -originX,
-                FootOffsetY - originY);
+            _sprite.Position = _animator.LastFrameUsedNpcWholeImage
+                ? new Vector2(originX, originY)
+                : new Vector2(-originX, FootOffsetY - originY);
         }
     }
 

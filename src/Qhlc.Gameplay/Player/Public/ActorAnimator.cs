@@ -27,8 +27,16 @@ public sealed class ActorAnimator
     private int _cachedNpcBlockId;
     private int _cachedBodyBlockId;
     private int _cachedWeaponBlockId;
+    /// <summary>缓存帧是否来自 001 整图，供解码失败时沿用同一锚点约定。</summary>
+    private bool _cachedUsedNpcWholeImage;
 
     public int FrameIndex => _animFrame;
+
+    /// <summary>
+    /// 最近一次取出或缓存的地图帧是否来自 001 整图。
+    /// 地图视图据此选择 DrawOffset；整图失败回退分层时为 false，继续用 002 脚底约定。
+    /// </summary>
+    public bool LastFrameUsedNpcWholeImage { get; private set; }
 
     public void ForceFrameForTest(int frame) => _animFrame = frame;
 
@@ -42,6 +50,8 @@ public sealed class ActorAnimator
         _cachedNpcBlockId = 0;
         _cachedBodyBlockId = 0;
         _cachedWeaponBlockId = 0;
+        _cachedUsedNpcWholeImage = false;
+        LastFrameUsedNpcWholeImage = false;
         _animFrame = 0;
         _animClock = 0;
     }
@@ -89,7 +99,7 @@ public sealed class ActorAnimator
             RefreshAnimFrameCount();
             if (TryGetNpcMapFrame(assetsRoot, out var npcRaster, out var npcOx, out var npcOy))
             {
-                CacheFrame(npcRaster, npcOx, npcOy);
+                CacheFrame(npcRaster, npcOx, npcOy, usedNpcWholeImage: true);
                 raster = npcRaster;
                 originX = npcOx;
                 originY = npcOy;
@@ -118,7 +128,7 @@ public sealed class ActorAnimator
             return TryReturnCachedFrame(out raster, out originX, out originY);
         }
 
-        CacheFrame(synthesized, ox, oy);
+        CacheFrame(synthesized, ox, oy, usedNpcWholeImage: false);
         raster = synthesized;
         originX = ox;
         originY = oy;
@@ -220,7 +230,7 @@ public sealed class ActorAnimator
         return true;
     }
 
-    private void CacheFrame(NtsRaster raster, int originX, int originY)
+    private void CacheFrame(NtsRaster raster, int originX, int originY, bool usedNpcWholeImage)
     {
         _cachedRaster = raster;
         _cachedOriginX = originX;
@@ -228,6 +238,8 @@ public sealed class ActorAnimator
         _cachedNpcBlockId = _npcBlockId;
         _cachedBodyBlockId = _bodyBlockId;
         _cachedWeaponBlockId = _weaponBlockId;
+        _cachedUsedNpcWholeImage = usedNpcWholeImage;
+        LastFrameUsedNpcWholeImage = usedNpcWholeImage;
     }
 
     /// <summary>缓存键含 <c>NpcBlockId</c>，外观不一致时不返回旧帧。</summary>
@@ -241,6 +253,7 @@ public sealed class ActorAnimator
             raster = _cachedRaster;
             originX = _cachedOriginX;
             originY = _cachedOriginY;
+            LastFrameUsedNpcWholeImage = _cachedUsedNpcWholeImage;
             return false;
         }
 

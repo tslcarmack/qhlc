@@ -221,9 +221,12 @@ public partial class GameMain : Node2D
         var blocks = string.Join(
             ",",
             content.NpcIdToBlockId.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}->{kv.Value:D4}"));
+        var npcBlocks = string.Join(
+            ",",
+            content.NpcIdToNpcBlockId.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}->{kv.Value:D4}"));
 
         GD.Print(
-            $"ContentResolver: Scene={content.SceneName} AreaId={content.AreaId} allies=[{allies}] enemies=[{enemies}] blocks=[{blocks}]");
+            $"ContentResolver: Scene={content.SceneName} AreaId={content.AreaId} allies=[{allies}] enemies=[{enemies}] blocks=[{blocks}] npcBlocks=[{npcBlocks}]");
 
         if (ContentResolver.LastResolveWarning is { } warning)
             GD.Print(warning);
