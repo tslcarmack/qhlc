@@ -9,63 +9,46 @@ public static class ArchitectureChecker
         var errors = new List<string>();
         var root = ModuleManifest.Load(repoRoot);
         var byId = ModuleManifest.ById(root);
-        var byAssembly = ModuleManifest.ByAssembly(root);
-
-        foreach (var module in root.Modules)
+        var assemblies = root.Modules.ToLookup(m => m.Assembly, StringComparer.OrdinalIgnoreCase);
+        foreach (var group in assemblies)
         {
-            var csprojPath = Path.Combine(repoRoot, "src", module.Assembly, $"{module.Assembly}.csproj");
-            if (!File.Exists(csprojPath))
+            var assembly = group.Key;
+            var project = Path.Combine(repoRoot, "src", assembly, $"{assembly}.csproj");
+            if (!File.Exists(project))
             {
-                errors.Add($"模块 {module.Id} 缺少项目文件 {csprojPath}");
+                errors.Add($"缺少项目文件 {project}");
                 continue;
             }
 
-            var references = ReadProjectReferences(csprojPath)
-                .Select(r => Path.GetFileNameWithoutExtension(r))
-                .Where(name => name.StartsWith("Qhlc.", StringComparison.Ordinal))
-                .ToList();
-
-            var allowed = new HashSet<string>(
-                module.DependsOn.Select(id => byId[id].Assembly),
-                StringComparer.OrdinalIgnoreCase);
-
-            foreach (var reference in references)
+            // Only dependencies crossing an assembly boundary need a ProjectReference.
+            var expected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var module in group)
             {
-                if (!allowed.Contains(reference))
+                foreach (var id in module.DependsOn)
                 {
-                    errors.Add(
-                        $"模块 {module.Id} ({module.Assembly}) 引用了 {reference}，但 manifest 未允许（depends_on: [{string.Join(", ", module.DependsOn)}]）。");
+                    if (!byId.TryGetValue(id, out var dependency))
+                        errors.Add($"模块 {module.Id} 的 depends_on 含未知 ID {id}");
+                    else if (!assembly.Equals(dependency.Assembly, StringComparison.OrdinalIgnoreCase))
+                        expected.Add(dependency.Assembly);
                 }
             }
 
-            foreach (var depId in module.DependsOn)
-            {
-                if (!byId.TryGetValue(depId, out var dep))
-                {
-                    errors.Add($"模块 {module.Id} 的 depends_on 含未知 ID {depId}");
-                    continue;
-                }
-
-                if (!references.Contains(dep.Assembly, StringComparer.OrdinalIgnoreCase))
-                {
-                    errors.Add(
-                        $"模块 {module.Id} 在 manifest 依赖 {depId} ({dep.Assembly})，但 csproj 未包含 ProjectReference。");
-                }
-            }
+            var actual = ReadProjectReferences(project);
+            foreach (var reference in actual.Except(expected, StringComparer.OrdinalIgnoreCase))
+                errors.Add($"{assembly} 引用了未允许的项目 {reference}。");
+            foreach (var reference in expected.Except(actual, StringComparer.OrdinalIgnoreCase))
+                errors.Add($"{assembly} 缺少到 {reference} 的 ProjectReference。");
         }
 
+        errors.AddRange(ModuleDependencyChecker.Validate(repoRoot, root.Modules));
         errors.AddRange(DetectCycles(root));
 
         var gameCsproj = Path.Combine(repoRoot, "Qhlc.Game.csproj");
         if (File.Exists(gameCsproj))
         {
-            var gameRefs = ReadProjectReferences(gameCsproj)
-                .Select(r => Path.GetFileNameWithoutExtension(r))
-                .Where(name => name.StartsWith("Qhlc.", StringComparison.Ordinal))
-                .ToList();
-            foreach (var reference in gameRefs)
+            foreach (var reference in ReadProjectReferences(gameCsproj))
             {
-                if (!byAssembly.ContainsKey(reference))
+                if (!assemblies.Contains(reference))
                 {
                     errors.Add($"Qhlc.Game 引用了未在 modules.yaml 登记的程序集 {reference}。");
                 }
@@ -81,7 +64,8 @@ public static class ArchitectureChecker
         return doc.Descendants()
             .Where(e => e.Name.LocalName == "ProjectReference")
             .Select(e => e.Attribute("Include")?.Value ?? string.Empty)
-            .Where(v => !string.IsNullOrWhiteSpace(v))
+            .Select(path => Path.GetFileNameWithoutExtension(path.Replace('\\', '/')))
+            .Where(name => name.StartsWith("Qhlc.", StringComparison.Ordinal))
             .ToList();
     }
 

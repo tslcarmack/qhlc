@@ -24,7 +24,7 @@
 ### 3. 在 Content 内摆控件
 
 在 **Content** 节点下添加业务控件（按钮、输入框等）。  
-按钮建议使用 **SkinButton**（`scenes/ui/SkinButton.cs`）：为其 **Strip Texture** 指定纵向三态 `btn_*` 图，**Frame Count** 设为纵向帧数（通常 3）。
+按钮建议使用 **SkinButton**（`src/Qhlc.Game/Ui/SkinButton.cs`）：为其 **Strip Texture** 指定纵向三态 `btn_*` 图，**Frame Count** 设为纵向帧数（通常 3）。
 
 调整 **Content** 的 `offset_top`，使其从标题栏下方开始，避免遮挡标题栏点击区。
 
@@ -48,7 +48,7 @@
 |-------------|------|
 | `SkinWindow.cs` | 拖动、关闭、置顶；导出 `TitleBarHeight`、`EnableDrag`、`EnableClose` |
 | `SkinButton.cs` | 纵向切片按钮三态 |
-| `SkinUiMath`（Core） | 切片矩形与拖拽钳制（`TEST-0007` 覆盖） |
+| `SkinUiMath`（Qhlc.Ui） | 切片矩形与拖拽钳制（`TEST-0007` 覆盖） |
 
 ## 常见问题
 

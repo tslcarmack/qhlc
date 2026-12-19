@@ -1,0 +1,47 @@
+using Qhlc.Combat.Public;
+
+namespace Qhlc.Combat.Effects;
+
+/// <summary>处理直接攻击，依次判断护主、闪避、减伤和镜面反弹，再结算伤害与吸血。</summary>
+internal sealed class StrikeEffect(bool drain = false) : ISkillEffect
+{
+    public SkillEffect Kind => SkillEffect.Damage;
+    public bool CanTarget(BattleUnit actor, BattleUnit target) => target.Team != actor.Team && target.IsAlive;
+
+    public void Apply(EffectContext c)
+    {
+        var (actor, target, row, units, random, hits) = c;
+        if (target.Protector is int uid && units.FirstOrDefault(u => u.Uid == uid && u.IsAlive) is { } guard)
+        {
+            target = guard;
+            c.Intercepted = true;
+        }
+        var dodge = target.Passives.Any(p => p.Blocks(c, target))
+            || target.Statuses.ContainsKey(BattleStatus.Hidden) || target.Statuses.ContainsKey(BattleStatus.Clone)
+            || target.Statuses.ContainsKey(BattleStatus.Dodge) && random.NextDouble() < 0.5;
+        if (dodge)
+        {
+            c.Intercepted = true;
+            target.RemoveStatus(BattleStatus.Clone);
+            hits.Add(new(target.Uid, 0, Status: "閃避", Kind: HitKind.Block));
+            return;
+        }
+
+        var magic = row.Kind is 1 or 2 or 3 or 4 or 18 or 19 && actor.Intel >= actor.Atk;
+        var (damage, crit) = magic ? ReferenceFormula.Magical(actor, target, row.P32, random.NextDouble)
+            : ReferenceFormula.Physical(actor, target, row.P32, random.NextDouble);
+        foreach (var passive in target.Passives) damage = passive.Incoming(damage, magic);
+        if (target.Statuses.ContainsKey(BattleStatus.Mirror))
+        {
+            // A reflected hit is terminal: it cannot bounce between mirrors.
+            c.Intercepted = true;
+            c.Deal(actor, damage, crit, HitKind.Reflect, "反彈");
+            return;
+        }
+        var lost = Math.Min(damage, target.Hp);
+        c.Deal(target, damage, crit);
+        if (drain) c.Heal(actor, lost);
+        if (target.IsAlive)
+            foreach (var passive in target.Passives) passive.AfterStrike(c, target, lost);
+    }
+}

@@ -1,0 +1,62 @@
+using Godot;
+using static Qhlc.Game.FxCatalog;
+
+namespace Qhlc.Game;
+
+/// <summary>一次施法的时间轴，单位为秒。子类安排图层和声音，基类保证命中事件只触发一次。</summary>
+internal abstract class SkillPlayback(SkillContext context)
+{
+    protected SkillContext Cast { get; } = context;
+    protected double Elapsed { get; private set; }
+    /// <summary>从施法起点算起的结算时刻，单位为秒。</summary>
+    protected double HitAt { get; private set; }
+    /// <summary>允许结束动作的最早时刻，仍须等战场上的临时图层播完。</summary>
+    protected double FinishAt { get; set; }
+    internal double? ReleaseSound { get; private protected set; }
+    internal double? FollowSound { get; private protected set; }
+    internal bool PlayImpactSound { get; private protected set; } = true;
+    internal List<double> RepeatedSounds { get; } = [];
+    internal List<double> ImpactSounds { get; } = [];
+    internal List<double> FollowSounds { get; } = [];
+    internal double? SecondSound { get; private protected set; }
+    internal double? ThirdSound { get; private protected set; }
+    /// <summary>到达命中时间后通知控制器执行本次指令。</summary>
+    internal event Action? Impact;
+    private bool _hit;
+
+    internal double Start() => HitAt = Schedule();
+    /// <summary>安排图层和声音，返回相对施法起点的命中秒数。</summary>
+    protected abstract double Schedule();
+    protected virtual void Update() { }
+    /// <summary>推进本次施法时间。大步长跨过命中点时也只触发一次回调。</summary>
+    internal bool Advance(double delta)
+    {
+        Elapsed += delta;
+        Update();
+        if (!_hit && Elapsed >= HitAt)
+        {
+            _hit = true;
+            Impact?.Invoke();
+        }
+        return _hit && Elapsed >= FinishAt;
+    }
+
+    protected double Emit(Spawn strip, Vector2 at, double start, double hold = 0, double fade = 0) =>
+        Cast.Player.AddParticle(strip, at, start, hold: hold, fadeIn: fade, scale: Cast.Scale);
+
+    /// <summary>按图条速度换算飞行时长，返回预计到达时刻。</summary>
+    protected double Fly(Spawn strip, Vector2 from, Vector2 to, double start)
+    {
+        var travel = Cast.Player.FlightTime(from, to, strip.PixelsPerMs);
+        Cast.Player.AddParticle(strip, to, start, from, travel, scale: Cast.Scale);
+        return start + travel;
+    }
+
+    /// <summary>解除命中回调，清除目标的临时位移和缩放。</summary>
+    internal virtual void Cleanup()
+    {
+        Impact = null;
+        foreach (var view in Cast.Views)
+            if (GodotObject.IsInstanceValid(view.SkillMotion)) view.SkillMotion.Transform = Transform2D.Identity;
+    }
+}

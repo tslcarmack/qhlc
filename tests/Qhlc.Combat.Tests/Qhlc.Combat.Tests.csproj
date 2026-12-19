@@ -21,9 +21,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Qhlc.Combat\Qhlc.Combat.csproj" />
-    <ProjectReference Include="..\..\src\Qhlc.Inventory\Qhlc.Inventory.csproj" />
-    <ProjectReference Include="..\..\src\Qhlc.Player\Qhlc.Player.csproj" />
+    <ProjectReference Include="..\..\src\Qhlc.Core\Qhlc.Core.csproj" />
+    <ProjectReference Include="..\..\src\Qhlc.Gameplay\Qhlc.Gameplay.csproj" />
   </ItemGroup>
 
 </Project>

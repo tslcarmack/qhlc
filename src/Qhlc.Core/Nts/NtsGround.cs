@@ -1,5 +1,6 @@
 namespace Qhlc.Core.Nts;
 
+/// <summary>地图拼块的场景编号和放置坐标。</summary>
 public readonly record struct NtsMapTile(int Scene, int X, int Y);
 
 /// <summary>Ground.MMG meta segment-2 pixel object (tsdocs §03.6 / §05.2).</summary>
@@ -21,6 +22,7 @@ public sealed class NtsMap
     public byte[] Grid { get; }
     public IReadOnlyList<NtsMapTile> Tiles { get; }
     public IReadOnlyList<NtsMapObject> Objects { get; }
+    public byte Group { get; private init; }
 
     public NtsMap(
         int imgW,
@@ -163,16 +165,17 @@ public sealed class NtsMap
             throw new InvalidDataException("Ground.MMG: metadata bounds invalid.");
 
         var grid = buf.Slice(gridOffset, gridBytes).ToArray();
-        var objects = ParseMetaObjects(buf.Slice(metaOffset, metaLen));
-        return new NtsMap(imgW, imgH, gw, gh, grid, tiles, objects);
+        var objects = ParseMetaObjects(buf.Slice(metaOffset, metaLen), out var group);
+        return new NtsMap(imgW, imgH, gw, gh, grid, tiles, objects) { Group = group };
     }
 
     /// <summary>
     /// Meta layout (tsdocs §03.6 §3.4): n1 cells → n2 pixel objects → n3 regions → name → anchor.
     /// Length identity: metaLen = 28 + 6·n1 + 8·n2 + 9·n3.
     /// </summary>
-    private static List<NtsMapObject> ParseMetaObjects(ReadOnlySpan<byte> meta)
+    private static List<NtsMapObject> ParseMetaObjects(ReadOnlySpan<byte> meta, out byte group)
     {
+        group = 0;
         var objects = new List<NtsMapObject>();
         if (meta.Length < 4)
             return objects;
@@ -187,6 +190,10 @@ public sealed class NtsMap
         var need = p + n2 * 8;
         if (need > meta.Length)
             return objects;
+
+        // Segment 3 starts with the version, map group and region count.
+        if (need + 3 <= meta.Length && meta[need] == 0x64)
+            group = meta[need + 1];
 
         // Keep array order — draw order is file order (§03.6 pit 3).
         for (var i = 0; i < n2; i++)

@@ -25,5 +25,7 @@ scripts\check_all.cmd
 
 ## 文档
 
+- [AI 开发约定：代码归属、文件拆分、注释与验证](AGENTS.md)
+- [C# 工程结构与功能归属](docs/architecture.zh-CN.md)
 - 设计规格：`docs/superpowers/specs/2026-10-31-ai-governance-starter-design.md`
 - Superpowers 配合：`docs/governance/superpowers-integration.zh-CN.md`

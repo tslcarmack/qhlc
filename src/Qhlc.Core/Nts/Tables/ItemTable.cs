@@ -2,6 +2,7 @@ using Qhlc.Core.Public;
 
 namespace Qhlc.Core.Nts.Tables;
 
+/// <summary>读取物品表，为装备目录和图标查询提供记录。</summary>
 public static class ItemTable
 {
     public const int RecordSize = 370;

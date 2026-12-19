@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 
 namespace Qhlc.Core.Nts.Tables;
 
+/// <summary>根据武器和身体类型查找外观模型，供装备目录使用。</summary>
 public sealed class WeapBodyTable
 {
     public const int Dim = 41;

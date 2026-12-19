@@ -2,6 +2,7 @@ using Qhlc.Core.Public;
 
 namespace Qhlc.Core.Nts.Tables;
 
+/// <summary>读取技能原始记录，实际效果由玩法层的技能目录装配。</summary>
 public static class SkillTable
 {
     public const int RecordSize = 86;
@@ -31,7 +32,8 @@ public static class SkillTable
             var targetParam = (int)NtsRecordFields.ReadScrambled(
                 rec, 34, 1, NtsRecordFields.SkillU8Key, NtsRecordFields.SkillBias);
 
-            list.Add(new SkillRecord(id, name, kind, mp, p32, targetParam));
+            var description = NtsText.DecodeReversedBig5(rec.AsSpan(56, 30));
+            list.Add(new SkillRecord(id, name, kind, mp, p32, targetParam, description));
         }
 
         return list;

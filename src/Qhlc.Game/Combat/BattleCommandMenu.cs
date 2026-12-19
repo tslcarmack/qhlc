@@ -1,0 +1,114 @@
+using Godot;
+using Qhlc.Combat.Public;
+
+namespace Qhlc.Game;
+
+/// <summary>战斗指令面板。管理技能分类、翻页和目标选择，将完成的指令交还控制器。</summary>
+internal sealed class BattleCommandMenu(Battle battle, IReadOnlyDictionary<int, BattleActorView> actors,
+    HBoxContainer commands, Label turn, Label hint, bool allSkills,
+    Action<BattleUnit, BattleAction> submit, Action<BattleUnit> startAuto)
+{
+    public void ShowAutoStop(Action stop) => AddButton("停止自動", () => { stop(); Clear(); });
+
+    /// <summary>展示当前角色的可选指令，按钮只提交选择。</summary>
+    public void ShowPlayer(BattleUnit actor)
+    {
+        turn.Text = $"{actor.Name} 的行動";
+        hint.Text = $"HP {actor.Hp}/{actor.MaxHp}  SP {actor.Sp}/{actor.MaxSp}";
+        Clear();
+        AddButton("攻擊", () => ShowTargets(actor, null));
+        AddButton("特技", () => ShowSkills(actor));
+        AddButton("防禦", () => submit(actor, new BattleAction(actor.Uid, BattleActionKind.Defend)));
+        AddButton("逃跑", () => submit(actor, new BattleAction(actor.Uid, BattleActionKind.Flee)));
+        AddButton("自動戰鬥", () => startAuto(actor));
+    }
+
+    private void ShowSkills(BattleUnit actor, int? family = null, int page = 0)
+    {
+        Clear();
+        turn.Text = $"{actor.Name} · 特技";
+        var available = actor.Skills.Where(battle.Skills.ContainsKey).Select(id => battle.Skills[id]);
+        if (allSkills && family is null)
+        {
+            foreach (var kind in available.Select(s => Family(s.Row.Kind)).Distinct().Order())
+                AddButton(FamilyName(kind), () => ShowSkills(actor, kind));
+            AddButton("返回", () => ShowPlayer(actor));
+            return;
+        }
+        var skills = (family.HasValue ? available.Where(s => Family(s.Row.Kind) == family).OrderBy(s => s.Row.Id) : available).ToArray();
+        var size = skills.Length > 7 ? 5 : 7;
+        var pages = (skills.Length + size - 1) / size;
+        if (family.HasValue) turn.Text += $" · {FamilyName(family.Value)}  {page + 1}/{pages}";
+        if (pages > 1) AddPageButton("<", () => ShowSkills(actor, family, (page + pages - 1) % pages));
+        foreach (var skill in skills.Skip(page * size).Take(size))
+        {
+            var button = AddButton($"{skill.Row.Name} {skill.Row.Mp}", () => ShowTargets(actor, skill, back: () => ShowSkills(actor, family, page)));
+            button.SetMeta("skill_id", skill.Row.Id);
+            button.Disabled = actor.Sp < skill.Row.Mp || battle.TargetCandidates(actor, skill).Count == 0;
+            button.TooltipText = $"{skill.Row.Id} {skill.Row.Name}  {skill.Row.Mp} SP\n{skill.Row.Description}";
+        }
+        if (pages > 1) AddPageButton(">", () => ShowSkills(actor, family, (page + 1) % pages));
+        AddButton("返回", () => { if (family.HasValue) ShowSkills(actor); else ShowPlayer(actor); });
+    }
+
+    private static int Family(int kind) => kind is 1 or 2 or 3 or 4 or 16 or 18 or 19 ? kind : 0;
+    private static string FamilyName(int kind) => kind switch
+    {
+        1 => "地系", 2 => "水系", 3 => "火系", 4 => "風系", 16 => "武將", 18 => "光系", 19 => "暗系", _ => "其他",
+    };
+
+    /// <summary>按规则提供的候选列表分页，选中后提交单位编号。</summary>
+    private void ShowTargets(BattleUnit actor, BattleSkill? skill, int page = 0, Action? back = null)
+    {
+        Clear();
+        turn.Text = $"{actor.Name} · {skill?.Row.Name ?? "攻擊"} · 選擇目標";
+        var candidates = battle.TargetCandidates(actor, skill);
+        var pages = (candidates.Count + BattleFormation.Columns - 1) / BattleFormation.Columns;
+        for (var i = 0; i < candidates.Count; i++)
+        {
+            var target = candidates[i];
+            var kind = skill == null ? BattleActionKind.Attack : BattleActionKind.Skill;
+            void Pick() => submit(actor, new BattleAction(actor.Uid, kind, skill?.Row.Id, [target.Uid]));
+            actors[target.Uid].TargetAction = Pick;
+            if (i / BattleFormation.Columns == page)
+            {
+                var caption = pages > 1 ? $"{target.Slot + 1} {target.Name}" : $"{target.Name}  {target.Hp}/{target.MaxHp}";
+                AddButton(caption, Pick).TooltipText = $"{target.Name}  HP {target.Hp}/{target.MaxHp}";
+            }
+        }
+        if (pages > 1) AddButton($"{page + 1}/{pages} >", () => ShowTargets(actor, skill, (page + 1) % pages, back));
+        AddButton("返回", back ?? (() => ShowPlayer(actor)));
+    }
+
+    private void AddPageButton(string text, Action callback)
+    {
+        var button = AddButton(text, callback);
+        button.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
+        button.CustomMinimumSize = new Vector2(32, 31);
+        button.TooltipText = text == "<" ? "上一頁" : "下一頁";
+    }
+
+    private Button AddButton(string text, Action callback)
+    {
+        var button = new Button
+        {
+            Text = text,
+            ClipText = true,
+            TooltipText = text,
+            CustomMinimumSize = new Vector2(0, 31),
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+            FocusMode = Control.FocusModeEnum.None,
+        };
+        button.AddThemeFontSizeOverride("font_size", 15);
+        button.Pressed += callback;
+        commands.AddChild(button);
+        return button;
+    }
+
+    /// <summary>切页或提交指令前移除旧按钮和点选回调。</summary>
+    public void Clear()
+    {
+        foreach (var child in commands.GetChildren()) { commands.RemoveChild(child); child.QueueFree(); }
+        foreach (var view in actors.Values) view.TargetAction = null;
+    }
+}

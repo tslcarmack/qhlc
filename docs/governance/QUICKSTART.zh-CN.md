@@ -41,7 +41,7 @@ replaces: null
 |------|------|
 | 需求 | `governance/trace/requirements/REQ-0002.yaml` |
 | 变更 | `governance/trace/changes/CHG-0002.yaml` |
-| 实现 | `src/Qhlc.Save/Public/SaveSnapshot.cs` → `Create` |
+| 实现 | `src/Qhlc.Gameplay/Save/Public/SaveSnapshot.cs` → `Create` |
 | 测试 | `TEST-0002`（`CriticalPathTests.cs`） |
 
 ### 复现治理流程

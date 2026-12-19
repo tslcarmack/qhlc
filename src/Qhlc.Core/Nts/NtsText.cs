@@ -2,6 +2,7 @@ using System.Text;
 
 namespace Qhlc.Core.Nts;
 
+/// <summary>统一处理数据表中的 Big5 名称与定长文本。</summary>
 public static class NtsText
 {
     private static readonly Encoding Big5;

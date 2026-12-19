@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://d0ii76j0jpsva"]
 
-[ext_resource type="Script" path="res://scenes/ui/EquipFormController.cs" id="1_equip"]
+[ext_resource type="Script" path="res://src/Qhlc.Game/Ui/EquipFormController.cs" id="1_equip"]
 [ext_resource type="Texture2D" uid="uid://chfhn84nnwg46" path="res://assets/menu/skins/white/form_Equip.bmp" id="2_0ssb2"]
 [ext_resource type="Texture2D" uid="uid://bqaxb70mtavhn" path="res://assets/menu/skins/default/btn_close_s.bmp" id="3_k657n"]
 

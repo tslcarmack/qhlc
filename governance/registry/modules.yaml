@@ -2,9 +2,11 @@ modules:
   - id: MOD-CORE
     name: core
     assembly: Qhlc.Core
-    description_zh: 启动、服务定位、Godot 适配与跨模块基础设施
+    description_zh: 共享数据模型、资源格式解析与基础算法
     public_namespaces:
       - Qhlc.Core.Public
+      - Qhlc.Core.Nts
+      - Qhlc.Core.Nts.Tables
     depends_on: []
     scene_roots:
       - scenes/core/**
@@ -14,8 +16,8 @@ modules:
 
   - id: MOD-PLAYER
     name: player
-    assembly: Qhlc.Player
-    description_zh: 玩家实体、输入、移动与属性
+    assembly: Qhlc.Gameplay
+    description_zh: 角色、队伍、装备穿戴、属性与移动
     public_namespaces:
       - Qhlc.Player.Public
     depends_on:
@@ -28,7 +30,7 @@ modules:
 
   - id: MOD-COMBAT
     name: combat
-    assembly: Qhlc.Combat
+    assembly: Qhlc.Gameplay
     description_zh: 战斗规则、伤害与状态
     public_namespaces:
       - Qhlc.Combat.Public
@@ -42,7 +44,7 @@ modules:
 
   - id: MOD-INVENTORY
     name: inventory
-    assembly: Qhlc.Inventory
+    assembly: Qhlc.Gameplay
     description_zh: 物品、装备与背包
     public_namespaces:
       - Qhlc.Inventory.Public
@@ -55,8 +57,8 @@ modules:
 
   - id: MOD-QUEST
     name: quest
-    assembly: Qhlc.Quest
-    description_zh: 任务状态机与目标
+    assembly: Qhlc.Gameplay
+    description_zh: 任务模块（预留）
     public_namespaces:
       - Qhlc.Quest.Public
     depends_on:
@@ -68,8 +70,8 @@ modules:
 
   - id: MOD-DIALOGUE
     name: dialogue
-    assembly: Qhlc.Dialogue
-    description_zh: 对话树与选项
+    assembly: Qhlc.Gameplay
+    description_zh: 对话模块（预留）
     public_namespaces:
       - Qhlc.Dialogue.Public
     depends_on:
@@ -82,8 +84,8 @@ modules:
 
   - id: MOD-WORLD
     name: world
-    assembly: Qhlc.World
-    description_zh: 场景、地图与交互物
+    assembly: Qhlc.Gameplay
+    description_zh: 地图会话、出生点与遇敌
     public_namespaces:
       - Qhlc.World.Public
     depends_on:
@@ -96,8 +98,8 @@ modules:
 
   - id: MOD-SAVE
     name: save
-    assembly: Qhlc.Save
-    description_zh: 存档读写与版本迁移入口
+    assembly: Qhlc.Gameplay
+    description_zh: 存档快照与版本校验
     public_namespaces:
       - Qhlc.Save.Public
     depends_on:
@@ -109,12 +111,11 @@ modules:
 
   - id: MOD-UI
     name: ui
-    assembly: Qhlc.Ui
-    description_zh: HUD、菜单与展示
+    assembly: Qhlc.Gameplay
+    description_zh: 独立于 Godot 的界面布局与皮肤计算
     public_namespaces:
       - Qhlc.Ui.Public
-    depends_on:
-      - MOD-CORE
+    depends_on: []
     scene_roots:
       - scenes/ui/**
     owner: self

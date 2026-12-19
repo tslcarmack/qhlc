@@ -68,7 +68,22 @@ public class NtsGroundTests
 
         // 10001.map: n2 = 1 (§03.6 / §05.2).
         var map = Qhlc.Core.Nts.NtsMap.LoadFromGround(root, 10001);
+        Assert.Equal(109, map.Group);
         Assert.True(map.Objects.Count >= 1);
         Assert.True(map.Objects[0].Id >= 10000);
+    }
+
+    [Fact]
+    public void Battlefield_is_full_size_with_transparent_edges_and_solid_floor()
+    {
+        var root = AssetsRoot();
+        if (root is null) return;
+        var gfx = new Qhlc.Core.Nts.NtsMapObjectGfx(root);
+        Assert.Equal(101, Qhlc.Core.Nts.NtsMap.LoadFromGround(root, 10851).Group);
+        Assert.True(gfx.TryLoadBattlefield(105, out var arena));
+        Assert.Equal((800, 600), (arena.Width, arena.Height));
+        Assert.Equal(0, arena.Rgba[3]);
+        Assert.Equal(255, arena.Rgba[(300 * arena.Width + 400) * 4 + 3]);
+        Assert.False(gfx.TryLoadBattlefield(0, out _));
     }
 }

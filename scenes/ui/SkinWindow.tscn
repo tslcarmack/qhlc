@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://bqskinwindow001"]
 
-[ext_resource type="Script" path="res://scenes/ui/SkinWindow.cs" id="1_skinwindow"]
+[ext_resource type="Script" path="res://src/Qhlc.Game/Ui/SkinWindow.cs" id="1_skinwindow"]
 
 [node name="SkinWindow" type="Control"]
 custom_minimum_size = Vector2(320, 240)

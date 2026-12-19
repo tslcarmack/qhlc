@@ -3,6 +3,7 @@ using Qhlc.Core.Public;
 
 namespace Qhlc.Core.Nts;
 
+/// <summary>位图解码时的透明色策略，由使用该图的资源类型决定。</summary>
 public enum NtsBmpKey
 {
     /// <summary>Pure black → transparent (fx / additive-style assets).</summary>

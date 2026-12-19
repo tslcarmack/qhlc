@@ -1,0 +1,85 @@
+{
+  "TPhoenix1": {
+    "Charge": [10165,10170], "Trail": [10171,10055,10016], "Hit": 10133,
+    "Facing": [{"Sprite":10176,"X":-20,"Y":0},{"Sprite":10160,"X":-20,"Y":0}],
+    "InitialLight":0,"Range":700,"Mode":3,"First":1,"Last":1,"Speed":0.36
+  },
+  "TPhoenix3": {
+    "Charge": [10165,10170], "Trail": [10171,10055,10016], "Hit": 10133,
+    "Facing": [{"Sprite":10167,"X":-6,"Y":-30},{"Sprite":10161,"X":-6,"Y":-30}],
+    "InitialLight":1,"Range":700,"Mode":3,"First":1,"Last":1,"Speed":0.36
+  },
+  "TWTiger1": {
+    "Charge": [10892,10893], "Trail": [10896,10897,10898], "Hit": 10899,
+    "Facing": [{"Sprite":10903,"X":-40,"Y":0},{"Sprite":10902,"X":10,"Y":0}],
+    "InitialLight":1,"Range":400,"Mode":4,"First":6,"Last":14,"Speed":0.7
+  },
+  "TWTiger3": {
+    "Charge": [10892,10893], "Trail": [10896,10897,10898], "Hit": 10899,
+    "Facing": [{"Sprite":10895,"X":-6,"Y":0},{"Sprite":10894,"X":-6,"Y":0}],
+    "InitialLight":1,"Range":20,"Mode":4,"First":6,"Last":14,"Speed":0.7
+  },
+  "TDragon1": {
+    "Charge":[10165,10170],"Opening":10171,"Portal":10027,"Burst":10020,
+    "Facing":[
+      {"BurstX":254,"BurstY":275,"Segments":[
+        {"Sprite":10201,"X":92,"Y":0},{"Sprite":10202,"X":45,"Y":0},
+        {"Sprite":10203,"X":153,"Y":0},{"Sprite":10204,"X":148,"Y":0},
+        {"Sprite":10205,"X":106,"Y":0},{"Sprite":10206,"X":-89,"Y":-40},
+        {"Sprite":10207,"X":-70,"Y":-42},{"Sprite":10207,"X":-70,"Y":-42}]},
+      {"BurstX":584,"BurstY":418,"Segments":[
+        {"Sprite":10177,"X":34,"Y":0},{"Sprite":10178,"X":169,"Y":135},
+        {"Sprite":10179,"X":130,"Y":135},{"Sprite":10180,"X":100,"Y":-13},
+        {"Sprite":10181,"X":39,"Y":103},{"Sprite":10182,"X":78,"Y":-46},
+        {"Sprite":10183,"X":286,"Y":135},{"Sprite":10184,"X":320,"Y":135}]}
+    ]
+  },
+  "TDragon3": {
+    "Charge":[10165,10170],"Opening":10171,"Portal":10027,"Burst":10020,
+    "Facing":[
+      {"BurstX":-20,"BurstY":0,"Segments":[
+        {"Sprite":10208,"X":0,"Y":-12},{"Sprite":10209,"X":-30,"Y":29},
+        {"Sprite":10210,"X":0,"Y":0},{"Sprite":10211,"X":0,"Y":0},
+        {"Sprite":10212,"X":-29,"Y":0},{"Sprite":10213,"X":-116,"Y":-113},
+        {"Sprite":10214,"X":-106,"Y":-113},{"Sprite":10214,"X":-106,"Y":-113}]},
+      {"BurstX":-20,"BurstY":0,"Segments":[
+        {"Sprite":10185,"X":18,"Y":-12},{"Sprite":10186,"X":75,"Y":-20},
+        {"Sprite":10187,"X":0,"Y":0},{"Sprite":10188,"X":0,"Y":0},
+        {"Sprite":10189,"X":-28,"Y":0},{"Sprite":10190,"X":0,"Y":0},
+        {"Sprite":10191,"X":86,"Y":0},{"Sprite":10192,"X":94,"Y":0}]}
+    ]
+  },
+  "TPhoenix2": {
+    "Charge": [10165,10170], "Trail": [10171,10055,10016], "Hit": 10133,
+    "Facing": [{"Sprite":10168,"X":-20,"Y":-42},{"Sprite":10166,"X":0,"Y":-42}],
+    "InitialLight": 0, "Range": 218, "Mode": 3, "First": 1, "Last": 1, "Speed": 0.36
+  },
+  "TWTiger2": {
+    "Charge": [10892,10893], "Trail": [10896,10897,10898], "Hit": 10899,
+    "Facing": [{"Sprite":10901,"X":-20,"Y":0},{"Sprite":10900,"X":-40,"Y":0}],
+    "InitialLight": 1, "Range": 0, "Mode": 4, "First": 6, "Last": 14, "Speed": 0.7
+  },
+  "TDragon2": {
+    "Charge": [10165,10170], "Opening": 10171, "Portal": 10027, "Burst": 10020,
+    "Facing": [
+      {
+        "BurstX":-178,"BurstY":-54,
+        "Segments":[
+          {"Sprite":10215,"X":-18,"Y":-8}, {"Sprite":10216,"X":-53,"Y":-16},
+          {"Sprite":10217,"X":36,"Y":-59}, {"Sprite":10218,"X":35,"Y":-53},
+          {"Sprite":10219,"X":2,"Y":-115}, {"Sprite":10220,"X":-148,"Y":-40},
+          {"Sprite":10221,"X":-139,"Y":-135}, {"Sprite":10221,"X":-139,"Y":-135}
+        ]
+      },
+      {
+        "BurstX":191,"BurstY":114,
+        "Segments":[
+          {"Sprite":10193,"X":32,"Y":-91}, {"Sprite":10194,"X":143,"Y":28},
+          {"Sprite":10195,"X":41,"Y":35}, {"Sprite":10196,"X":0,"Y":10},
+          {"Sprite":10197,"X":-47,"Y":0}, {"Sprite":10198,"X":0,"Y":0},
+          {"Sprite":10199,"X":165,"Y":68}, {"Sprite":10200,"X":180,"Y":74}
+        ]
+      }
+    ]
+  }
+}

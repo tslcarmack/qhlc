@@ -5,7 +5,7 @@ using Qhlc.Core.Public;
 namespace Qhlc.Core.Nts;
 
 /// <summary>
-/// JMA/JXA animation synthesis (tsdocs format/jma.ts, jma_anim.ts). Whitelist blocks only.
+/// JMA/JXA animation synthesis (tsdocs format/jma.ts, jma_anim.ts).
 /// </summary>
 public static class NtsJma
 {
@@ -33,6 +33,29 @@ public static class NtsJma
 
     private static readonly Dictionary<string, JmaSet> SetCache = new(StringComparer.OrdinalIgnoreCase);
     private static readonly Dictionary<(int BlockId, int Seq, int WeaponBlockId), SeqCanvas> SeqCanvasCache = new();
+
+    public readonly record struct NpcFrame(NtsRaster Raster, int OffsetX, int OffsetY);
+
+    // NPCs in 001.jma are complete images, not interchangeable player layers.
+    public static bool TryReadNpcSequence(string assetsRoot, int modelId, int sequence, out NpcFrame[] frames)
+    {
+        frames = [];
+        var path = Path.Combine(NtsPaths.JmaDirectory(assetsRoot), "001.jma");
+        if (modelId / 1000 != 1 || !TryLoadSet(path, out var set) ||
+            !set.TryResolveBlockIndex($"{modelId}.jmp", out var index) ||
+            !set.TryGetSeqLength(index, sequence, out var count)) return false;
+
+        var result = new NpcFrame[count];
+        for (var i = 0; i < count; i++)
+        {
+            if (!set.TryGetFrame(index, sequence, i, out var image)) return false;
+            var raster = new NtsRaster(image.BitmapWidth, image.BitmapHeight, image.ToRgba());
+            if (!RasterHasVisiblePixel(raster)) return false;
+            result[i] = new NpcFrame(raster, image.DrawOffsetX, image.DrawOffsetY);
+        }
+        frames = result;
+        return true;
+    }
 
     /// <summary>
     /// Synthesize one composited frame for a whitelist block (e.g. 002:2000, parts 0–5 + weapon).
@@ -418,23 +441,27 @@ public static class NtsJma
 
     private sealed class JmaSet
     {
-        private readonly byte[] _jma;
+        private readonly string _path;
+        private readonly Dictionary<int, byte[]> _blocks = new();
         private readonly byte[] _jxa;
         private readonly int _blockCount;
         private readonly List<(string Name, int Offset, int Size)> _entries;
 
         public JmaSet(string jmaPath, string jxaPath)
         {
-            _jma = File.ReadAllBytes(jmaPath);
+            _path = jmaPath;
+            using var file = File.OpenRead(jmaPath);
+            Span<byte> header = stackalloc byte[HeaderSize];
+            file.ReadExactly(header);
             _jxa = File.ReadAllBytes(jxaPath);
-            if (_jma.Length < HeaderSize || Encoding.Latin1.GetString(_jma, 0, 2) != "ja")
+            if (!header.StartsWith("ja"u8))
                 throw new InvalidDataException("Invalid JMA magic.");
             if (_jxa.Length < HeaderSize || Encoding.Latin1.GetString(_jxa, 0, 2) != "jx")
                 throw new InvalidDataException("Invalid JXA magic.");
 
-            _blockCount = (int)BinaryPrimitives.ReadUInt32LittleEndian(_jma.AsSpan(10));
-            var dataStart = (int)BinaryPrimitives.ReadUInt32LittleEndian(_jma.AsSpan(6));
-            if (dataStart != HeaderSize + DirEntrySize * _blockCount)
+            _blockCount = BinaryPrimitives.ReadInt32LittleEndian(header[10..]);
+            var dataStart = BinaryPrimitives.ReadInt32LittleEndian(header[6..]);
+            if (_blockCount < 0 || dataStart > file.Length || dataStart != HeaderSize + (long)DirEntrySize * _blockCount)
                 throw new InvalidDataException("JMA directory size mismatch.");
 
             var jxaCount = (int)BinaryPrimitives.ReadUInt32LittleEndian(_jxa.AsSpan(10));
@@ -442,14 +469,35 @@ public static class NtsJma
                 throw new InvalidDataException("JMA/JXA block count mismatch.");
 
             _entries = new List<(string, int, int)>(_blockCount);
+            Span<byte> entry = stackalloc byte[DirEntrySize];
             for (var i = 0; i < _blockCount; i++)
             {
-                var o = HeaderSize + DirEntrySize * i;
-                var nameLen = _jma[o];
-                var name = Encoding.Latin1.GetString(_jma, o + 1, Math.Min((int)nameLen, 19));
-                var size = (int)BinaryPrimitives.ReadUInt32LittleEndian(_jma.AsSpan(o + 20));
-                var offset = (int)BinaryPrimitives.ReadUInt32LittleEndian(_jma.AsSpan(o + 24));
+                file.ReadExactly(entry);
+                var name = Encoding.Latin1.GetString(entry.Slice(1, Math.Min((int)entry[0], 19)));
+                var size = BinaryPrimitives.ReadInt32LittleEndian(entry[20..]);
+                var offset = BinaryPrimitives.ReadInt32LittleEndian(entry[24..]);
                 _entries.Add((name, offset, size));
+            }
+        }
+
+        // The NPC archive alone is about 400 MiB. Cache only requested JMP blocks.
+        private byte[]? ReadBlock(int index)
+        {
+            lock (_blocks)
+            {
+                if (_blocks.TryGetValue(index, out var bytes)) return bytes;
+                var (_, offset, size) = _entries[index];
+                try
+                {
+                    using var file = File.OpenRead(_path);
+                    if (offset < HeaderSize || size < HeaderSize || (long)offset + size > file.Length) return null;
+                    file.Position = offset;
+                    bytes = new byte[size];
+                    file.ReadExactly(bytes);
+                    _blocks.Add(index, bytes);
+                    return bytes;
+                }
+                catch (IOException) { return null; }
             }
         }
 
@@ -512,35 +560,33 @@ public static class NtsJma
 
             absFrame += frameIndexInSeq;
 
-            var (_, blockOffset, blockSize) = _entries[blockIndex];
-            if (blockOffset + blockSize > _jma.Length)
-                return false;
-            if (Encoding.Latin1.GetString(_jma, blockOffset, 2) != "jm")
+            var block = ReadBlock(blockIndex).AsSpan();
+            if (!block.StartsWith("jm"u8))
                 return false;
 
-            var nframes = (int)BinaryPrimitives.ReadUInt32LittleEndian(_jma.AsSpan(blockOffset + 10));
-            if (absFrame >= nframes)
+            var nframes = BinaryPrimitives.ReadInt32LittleEndian(block[10..]);
+            if (absFrame >= nframes || HeaderSize + (long)FrameRecordSize * nframes + PaletteSize > block.Length)
                 return false;
 
-            var paletteOff = blockOffset + HeaderSize + FrameRecordSize * nframes;
-            var palette = _jma.AsSpan(paletteOff, PaletteSize);
+            var paletteOff = HeaderSize + FrameRecordSize * nframes;
+            var palette = block.Slice(paletteOff, PaletteSize);
             var dropRed = BuildRedOutlineDropSet(palette);
 
-            var fo = blockOffset + HeaderSize + FrameRecordSize * absFrame;
-            var dataSize = (int)BinaryPrimitives.ReadUInt32LittleEndian(_jma.AsSpan(fo + 20));
-            var dataOffset = (int)BinaryPrimitives.ReadUInt32LittleEndian(_jma.AsSpan(fo + 24));
-            var bitmapW = (int)BinaryPrimitives.ReadUInt32LittleEndian(_jma.AsSpan(fo + 28));
-            var bitmapH = (int)BinaryPrimitives.ReadUInt32LittleEndian(_jma.AsSpan(fo + 32));
-            var canvasW = BinaryPrimitives.ReadUInt16LittleEndian(_jma.AsSpan(fo + 12));
-            var canvasH = BinaryPrimitives.ReadUInt16LittleEndian(_jma.AsSpan(fo + 14));
-            var anchorX = BinaryPrimitives.ReadUInt16LittleEndian(_jma.AsSpan(fo + 16));
-            var anchorY = BinaryPrimitives.ReadUInt16LittleEndian(_jma.AsSpan(fo + 18));
+            var metadata = block.Slice(HeaderSize + FrameRecordSize * absFrame, FrameRecordSize);
+            var dataSize = BinaryPrimitives.ReadInt32LittleEndian(metadata[20..]);
+            var dataOffset = BinaryPrimitives.ReadInt32LittleEndian(metadata[24..]);
+            var bitmapW = BinaryPrimitives.ReadInt32LittleEndian(metadata[28..]);
+            var bitmapH = BinaryPrimitives.ReadInt32LittleEndian(metadata[32..]);
+            var canvasW = BinaryPrimitives.ReadUInt16LittleEndian(metadata[12..]);
+            var canvasH = BinaryPrimitives.ReadUInt16LittleEndian(metadata[14..]);
+            var anchorX = BinaryPrimitives.ReadUInt16LittleEndian(metadata[16..]);
+            var anchorY = BinaryPrimitives.ReadUInt16LittleEndian(metadata[18..]);
 
-            var pxOff = blockOffset + dataOffset;
-            if (pxOff + dataSize > _jma.Length)
+            if (dataOffset < 0 || (long)dataOffset + dataSize > block.Length || bitmapW <= 0 || bitmapH <= 0 ||
+                (long)bitmapW * bitmapH > dataSize || (dataSize % bitmapH != 0 && (long)((bitmapW + 3) & ~3) * bitmapH > dataSize))
                 return false;
 
-            var pixels = _jma.AsSpan(pxOff, dataSize).ToArray();
+            var pixels = block.Slice(dataOffset, dataSize).ToArray();
             frame = new JmaFrame(
                 canvasW,
                 canvasH,

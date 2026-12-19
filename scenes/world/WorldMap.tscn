@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://b7worldstuca"]
 
-[ext_resource type="Script" uid="uid://gw1gl6wjl8au" path="res://scenes/world/WorldMapController.cs" id="1_world"]
-[ext_resource type="PackedScene" uid="uid://d0ii76j0jpsva" path="res://scenes/ui/form_Equip.tscn" id="2_s0ax2"]
+[ext_resource type="Script" path="res://src/Qhlc.Game/World/WorldMapController.cs" id="1_world"]
 
 [node name="WorldMap" type="Node2D" unique_id=1227827275]
 script = ExtResource("1_world")
@@ -17,5 +16,3 @@ y_sort_enabled = true
 [node name="Sprite" type="Sprite2D" parent="Sorted/Player" unique_id=1410900372]
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=383579565]
-
-[node name="SkinWindow" parent="." unique_id=264664411 instance=ExtResource("2_s0ax2")]

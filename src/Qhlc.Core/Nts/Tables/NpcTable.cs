@@ -2,6 +2,7 @@ using Qhlc.Core.Public;
 
 namespace Qhlc.Core.Nts.Tables;
 
+/// <summary>读取角色表，为队伍创建提供名称、模型和基础属性。</summary>
 public static class NpcTable
 {
     public const int RecordSize = 97;

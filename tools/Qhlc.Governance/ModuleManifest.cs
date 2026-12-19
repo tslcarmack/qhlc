@@ -39,9 +39,4 @@ public static class ModuleManifest
     {
         return root.Modules.ToDictionary(m => m.Id, StringComparer.OrdinalIgnoreCase);
     }
-
-    public static IReadOnlyDictionary<string, ModuleEntry> ByAssembly(ModuleManifestRoot root)
-    {
-        return root.Modules.ToDictionary(m => m.Assembly, StringComparer.OrdinalIgnoreCase);
-    }
 }

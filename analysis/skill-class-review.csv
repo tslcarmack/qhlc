@@ -1,0 +1,265 @@
+﻿class,skillIds,visualIds,scenarios,logicReview,eventCheck,checkedEvents,evidence,referenceChecks,specialistChecks,flagsBySkillCount
+TAblaze,12001,12001,4,unverified,not-checked,,,12001:review-candidates,12001:unseen,scenario-dependent:1
+TAddSp,11006,11006,4,unverified,not-checked,,,11006:review-candidates,11006:observed,
+TAllAddSp,11009,11009,6,unverified,partial-pass,"caster,per-target gates,impact,audio timing",0x6332a9/0x6332e4,11009:review-candidates,11009:observed,check-counts:1
+TAllHeal,11010,11010,6,unverified,partial-pass,"caster,per-target gates,impact,audio timing",0x6335e9/0x633624,11010:review-candidates,11010:observed,check-counts:1
+TAngerShield,14046,14046,4,unverified,not-checked,,,14046:review-candidates,14046:unseen,default-audio:1 scenario-dependent:1
+TAngryMind,14040,14040,4,unverified,not-checked,,,14040:review-candidates,14040:ambiguous,check-counts:1 unobserved-signature:1
+TArmyHorse,10013,10013,6,unverified,not-checked,,,10013:review-candidates,10013:review,check-counts:1
+TArrowOverSky,14037,14037,8,unverified,not-checked,,,14037:review-candidates,14037:ambiguous,default-audio:1 estimated:1 no-static-sites:1
+TArrowTower,20013,20013,4,unverified,not-checked,,,20013:review-candidates,20013:ambiguous,check-counts:1 default-audio:1
+TAvoid,13003,13003,4,unverified,not-checked,,,13003:review-candidates,13003:observed,
+TBackThrust,21012,21012,4,unverified,not-checked,,,21012:review-candidates,21012:review,check-counts:1 unobserved-signature:1 unused-audio-options:1
+TBambooTrap,10003 10035,10003,8,unverified,not-checked,,,10003:review-candidates 10035:review-candidates,10003:observed 10035:observed,check-counts:2
+TBambooWall,20041,20041,6,unverified,not-checked,,,20041:review-candidates,20041:observed,check-counts:1 default-audio:1
+TBasaltic1,23014,23014,6,unverified,not-checked,,,23014:review-candidates,23014:ambiguous,check-counts:1 unobserved-signature:1
+TBasaltic2,23012 23013,23012 23013,16,unverified,not-checked,,,23012:review-candidates 23013:review-candidates,23012:ambiguous 23013:ambiguous,check-counts:2 unobserved-signature:2
+TBasaltic3,23011,23011,8,unverified,not-checked,,,23011:review-candidates,23011:ambiguous,check-counts:1 unobserved-signature:1
+TBeacon,12014 12036,12014,12,unverified,not-checked,,,12014:review-candidates 12036:review-candidates,12014:observed 12036:observed,check-counts:2
+TBeneAchillean,21028,21028,8,unverified,not-checked,,,21028:review-candidates,21028:review,check-180ms:1 check-counts:1 unused-audio-options:1
+TBestHit,12006,12006,4,unverified,not-checked,,,12006:partial-evidence,12006:observed,
+TBigBow,21019,21019,8,unverified,not-checked,,,21019:review-candidates,21019:ambiguous,check-counts:1 default-audio:1
+TBigRollStone,20043,20043,6,unverified,not-checked,,,20043:review-candidates,20043:ambiguous,check-counts:1 default-audio:1 unobserved-signature:1
+TBigThrowCar,20037,20037,8,unverified,not-checked,,,20037:review-candidates,20037:observed,check-counts:1 default-audio:1 unobserved-signature:1
+TBiteSpiritPoisonous,21008,21008,4,unverified,not-checked,,,21008:review-candidates,21008:observed,check-counts:1 default-audio:1 unobserved-signature:1
+TBlackRotaryCut,23003,23003,8,unverified,not-checked,,,23003:review-candidates,23003:observed,check-counts:1
+TBlazeFlame,12010,12010,4,unverified,not-checked,,,12010:partial-evidence,12010:observed,check-counts:1
+TBodyMindHealth,11026,11026,4,unverified,partial-pass,"caster,per-target gates,impact,audio timing",0x64d20f/0x64d2e0/0x64d395/0x64d3d4,11026:partial-evidence,11026:observed,
+TBoltCar,20011,20011,8,unverified,not-checked,,,20011:review-candidates,20011:unseen,check-counts:1 scenario-dependent:1
+TBombPunch,12027,12027,4,unverified,partial-pass,"charge,travel,three contact layers,two 500ms gates,three sound stages",0x661986/0x6619f5/0x661c59/0x661cf7/0x661d53,12027:review-candidates,12027:observed,check-counts:1
+TBoundary,10010,10010,4,unverified,not-checked,,,10010:review-candidates,10010:observed,check-counts:1
+TBoxingOfSun,21010,21010,4,unverified,not-checked,,,21010:review-candidates,21010:review,scenario-dependent:1 unused-audio-options:1
+TBravelyTwoGradation,21015,21015,4,unverified,not-checked,,,21015:review-candidates,21015:unseen,default-audio:1 scenario-dependent:1
+TBrickWall,20042,20042,6,unverified,not-checked,,,20042:review-candidates,20042:observed,check-180ms:1 check-counts:1 default-audio:1
+TBrightMirror,11024,11024,4,unverified,partial-pass,"caster,per-target gates,impact,audio timing",0x657093/0x65710c/0x657177,11024:partial-evidence,11024:observed,default-audio:1
+TChaos,14021,14021,4,unverified,partial-pass,"caster,per-target gates,impact,audio timing",0x6361ba/0x636230,14021:review-candidates,14021:observed,
+TChaos4,20014,20014,8,unverified,partial-pass,"caster,per-target gates,impact,audio timing",0x6491a3/0x64923e,20014:review-candidates,20014:observed,check-counts:1 default-audio:1
+TCityWall,16002,16002,6,unverified,not-checked,,,16002:review-candidates,16002:ambiguous,check-counts:1 default-audio:1
+TClump,10004,10004,4,unverified,not-checked,,,10004:review-candidates,10004:observed,
+TClump3,20025 20049,20025 20049,16,unverified,partial-pass,"seal timer,per-target formation,hit frame,sound",0x659858/0x659908/0x65999d,20025:review-candidates 20049:review-candidates,20025:observed 20049:observed,check-counts:2 default-audio:2
+TCluster,22015,22015,6,unverified,not-checked,,,22015:review-candidates,22015:review,check-counts:1 unobserved-signature:1 unused-audio-options:1
+TColdAdularia,21002,21002,8,unverified,not-checked,,,21002:review-candidates,21002:observed,check-counts:1 default-audio:1
+TColdGorgeous,21024,21024,4,unverified,partial-pass,"blade facing,relative frame gates,audio",0x67f3fb/0x67f510/0x67f5b4/0x67f658/0x67f6c7,21024:review-candidates,21024:ambiguous,check-counts:1 scenario-dependent:1
+TCowDashCar,20034,20034,4,unverified,not-checked,,,20034:partial-evidence,20034:observed,default-audio:1
+TCrazySoul,14053,14053,4,unverified,not-checked,,,14053:review-candidates,14053:observed,check-counts:1 default-audio:1 unobserved-signature:1
+TCrazyWind,13004,13004,4,unverified,partial-pass,"seal,launch timer,flight layer,anchors,audio relative to impact",0x6270a5/0x627114/0x62712f/0x62725a,13004:partial-evidence,13004:observed,
+TCrossingBlinkArrow,14033,14033,4,unverified,not-checked,,,14033:review-candidates,14033:review,check-180ms:1 unused-audio-options:1
+TDargonKingStrike,12034,12034,6,unverified,not-checked,,,12034:review-candidates,12034:review,check-counts:1 unobserved-signature:1 unused-audio-options:1
+TDargonStrike,12033,12033,4,unverified,not-checked,,,12033:review-candidates,12033:ambiguous,estimated:1 no-static-sites:1
+TDarkCut,23002 23021,23002 23021,8,unverified,not-checked,,,23002:review-candidates 23021:review-candidates,23002:observed 23021:observed,unobserved-signature:2
+TDarkFire,23019,23019,6,unverified,not-checked,,,23019:review-candidates,23019:review,check-counts:1 unused-audio-options:1
+TDarkIncantation,21020,21020,8,unverified,not-checked,,,21020:review-candidates,21020:observed,check-counts:1 unobserved-signature:1 unused-audio-options:1
+TDarkMind,11032,11032,4,unverified,partial-pass,"target layer,1200ms window,repeated audio",0x66f7c1/0x66f816/0x66f824/0x66f862/0x66f872/0x66f87e,11032:review-candidates,11032:observed,check-counts:1
+TDarknessBehead,23016,23016,4,unverified,not-checked,,,23016:review-candidates,23016:ambiguous,default-audio:1 estimated:1 no-static-sites:1
+TDashCar,20009,20009,4,unverified,not-checked,,,20009:partial-evidence,20009:observed,check-180ms:1 default-audio:1
+TDetect,14001,14001,4,unverified,not-checked,,,14001:review-candidates,14001:observed,unobserved-signature:1
+TDis4Status,20015 20050,20015 20050,16,unverified,partial-pass,"caster,per-target gates,impact,audio timing",0x648f22/0x648fbe,20015:review-candidates 20050:review-candidates,20015:observed 20050:observed,check-counts:2 default-audio:2
+TDisBoundary,10009,10009,4,unverified,not-checked,,,10009:partial-evidence,10009:observed,
+TDisChaos,14022,14022,4,unverified,partial-pass,"caster,per-target gates,impact,audio timing",0x6364c5/0x636515,14022:partial-evidence,14022:observed,
+TDisIce,11015,11015,4,unverified,partial-pass,"caster,per-target gates,impact,audio timing",0x6339a3/0x633a1e/0x633a6b,11015:partial-evidence,11015:observed,
+TDisMirror,10014,10014,4,unverified,not-checked,,,10014:partial-evidence,10014:observed,
+TDisPoision,14014,14014,4,unverified,partial-pass,"caster,slot count,arcs,interval range,timer,audio",0x635b98/0x635bcf/0x635c49,14014:partial-evidence,14014:observed,
+TDisProtect,20007,20007,4,unverified,not-checked,,,20007:blocked-no-reference,20007:blocked,default-audio:1 no-static-sites:1 unresolved:1
+TDisStatus,11012,11012,4,unverified,partial-pass,"caster,per-target gates,impact,audio timing",0x633708/0x63377a,11012:partial-evidence,11012:observed,
+TDisTrance,14007,14007,4,unverified,partial-pass,"caster,per-target gates,impact,audio timing",0x634c6a/0x634cb7,14007:partial-evidence,14007:observed,
+TDividebody,13008 13032,13008 13032,8,unverified,not-checked,,,13008:review-candidates 13032:review-candidates,13008:observed 13032:observed,check-180ms:2 default-audio:1
+TDizzyAtk,13007,13007,4,unverified,not-checked,,,13007:partial-evidence,13007:observed,
+TDizzyCut,23015,23015,4,unverified,not-checked,,,23015:review-candidates,23015:observed,check-counts:1
+TDoom,10012,10012,6,unverified,not-checked,,,10012:review-candidates,10012:observed,check-counts:1
+TDoubleHit,13010,13010,4,unverified,not-checked,,,13010:partial-evidence,13010:observed,
+TDragon1,13018,13018,6,unverified,not-checked,,,13018:review-candidates,13018:ambiguous,check-counts:1 scenario-dependent:1
+TDragon2,13016 13017,13016 13017,16,unverified,not-checked,,,13016:review-candidates 13017:review-candidates,13016:ambiguous 13017:ambiguous,check-counts:2 scenario-dependent:2
+TDragon3,13015,13015,8,unverified,not-checked,,,13015:review-candidates,13015:ambiguous,scenario-dependent:1
+TDragonHead,20016,20016,8,unverified,not-checked,,,20016:review-candidates,20016:observed,check-180ms:1 check-counts:1 default-audio:1
+TDriveWind,13001,13001,4,unverified,partial-pass,"seal,launch timer,flight layer,anchors,audio relative to impact",0x62aae5/0x62ab4f/0x62ab6a/0x62abd0,13001:review-candidates,13001:observed,
+TEarthShock,10022 10036,10022,8,unverified,not-checked,,,10022:review-candidates 10036:review-candidates,10022:review 10036:review,check-counts:2 unused-audio-options:2
+TEarthSword,10021,10021,4,unverified,partial-pass,"three 80ms waves,frame variants,two sounds",0x6500fe/0x650213/0x65033a/0x65037a/0x650473,10021:review-candidates,10021:ambiguous,check-counts:1
+TEightFire,12011 14024,12011,8,unverified,not-checked,,,12011:partial-evidence 14024:partial-evidence,12011:observed 14024:observed,
+TElephantsCrush,10023,10023,8,unverified,not-checked,,,10023:review-candidates,10023:ambiguous,check-180ms:1 check-counts:1
+TEnlarge,13012,13012,4,unverified,not-checked,,,13012:review-candidates,13012:observed,
+TExactShoot,14036,14036,4,unverified,not-checked,,,14036:review-candidates,14036:unseen,scenario-dependent:1 unused-audio-options:1
+TExplode,20044,20044,4,unverified,not-checked,,,20044:partial-evidence,20044:observed,default-audio:1
+TFWheel,12005,12005,4,unverified,not-checked,,,12005:review-candidates,12005:observed,check-counts:1
+TFallStone,10001,10001,4,unverified,not-checked,,,10001:review-candidates,10001:observed,
+TFallWood,10002,10002,4,unverified,not-checked,,,10002:review-candidates,10002:observed,
+TFireAmulet,12024,12024,4,unverified,not-checked,,,12024:partial-evidence,12024:observed,
+TFireArrow,12003 12040 22001 23001 23017,12003 12040 22001 23001 23017,40,unverified,partial-pass,"800ms launch,projectile count,arrival,audio timing",0x62e1f9/0x62e27d/0x62e2f3/0x62e33a/0x62e357/0x62e3ea,12003:partial-evidence 12040:partial-evidence 22001:partial-evidence 23001:partial-evidence 23017:partial-evidence,12003:observed 12040:ambiguous 22001:observed 23001:observed 23017:ambiguous,default-audio:2 no-static-sites:5
+TFireBall_A,12004,12004,4,unverified,not-checked,,,12004:partial-evidence,12004:observed,
+TFireBall_B,12007,12007,4,unverified,not-checked,,,12007:partial-evidence,12007:observed,
+TFireDragonSnap,12022,12022,4,unverified,partial-pass,"opening,arc,arrival,frame ranges,release-only audio",0x64f396/0x64f413/0x64f46d/0x64f51a,12022:partial-evidence,12022:observed,
+TFireGodWrath,12032,12032,6,unverified,not-checked,,,12032:review-candidates,12032:review,check-counts:1 unused-audio-options:1
+TFireInferno,12023,12023,8,unverified,not-checked,,,12023:review-candidates,12023:observed,check-counts:1
+TFireSickle,21014,21014,4,unverified,not-checked,,,21014:review-candidates,21014:review,check-counts:1 unused-audio-options:1
+TFireTwister,12029,12029,8,unverified,not-checked,,,12029:review-candidates,12029:ambiguous,check-counts:1 unobserved-signature:1
+TFireWheel,12008,12008,4,unverified,not-checked,,,12008:review-candidates,12008:observed,check-counts:1
+TFlashingStiffWind,13031,13031,6,unverified,not-checked,,,13031:review-candidates,13031:review,check-counts:1 unused-audio-options:1
+TFlood,11001,11001,4,unverified,not-checked,,,11001:review-candidates,11001:observed,
+TFloodWater,11008,11008,4,unverified,not-checked,,,11008:review-candidates,11008:observed,
+TFlyFire,12009,12009,4,unverified,partial-pass,"opening,side switch,blade order,paired bursts and audio",0x6318f1/0x6319ae/0x631b02/0x631bee/0x631d6a,12009:review-candidates,12009:ambiguous,check-counts:1
+TFlySand,10008,10008,8,unverified,partial-pass,"two volleys,facing,landing barrier,paired hit layers",0x62fb28/0x62fc54/0x62fc8d/0x62fd24,10008:review-candidates,10008:observed,check-counts:1 unobserved-signature:1
+TFlyingSword,13028,13028,8,unverified,not-checked,,,13028:review-candidates,13028:review,check-180ms:1 check-counts:1 unobserved-signature:1 unused-audio-options:1
+TFlywheel,23010 23020,23010 23020,8,unverified,not-checked,,,23010:review-candidates 23020:review-candidates,23010:observed 23020:observed,check-counts:2 default-audio:2 unobserved-signature:2
+TFountain,11005,11005,4,unverified,not-checked,,,11005:partial-evidence,11005:observed,check-180ms:1
+TFreezePunch,11028,11028,4,unverified,not-checked,,,11028:review-candidates,11028:review,estimated:1 no-static-sites:1 unused-audio-options:1
+TFreezeVigor,11022,11022,4,unverified,not-checked,,,11022:review-candidates,11022:review,check-counts:1 unobserved-signature:1 unused-audio-options:1
+TGale,13006 13035,13006,8,unverified,partial-pass,"seal,launch,rise duration,10ms timer,audio",0x633f71/0x633fa2/0x633fdf/0x634044/0x634050/0x6340ae,13006:review-candidates 13035:review-candidates,13006:observed 13035:observed,
+TGale3,20028,20028,8,unverified,partial-pass,"opening,flight duration,10ms timer,paired audio",0x65a579/0x65a61f/0x65a648,20028:review-candidates,20028:ambiguous,check-counts:1 default-audio:1
+TGiantSnake,10034,10034,6,unverified,not-checked,,,10034:review-candidates,10034:review,check-counts:1 unused-audio-options:1
+TGlare,22003 22019,22003 22019,16,unverified,not-checked,,,22003:partial-evidence 22019:partial-evidence,22003:observed 22019:observed,check-counts:2 default-audio:2
+TGod,20005,20005,4,unverified,not-checked,,,20005:review-candidates,20005:observed,default-audio:1
+TGodArrowTower,20039,20039,6,unverified,not-checked,,,20039:review-candidates,20039:ambiguous,check-counts:1 default-audio:1
+TGodWater,11030,11030,4,unverified,not-checked,,,11030:partial-evidence,11030:observed,
+TGoldAttack,22010,22010,4,unverified,not-checked,,,22010:review-candidates,22010:review,check-180ms:1 check-counts:1 unobserved-signature:1 unused-audio-options:1
+TGoldShield,10031,10031,4,unverified,not-checked,,,10031:review-candidates,10031:observed,
+TGrassTree,10006,10006,4,unverified,partial-pass,"contact,three cracks,paired teeth,one sound",0x6325e4/0x63264e/0x6326a1/0x6326f4/0x63274d/0x6327a0,10006:review-candidates,10006:observed,check-counts:1
+TGravelSeize,10033,10033,4,unverified,not-checked,,,10033:review-candidates,10033:observed,
+THailStone,11011,11011,8,unverified,not-checked,,,11011:review-candidates,11011:unseen,check-counts:1 unobserved-signature:1
+THandFight,10000,10000,4,unverified,not-checked,,,10000:review-candidates,10000:observed,default-audio:1 unobserved-signature:1
+THeal,11007,11007,4,unverified,not-checked,,,11007:review-candidates,11007:observed,
+THealthDrawer,13030,13030,8,unverified,not-checked,,,13030:review-candidates,13030:observed,check-counts:1
+THeavenDeadYellowSupersed,21023,21023,6,unverified,not-checked,,,21023:review-candidates,21023:review,check-180ms:1 check-counts:1 unused-audio-options:1
+THorizontalCrush,10024,10024,4,unverified,not-checked,,,10024:review-candidates,10024:ambiguous,check-counts:1 unobserved-signature:1
+TIceBound,11014,11014,4,unverified,not-checked,,,11014:review-candidates,11014:observed,
+TIceBound3,20026,20026,8,unverified,partial-pass,"seal timer,per-target formation,hit frame,sound",0x659c67/0x659d23/0x659dc4,20026:review-candidates,20026:observed,check-counts:1 default-audio:1
+TIceCircularSaw,11021,11021,4,unverified,not-checked,,,11021:review-candidates,11021:review,check-counts:1 unobserved-signature:1 unused-audio-options:1
+TIceSword,11003,11003,4,unverified,not-checked,,,11003:review-candidates,11003:observed,check-counts:1
+TIceWall,11002,11002,4,unverified,not-checked,,,11002:review-candidates,11002:observed,
+TInspire,14013,14013,4,unverified,not-checked,,,14013:partial-evidence,14013:observed,
+TInvisible,13025,13025,4,unverified,not-checked,,,13025:review-candidates,13025:observed,default-audio:1
+TKnifeCar,20010,20010,4,unverified,not-checked,,,20010:partial-evidence,20010:observed,check-180ms:1 default-audio:1
+TKnightStrike,11033,11033,4,unverified,not-checked,,,11033:review-candidates,11033:review,check-counts:1 unobserved-signature:1 unused-audio-options:1
+TKurningSword,21018,21018,4,unverified,not-checked,,,21018:review-candidates,21018:review,check-counts:1 unobserved-signature:1 unused-audio-options:1
+TLandslip,10025,10025,8,unverified,partial-pass,"caster,per-target gates,impact,audio timing",0x64f09f/0x64f164/0x64f1b5,10025:review-candidates,10025:observed,check-counts:1
+TLeftClaw,20018,20018,8,unverified,not-checked,,,20018:review-candidates,20018:ambiguous,check-counts:1 default-audio:1
+TLethal,23009 23022,23009 23022,16,unverified,not-checked,,,23009:review-candidates 23022:review-candidates,23009:ambiguous 23022:ambiguous,default-audio:2 estimated:2 no-static-sites:2
+TLightDisStatus,22005,22005,8,unverified,partial-pass,"opening,target timer,anchors",0x68508f/0x685126,22005:review-candidates,22005:observed,check-counts:1
+TLightFlames,22004 22018,22004 22018,16,unverified,not-checked,,,22004:review-candidates 22018:review-candidates,22004:ambiguous 22018:ambiguous,default-audio:2 estimated:2 no-static-sites:2
+TLightHand,22002 22020,22002 22020,8,unverified,not-checked,,,22002:review-candidates 22020:review-candidates,22002:ambiguous 22020:ambiguous,default-audio:2 estimated:2 no-static-sites:2
+TLightHealth,22007,22007,4,unverified,partial-pass,"opening,12-frame gate,paired layers,anchors",0x685260/0x68532c/0x685348/0x6853e1/0x685420,22007:partial-evidence,22007:observed,default-audio:1
+TLightShield,22006,22006,8,unverified,not-checked,,,22006:review-candidates,22006:observed,check-counts:1 default-audio:1 unobserved-signature:1
+TLightThrow,22009,22009,8,unverified,not-checked,,,22009:review-candidates,22009:ambiguous,check-180ms:1 check-counts:1 default-audio:1 unobserved-signature:1
+TLightningDestroy,13026,13026,4,unverified,not-checked,,,13026:review-candidates,13026:observed,check-counts:1 unobserved-signature:1 unused-audio-options:1
+TLightningStroke,12026,12026,4,unverified,not-checked,,,12026:review-candidates,12026:observed,check-counts:1 default-audio:1
+TLimpid,13005,13005,4,unverified,not-checked,,,13005:review-candidates,13005:observed,
+TLionSnap,21013,21013,4,unverified,not-checked,,,21013:review-candidates,21013:review,check-counts:1 unobserved-signature:1 unused-audio-options:1
+TLoudShout,14006,14006,8,unverified,partial-pass,"seal,facing,frame 7 gate,last cell flight,audio",0x630a99/0x630b11/0x630b89/0x630bd8/0x630c39/0x630c8b/0x630cfe,14006:review-candidates,14006:unseen,check-counts:1 scenario-dependent:1
+TMagicProtect,14056,14056,4,unverified,not-checked,,,14056:review-candidates,14056:observed,default-audio:1
+TMagicSwordEarth,21030,21030,8,unverified,not-checked,,,21030:review-candidates,21030:review,estimated:1 no-static-sites:1 unused-audio-options:1
+TMagicSwordWater,21029,21029,8,unverified,not-checked,,,21029:review-candidates,21029:review,estimated:1 no-static-sites:1 unused-audio-options:1
+TMagicalShield,14044,14044,4,unverified,not-checked,,,14044:review-candidates,14044:observed,check-counts:1 default-audio:1 unobserved-signature:1
+TMagmaBomb,12028,12028,4,unverified,not-checked,,,12028:review-candidates,12028:observed,check-counts:1
+TMeteor,21009,21009,8,unverified,not-checked,,,21009:review-candidates,21009:review,check-counts:1 unused-audio-options:1
+TMirror,10015,10015,4,unverified,partial-pass,"seal,one layer per target,anchors",0x632a82/0x632b27/0x632ba0,10015:review-candidates,10015:observed,check-counts:1
+TMountainThrow,13029,13029,4,unverified,not-checked,,,13029:review-candidates,13029:observed,check-counts:1 unobserved-signature:1
+TNewDargonStrike,12037,12037,4,unverified,not-checked,,,12037:review-candidates,12037:ambiguous,estimated:1 no-static-sites:1
+TOutEnemy,20046,20046,4,unverified,not-checked,,,20046:review-candidates,20046:blocked,default-audio:1 no-static-sites:1 unresolved:1
+TPeachJust,21027,21027,6,unverified,not-checked,,,21027:review-candidates,21027:review,check-180ms:1 check-counts:1 unobserved-signature:1 unused-audio-options:1
+TPhoenix1,12019,12019,6,unverified,not-checked,,,12019:review-candidates,12019:ambiguous,check-counts:1 scenario-dependent:1
+TPhoenix2,12017 12018,12017 12018,16,unverified,not-checked,,,12017:review-candidates 12018:review-candidates,12017:review 12018:review,check-counts:2 scenario-dependent:2
+TPhoenix3,12016,12016,8,unverified,not-checked,,,12016:review-candidates,12016:review,check-counts:1 scenario-dependent:1
+TPhoenixRabid,21011,21011,6,unverified,not-checked,,,21011:review-candidates,21011:unseen,check-counts:1 scenario-dependent:1
+TPitySoldier,21026,21026,8,unverified,not-checked,,,21026:review-candidates,21026:review,check-180ms:1 check-counts:1 unused-audio-options:1
+TPlantGarlic,13009,13009,4,unverified,not-checked,,,13009:review-candidates,13009:review,unused-audio-options:1
+TPoision,14015,14015,4,unverified,not-checked,,,14015:review-candidates,14015:review,unobserved-signature:1
+TPoor,20004,20004,4,unverified,not-checked,,,20004:review-candidates,20004:observed,default-audio:1
+TProtect,20006,20006,4,unverified,not-checked,,,20006:blocked-no-reference,20006:blocked,default-audio:1 no-static-sites:1 unresolved:1
+TPureRiver,11004,11004,4,unverified,not-checked,,,11004:review-candidates,11004:observed,
+TQuakeLightning,13033,13033,8,unverified,not-checked,,,13033:review-candidates,13033:observed,check-counts:1
+TRabid,12012,12012,8,unverified,not-checked,,,12012:review-candidates,12012:unseen,check-counts:1 scenario-dependent:1
+TRagFire,12002,12002,4,unverified,not-checked,,,12002:partial-evidence,12002:observed,
+TRandomHit,13013,13013,8,unverified,not-checked,,,13013:review-candidates,13013:observed,check-counts:1
+TRedlotusFire,21003,21003,4,unverified,not-checked,,,21003:review-candidates,21003:observed,check-counts:1 default-audio:1 unobserved-signature:1
+TRepeatBoltCar,20036,20036,8,unverified,not-checked,,,20036:review-candidates,20036:ambiguous,check-counts:1 default-audio:1
+TRevive,11013,11013,4,unverified,partial-pass,"caster,per-target gates,impact,audio timing",0x633853/0x6338ca,11013:partial-evidence,11013:observed,
+TRoastFlame,21007,21007,4,unverified,not-checked,,,21007:review-candidates,21007:observed,check-counts:1 default-audio:1 unobserved-signature:1
+TRockWall,20040,20040,6,unverified,not-checked,,,20040:partial-evidence,20040:observed,default-audio:1
+TRocky1,10019,10019,6,unverified,not-checked,,,10019:review-candidates,10019:unseen,scenario-dependent:1
+TRocky2,10017 10018,10017 10018,16,unverified,not-checked,,,10017:review-candidates 10018:review-candidates,10017:unseen 10018:unseen,check-counts:2 scenario-dependent:2
+TRocky3,10016,10016,8,unverified,not-checked,,,10016:review-candidates,10016:unseen,check-counts:1 scenario-dependent:1
+TRollStone,10007,10007,8,unverified,not-checked,,,10007:review-candidates,10007:unseen,check-counts:1 scenario-dependent:1
+TRuptureSky,21004,21004,4,unverified,not-checked,,,21004:review-candidates,21004:observed,check-counts:1 default-audio:1 unobserved-signature:1
+TSameHeart,14012,14012,4,unverified,not-checked,,,14012:review-candidates,14012:observed,
+TSeaOfFire,12031,12031,8,unverified,not-checked,,,12031:review-candidates,12031:review,check-counts:1 unobserved-signature:1 unused-audio-options:1
+TShakeMallet,21001,21001,4,unverified,not-checked,,,21001:review-candidates,21001:observed,default-audio:1 unobserved-signature:1
+TShaowRepeated,13024,13024,4,unverified,not-checked,,,13024:partial-evidence,13024:ambiguous,check-counts:1
+TShootingStarShell,10029,10029,8,unverified,not-checked,,,10029:review-candidates,10029:review,check-counts:1 unobserved-signature:1 unused-audio-options:1
+TShrink,13011,13011,4,unverified,not-checked,,,13011:review-candidates,13011:observed,
+TSightCaptivity,22016 22017,22016 22017,8,unverified,not-checked,,,22016:review-candidates 22017:review-candidates,22016:ambiguous 22017:ambiguous,default-audio:2 estimated:2 no-static-sites:2
+TSkill22022,22022,22022,8,unverified,not-checked,,,22022:review-candidates,22022:ambiguous,default-audio:1 estimated:1 no-static-sites:1
+TSkill_12038,12038 12039,12038 12039,8,unverified,not-checked,,,12038:review-candidates 12039:review-candidates,12038:ambiguous 12039:ambiguous,default-audio:2 estimated:2 no-static-sites:2
+TSkill_12041,12041 12042,12041 12042,16,unverified,not-checked,,,12041:review-candidates 12042:review-candidates,12041:observed 12042:observed,check-counts:2
+TSkill_12043,12043 12044,12043 12044,16,unverified,not-checked,,,12043:review-candidates 12044:review-candidates,12043:ambiguous 12044:ambiguous,check-180ms:2 check-counts:2 default-audio:2 unobserved-signature:2
+TSkill_13036,13034 13036 13037,13036 13037,24,unverified,not-checked,,,13034:partial-evidence 13036:partial-evidence 13037:partial-evidence,13034:observed 13036:observed 13037:observed,check-counts:3 default-audio:3
+TSkill_14060,14060,14060,6,unverified,not-checked,,,14060:review-candidates,14060:unseen,check-counts:1 default-audio:1 scenario-dependent:1 unobserved-signature:1
+TSkill_20051,20051,20051,8,unverified,not-checked,,,20051:review-candidates,20051:observed,check-180ms:1 check-counts:1 default-audio:1
+TSkill_22021,22021,22021,8,unverified,not-checked,,,22021:review-candidates,22021:ambiguous,check-counts:1 default-audio:1 unobserved-signature:1
+TSkyFreezeStrike,11027 11035,11027,8,unverified,not-checked,,,11027:review-candidates 11035:review-candidates,11027:review 11035:review,check-counts:2 unobserved-signature:2 unused-audio-options:2
+TSkyIceStrike,11034,11034,6,unverified,not-checked,,,11034:review-candidates,11034:review,check-counts:1 unobserved-signature:1 unused-audio-options:1
+TSnakeEight,21025,21025,8,unverified,not-checked,,,21025:review-candidates,21025:review,check-counts:1 unobserved-signature:1 unused-audio-options:1
+TSnowWintwer,11023,11023,6,unverified,not-checked,,,11023:review-candidates,11023:observed,check-counts:1 default-audio:1 unobserved-signature:1
+TSoulMirror,10026,10026,4,unverified,not-checked,,,10026:review-candidates,10026:observed,check-counts:1
+TSpell,20008,20008,4,unverified,not-checked,,,20008:blocked-no-reference,20008:blocked,default-audio:1 no-static-sites:1 unresolved:1
+TSpiritAxe,10028,10028,4,unverified,not-checked,,,10028:review-candidates,10028:ambiguous,check-counts:1
+TStatusRelease,11025,11025,8,unverified,partial-pass,"caster,per-target gates,impact,audio timing",0x656e3c/0x656eda,11025:review-candidates,11025:observed,check-counts:1 default-audio:1
+TSteelKnifeCar,20035,20035,4,unverified,not-checked,,,20035:partial-evidence,20035:observed,default-audio:1
+TStool1,14029,14029,4,unverified,not-checked,,,14029:review-candidates,14029:observed,default-audio:1
+TStool2,14030,14030,4,unverified,not-checked,,,14030:review-candidates,14030:observed,default-audio:1 unobserved-signature:1
+TStormFlashingBall,13027,13027,4,unverified,not-checked,,,13027:review-candidates,13027:observed,
+TStrongArrowTower,20038,20038,8,unverified,not-checked,,,20038:review-candidates,20038:observed,check-counts:1 default-audio:1 estimated:1
+TSunlightSword,12021 12035,12021,8,unverified,not-checked,,,12021:review-candidates 12035:review-candidates,12021:ambiguous 12035:ambiguous,check-counts:2 unobserved-signature:2
+TSuperDissolve,11031,11031,8,unverified,not-checked,,,11031:review-candidates,11031:ambiguous,check-counts:1
+TSuperPoision,20047,20047,8,unverified,not-checked,,,20047:review-candidates,20047:observed,default-audio:1
+TSuperRefillMana,11029,11029,4,unverified,partial-pass,"caster,per-target gates,impact,audio timing",0x6621ae/0x66227f/0x662350,11029:partial-evidence,11029:ambiguous,
+TSweepClaw,20017,20017,8,unverified,not-checked,,,20017:review-candidates,20017:ambiguous,check-counts:1 default-audio:1
+TSwordBreath,20033,20033,8,unverified,not-checked,,,20033:review-candidates,20033:observed,check-180ms:1 check-counts:1 default-audio:1 unobserved-signature:1
+TSwordHell,21017,21017,4,unverified,not-checked,,,21017:review-candidates,21017:review,check-180ms:1 check-counts:1 unobserved-signature:1 unused-audio-options:1
+TSwordSleeve,23005,23005,4,unverified,not-checked,,,23005:review-candidates,23005:ambiguous,check-180ms:1 default-audio:1
+TTWISTER,13023,13023,8,unverified,not-checked,,,13023:review-candidates,13023:ambiguous,check-counts:1
+TTaiChiLightning,14054,14054,4,unverified,not-checked,,,14054:review-candidates,14054:observed,default-audio:1 unobserved-signature:1
+TTaishan,10011,10011,4,unverified,partial-pass,"seal,fall,impact replacement,dust lifetime",0x62ebb1/0x62ec20/0x62ec91/0x62ecdc,10011:review-candidates,10011:observed,
+TThreeFire,12013,12013,4,unverified,partial-pass,"seal,concurrent layers,intervals,lifetimes,anchors,audio",0x631ed1/0x631f42/0x631f95/0x631fe8/0x632003,12013:partial-evidence,12013:observed,
+TThreeSidesIceSwords,21006,21006,8,unverified,not-checked,,,21006:review-candidates,21006:observed,check-counts:1 default-audio:1
+TThrough,12015,12015,4,unverified,partial-pass,"light slot,100ms launch,contact and landing sounds",0x63214d/0x6321ff/0x6322b7/0x6322f5/0x632499,12015:partial-evidence,12015:ambiguous,check-counts:1
+TThrowCar,20012,20012,8,unverified,not-checked,,,20012:review-candidates,20012:observed,check-counts:1
+TThrowSkull,23006,23006,8,unverified,not-checked,,,23006:review-candidates,23006:unseen,check-counts:1 unobserved-signature:1
+TThrowStone,10005,10005,8,unverified,partial-pass,"three lanes,arcs,dust timing,release and impact audio",0x620c2e/0x620d0f/0x620db6/0x620e5d/0x620fa4,10005:review-candidates,10005:ambiguous,check-counts:1
+TThunderFire,12030,12030,8,unverified,not-checked,,,12030:review-candidates,12030:ambiguous,check-counts:1
+TTigerCast,20029,20029,6,unverified,partial-pass,"charge,frame 3,beam delay,target count,four sound cues",0x67ae01/0x67aee4/0x67af77/0x67b0b0,20029:review-candidates,20029:ambiguous,check-counts:1
+TToothedBall,10030,10030,8,unverified,not-checked,,,10030:review-candidates,10030:review,check-counts:1 unobserved-signature:1 unused-audio-options:1
+TTraitor,14020,14020,8,unverified,not-checked,,,14020:review-candidates,14020:observed,check-counts:1
+TTrance,14008,14008,4,unverified,not-checked,,,14008:review-candidates,14008:unseen,scenario-dependent:1
+TTransferAttack,13021,13021,4,unverified,partial-pass,"caster,per-target gates,impact,audio timing",0x65756e/0x6575e7,13021:partial-evidence,13021:observed,default-audio:1
+TTurtleCast,20020,20020,8,unverified,not-checked,,,20020:review-candidates,20020:blocked,default-audio:1 no-static-sites:1 unresolved:1
+TTurtleDis6Status,20019,20019,8,unverified,not-checked,,,20019:review-candidates,20019:observed,check-180ms:1 check-counts:1 default-audio:1
+TTurtleLHand,20022,20022,6,unverified,not-checked,,,20022:review-candidates,20022:ambiguous,check-180ms:1 check-counts:1 default-audio:1
+TTurtlePoison,20023,20023,8,unverified,not-checked,,,20023:review-candidates,20023:observed,default-audio:1 no-static-sites:1
+TTurtleRHand,20021,20021,6,unverified,not-checked,,,20021:review-candidates,20021:observed,check-180ms:1 check-counts:1 default-audio:1
+TTurtleVitality,20024,20024,6,unverified,not-checked,,,20024:review-candidates,20024:observed,check-counts:1 default-audio:1 unobserved-signature:1
+TViolentCattle,21005,21005,4,unverified,not-checked,,,21005:review-candidates,21005:observed,check-counts:1 default-audio:1 unobserved-signature:1
+TVitality,13014,13014,4,unverified,not-checked,,,13014:review-candidates,13014:observed,unobserved-signature:1
+TVoodoo,23004 23018,23004 23018,16,unverified,not-checked,,,23004:review-candidates 23018:review-candidates,23004:unseen 23018:unseen,check-counts:2 scenario-dependent:2
+TVoodooDoll,23007,23007,4,unverified,partial-pass,"opening,target timer,anchors",0x685c76/0x685cec,23007:review-candidates,23007:observed,
+TWTiger1,22014,22014,6,unverified,not-checked,,,22014:review-candidates,22014:ambiguous,check-counts:1 scenario-dependent:1
+TWTiger2,22012 22013,22012 22013,16,unverified,not-checked,,,22012:review-candidates 22013:review-candidates,22012:ambiguous 22013:ambiguous,check-counts:2 scenario-dependent:2
+TWTiger3,22011,22011,8,unverified,not-checked,,,22011:review-candidates,22011:ambiguous,check-counts:1 scenario-dependent:1
+TWarElephant,10032,10032,6,unverified,not-checked,,,10032:review-candidates,10032:review,check-180ms:1 check-counts:1 unused-audio-options:1
+TWarStep,14042,14042,8,unverified,not-checked,,,14042:review-candidates,14042:observed,check-counts:1
+TWatchTower,16001,16001,4,unverified,not-checked,,,16001:review-candidates,16001:ambiguous,check-counts:1
+TWaterGod1,11019,11019,6,unverified,not-checked,,,11019:review-candidates,11019:ambiguous,check-counts:1 unobserved-signature:1
+TWaterGod2,11017 11018 11036,11017 11018,24,unverified,not-checked,,,11017:review-candidates 11018:review-candidates 11036:review-candidates,11017:ambiguous 11018:ambiguous 11036:ambiguous,check-counts:3 unobserved-signature:3
+TWaterGod3,11016,11016,8,unverified,not-checked,,,11016:review-candidates,11016:ambiguous,check-counts:1 unobserved-signature:1
+TWeightlessWave,10027,10027,4,unverified,not-checked,,,10027:review-candidates,10027:observed,default-audio:1 unobserved-signature:1
+TWhirlWind,13002,13002,4,unverified,partial-pass,"seal,launch timer,flight layer,anchors,audio relative to impact",0x621ecb/0x621f40/0x621f7b,13002:partial-evidence,13002:observed,launch-only-audio:1
+TWhirlWind3,20027 20048,20027 20048,16,unverified,not-checked,,,20027:review-candidates 20048:review-candidates,20027:observed 20048:observed,check-counts:2 default-audio:2
+TWildFightSoul,12025,12025,6,unverified,partial-pass,"opening,target timer,anchors",0x655f26/0x655ff2,12025:review-candidates,12025:observed,check-counts:1
+TWindFaster,13020,13020,4,unverified,partial-pass,"caster,per-target gates,impact,audio timing",0x6556ea/0x655784,13020:review-candidates,13020:observed,default-audio:1
+TWindMove,21016,21016,4,unverified,not-checked,,,21016:review-candidates,21016:observed,check-180ms:1 default-audio:1
+TWindPressureBall,13022,13022,4,unverified,not-checked,,,13022:review-candidates,13022:review,check-counts:1 unobserved-signature:1 unused-audio-options:1
+TWitchcraft,23008,23008,8,unverified,not-checked,,,23008:review-candidates,23008:ambiguous,check-counts:1 unobserved-signature:1
+TWrath,20045,20045,6,unverified,not-checked,,,20045:review-candidates,20045:review,check-180ms:1 check-counts:1 unused-audio-options:1
+TYellowScarfAnger,21022,21022,8,unverified,not-checked,,,21022:review-candidates,21022:observed,check-180ms:1 check-counts:1 unused-audio-options:1
+TYellowScarfViolentWave,21021,21021,8,unverified,not-checked,,,21021:review-candidates,21021:observed,check-180ms:1 check-counts:1
+unmapped:20030,20030,20030,8,unverified,not-checked,,,20030:blocked-no-class,20030:blocked,default-audio:1 no-class:1 no-static-sites:1 unresolved:1
+unmapped:20031,20031,20031,8,unverified,not-checked,,,20031:blocked-no-class,20031:blocked,default-audio:1 no-class:1 no-static-sites:1 unresolved:1
+unmapped:20032,20032,20032,8,unverified,not-checked,,,20032:blocked-no-class,20032:blocked,default-audio:1 no-class:1 no-static-sites:1 unresolved:1
+unmapped:23023,23023,23023,8,unverified,not-checked,,,23023:blocked-no-class,23023:blocked,no-class:1 no-static-sites:1 unresolved:1 unused-audio-options:1

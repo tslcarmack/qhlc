@@ -1,0 +1,8 @@
+namespace Qhlc.Game;
+
+/// <summary>裂風彈（13022）：敌方单体，造成伤害。</summary>
+/// <remarks>
+/// 施法者前移至施法位，在自身位置播放 L10077，L10270沿直线飞向落点，在目标处播放L10000图层。
+/// 原表现类：TWindPressureBall。音效：WA0059.WAV。
+/// </remarks>
+internal sealed class Skill13022(SkillContext cast) : StripPlayback(cast);

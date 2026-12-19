@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://g7cxmdm4toal"]
 
-[ext_resource type="Script" path="res://scenes/ui/MainStatusController.cs" id="1_u05an"]
+[ext_resource type="Script" path="res://src/Qhlc.Game/Ui/MainStatusController.cs" id="1_u05an"]
 [ext_resource type="Texture2D" uid="uid://w552g7rrqwgm" path="res://assets/menu/skins/white/main_Status_1.bmp" id="2_m8c1e"]
 
 [node name="SkinWindow" type="Control" unique_id=1788433915]

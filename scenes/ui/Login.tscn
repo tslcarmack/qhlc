@@ -1,9 +1,9 @@
 [gd_scene load_steps=6 format=3 uid="uid://c8logioaslice"]
 
-[ext_resource type="Script" uid="uid://doi8e0u1uukkm" path="res://scenes/ui/LoginController.cs" id="1_login"]
+[ext_resource type="Script" path="res://src/Qhlc.Game/Ui/LoginController.cs" id="1_login"]
 [ext_resource type="PackedScene" uid="uid://bqskinwindow001" path="res://scenes/ui/SkinWindow.tscn" id="2_skinwindow"]
 [ext_resource type="Texture2D" uid="uid://cgfniwhbfvyyv" path="res://assets/pic/STARTUP.bmp" id="3_startup"]
-[ext_resource type="Script" path="res://scenes/ui/SkinButton.cs" id="4_skinbutton"]
+[ext_resource type="Script" path="res://src/Qhlc.Game/Ui/SkinButton.cs" id="4_skinbutton"]
 [ext_resource type="Texture2D" uid="uid://cw47kgsoku7am" path="res://assets/menu/skins/default/btn_001.bmp" id="5_btn_strip"]
 
 [node name="Login" type="Control" unique_id=1048212664]

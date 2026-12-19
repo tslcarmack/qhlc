@@ -1,5 +1,6 @@
 namespace Qhlc.Core.Nts;
 
+/// <summary>打开数据表并枚举可供各表解析器读取的记录。</summary>
 public sealed class NtsTableFile
 {
     private NtsTableFile(IReadOnlyList<byte[]> rows)

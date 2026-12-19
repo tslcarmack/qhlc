@@ -25,8 +25,10 @@ public static class ContentResolver
     /// <summary>Set when faction pools were empty and positional fallback was used.</summary>
     public static string? LastResolveWarning { get; private set; }
 
-    public static ResolvedContent Resolve(string assetsRoot)
+    public static ResolvedContent Resolve(string assetsRoot, int allyCount = AllyCount, int enemyCount = EnemyCount)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan(allyCount, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(enemyCount, 1);
         if (string.IsNullOrWhiteSpace(assetsRoot))
             throw new ArgumentException("Assets root is required.", nameof(assetsRoot));
 
@@ -45,7 +47,7 @@ public static class ContentResolver
             if (walkable < MinWalkableCells)
                 continue;
 
-            if (!TryPickParty(assetsRoot, npcs, out var allies, out var enemies, out var blocks))
+            if (!TryPickParty(assetsRoot, npcs, allyCount, enemyCount, out var allies, out var enemies, out var blocks))
                 continue;
 
             LogSelection(scene, allies, enemies, blocks);
@@ -103,6 +105,7 @@ public static class ContentResolver
     private static bool TryPickParty(
         string assetsRoot,
         IReadOnlyList<NpcRecord> npcs,
+        int allyCount, int enemyCount,
         out IReadOnlyList<int> allyIds,
         out IReadOnlyList<int> enemyIds,
         out IReadOnlyDictionary<int, int> npcIdToBlockId)
@@ -111,36 +114,36 @@ public static class ContentResolver
         enemyIds = Array.Empty<int>();
         npcIdToBlockId = new Dictionary<int, int>();
 
-        if (npcs.Count < AllyCount + EnemyCount)
+        if (npcs.Count < allyCount + enemyCount)
             return false;
 
-        var allies = new List<int>(AllyCount);
-        var enemies = new List<int>(EnemyCount);
+        var allies = new List<int>(allyCount);
+        var enemies = new List<int>(enemyCount);
 
         foreach (var n in npcs)
         {
-            if (allies.Count < AllyCount && IsAllyFaction(n.Faction))
+            if (allies.Count < allyCount && IsAllyFaction(n.Faction))
                 allies.Add(n.Id);
-            else if (enemies.Count < EnemyCount && !IsAllyFaction(n.Faction))
+            else if (enemies.Count < enemyCount && !IsAllyFaction(n.Faction))
                 enemies.Add(n.Id);
 
-            if (allies.Count >= AllyCount && enemies.Count >= EnemyCount)
+            if (allies.Count >= allyCount && enemies.Count >= enemyCount)
                 break;
         }
 
-        if (allies.Count < AllyCount || enemies.Count < EnemyCount)
+        if (allies.Count < allyCount || enemies.Count < enemyCount)
         {
             LastResolveWarning =
-                "ContentResolver: faction pools insufficient; using first 3 Npc as allies and next 2 as enemies.";
+                $"ContentResolver: faction pools insufficient; using first {allyCount} allies and next {enemyCount} enemies.";
             allies.Clear();
             enemies.Clear();
-            for (var i = 0; i < AllyCount; i++)
+            for (var i = 0; i < allyCount; i++)
                 allies.Add(npcs[i].Id);
-            for (var i = AllyCount; i < AllyCount + EnemyCount; i++)
+            for (var i = allyCount; i < allyCount + enemyCount; i++)
                 enemies.Add(npcs[i].Id);
         }
 
-        var ordered = new List<int>(AllyCount + EnemyCount);
+        var ordered = new List<int>(allyCount + enemyCount);
         ordered.AddRange(allies);
         ordered.AddRange(enemies);
 

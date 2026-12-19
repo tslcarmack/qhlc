@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bltejdv3ld0wb"
+
+[deps]
+
+files=["res://analysis/skill-coverage.name.translation", "res://analysis/skill-coverage.use.translation", "res://analysis/skill-coverage.effects.translation", "res://analysis/skill-coverage.targets.translation", "res://analysis/skill-coverage.motion.translation", "res://analysis/skill-coverage.source.translation", "res://analysis/skill-coverage.visualId.translation", "res://analysis/skill-coverage.impact.translation"]
+
+source_file="res://analysis/skill-coverage.csv"
+dest_files=["res://analysis/skill-coverage.name.translation", "res://analysis/skill-coverage.use.translation", "res://analysis/skill-coverage.effects.translation", "res://analysis/skill-coverage.targets.translation", "res://analysis/skill-coverage.motion.translation", "res://analysis/skill-coverage.source.translation", "res://analysis/skill-coverage.visualId.translation", "res://analysis/skill-coverage.impact.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -34,8 +34,24 @@ public sealed class NtsMapObjectGfx
         if (_missing.Contains(objectId) || !Directory.Exists(_picDir))
             return false;
 
-        var entryName = $"{objectId}.bmp";
-        foreach (var path in Directory.EnumerateFiles(_picDir))
+        if (TryReadOverlay($"{objectId}.bmp", out var full))
+        {
+            _cache[objectId] = raster = NtsBmp.TakeFirstFrame(full);
+            return true;
+        }
+        _missing.Add(objectId);
+        return false;
+    }
+
+    // FField images are complete canvases, not vertical animation strips.
+    public bool TryLoadBattlefield(byte group, out NtsRaster raster) =>
+        TryReadOverlay($"FField{group}.bmp", out raster);
+
+    private bool TryReadOverlay(string entryName, out NtsRaster raster)
+    {
+        raster = null!;
+        if (!Directory.Exists(_picDir)) return false;
+        foreach (var path in Directory.EnumerateFiles(_picDir).Order(StringComparer.OrdinalIgnoreCase))
         {
             if (!ImagesArchivePattern.IsMatch(Path.GetFileName(path)))
                 continue;
@@ -44,7 +60,7 @@ public sealed class NtsMapObjectGfx
             {
                 try
                 {
-                    archive = NtsArchive.Open(path);
+                    archive = NtsArchive.Open(path, directoryOnly: true);
                 }
                 catch
                 {
@@ -57,17 +73,13 @@ public sealed class NtsMapObjectGfx
             if (!archive.TryReadEntry(entryName, out var bmp))
                 continue;
 
-            if (!TryDecode(bmp, out raster))
+            try
             {
-                _missing.Add(objectId);
-                return false;
+                raster = NtsBmp.Decode(bmp, NtsBmpKey.PureGreen);
+                return true;
             }
-
-            _cache[objectId] = raster;
-            return true;
+            catch (InvalidDataException) { continue; }
         }
-
-        _missing.Add(objectId);
         return false;
     }
 
@@ -78,18 +90,4 @@ public sealed class NtsMapObjectGfx
         return gfx.TryLoad(objectId, out raster);
     }
 
-    private static bool TryDecode(byte[] bmp, out NtsRaster raster)
-    {
-        raster = null!;
-        try
-        {
-            var full = NtsBmp.Decode(bmp, NtsBmpKey.PureGreen);
-            raster = NtsBmp.TakeFirstFrame(full);
-            return raster.Width > 0 && raster.Height > 0;
-        }
-        catch
-        {
-            return false;
-        }
-    }
 }

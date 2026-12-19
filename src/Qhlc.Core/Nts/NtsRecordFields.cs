@@ -1,5 +1,6 @@
 namespace Qhlc.Core.Nts;
 
+/// <summary>按表字段的存储方式读取明文或混排值。</summary>
 internal static class NtsRecordFields
 {
     public static uint ReadPlainU8(ReadOnlySpan<byte> rec, int offset) => rec[offset];

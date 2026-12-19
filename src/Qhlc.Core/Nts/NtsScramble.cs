@@ -1,5 +1,6 @@
 namespace Qhlc.Core.Nts;
 
+/// <summary>表字段存储值与业务数值之间的格式转换。</summary>
 public static class NtsScramble
 {
     public static uint Unscramble(uint raw, int width, uint key, int bias)

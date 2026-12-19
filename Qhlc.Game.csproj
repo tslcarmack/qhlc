@@ -6,27 +6,11 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="GameMain.cs" />
-    <Compile Include="scenes\ui\LoginController.cs" />
-    <Compile Include="scenes\ui\SkinWindow.cs" />
-    <Compile Include="scenes\ui\SkinButton.cs" />
-    <Compile Include="scenes\ui\MainStatusController.cs" />
-    <Compile Include="scenes\ui\EquipFormController.cs" />
-    <Compile Include="scenes\ui\WorldHudController.cs" />
-    <Compile Include="scenes\world\ActorView.cs" />
-    <Compile Include="scenes\world\PlayerPathDriver.cs" />
-    <Compile Include="scenes\world\WorldMapController.cs" />
-    <Compile Include="scenes\combat\BattleController.cs" />
+    <Compile Include="src\Qhlc.Game\**\*.cs" />
+    <Compile Include="tests\godot\SkillPlaybackSmoke.cs" Condition="'$(Configuration)' == 'Debug'" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="src\Qhlc.Core\Qhlc.Core.csproj" />
-    <ProjectReference Include="src\Qhlc.Player\Qhlc.Player.csproj" />
-    <ProjectReference Include="src\Qhlc.Combat\Qhlc.Combat.csproj" />
-    <ProjectReference Include="src\Qhlc.Inventory\Qhlc.Inventory.csproj" />
-    <ProjectReference Include="src\Qhlc.Quest\Qhlc.Quest.csproj" />
-    <ProjectReference Include="src\Qhlc.Dialogue\Qhlc.Dialogue.csproj" />
-    <ProjectReference Include="src\Qhlc.World\Qhlc.World.csproj" />
-    <ProjectReference Include="src\Qhlc.Save\Qhlc.Save.csproj" />
-    <ProjectReference Include="src\Qhlc.Ui\Qhlc.Ui.csproj" />
+    <ProjectReference Include="src\Qhlc.Gameplay\Qhlc.Gameplay.csproj" />
   </ItemGroup>
 </Project>

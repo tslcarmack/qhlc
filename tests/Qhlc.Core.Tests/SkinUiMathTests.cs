@@ -1,4 +1,4 @@
-using Qhlc.Core.Public;
+using Qhlc.Ui.Public;
 
 namespace Qhlc.Core.Tests;
 

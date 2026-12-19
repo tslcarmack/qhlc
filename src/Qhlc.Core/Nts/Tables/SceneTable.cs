@@ -2,6 +2,7 @@ using Qhlc.Core.Public;
 
 namespace Qhlc.Core.Nts.Tables;
 
+/// <summary>读取场景索引，供启动时选择可用区域。</summary>
 public static class SceneTable
 {
     public const int RecordSize = 134;
