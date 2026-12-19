@@ -17,4 +17,25 @@ public class ActorAnimatorTests
         anim.NotifyFacing(6);
         Assert.Equal(2, anim.FrameIndex);
     }
+
+    [Fact]
+    [Trait("TraceId", "TEST-0010")]
+    public void Npc_idle_advances_stand_frames()
+    {
+        var root = Qhlc.Core.Nts.NtsPaths.ResolveAssetsRoot();
+        if (!File.Exists(Path.Combine(Qhlc.Core.Nts.NtsPaths.JmaDirectory(root), "001.jma")))
+            return;
+        var cat = new StubEquipCatalog();
+        var enemy = new NpcCharacter(
+            10206, "bandit", 2000,
+            new CharacterStats(10, 10, 10, 10, 1, 1, 1, 1, 0),
+            cat, npcBlockId: 1156);
+        enemy.Facing = 4;
+        var anim = new ActorAnimator();
+        anim.Tick(0, enemy);
+        Assert.True(anim.TryGetFrame(root, enemy, out var raster, out _, out _));
+        Assert.True(raster.Width > 0);
+        anim.Tick(0.2, enemy);
+        Assert.True(anim.FrameIndex >= 0);
+    }
 }

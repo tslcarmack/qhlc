@@ -3,7 +3,7 @@ using Qhlc.Core.Public;
 
 namespace Qhlc.Player.Public;
 
-/// <summary>推进地图角色的待机和行走帧，根据朝向及装备外观合成图像。</summary>
+/// <summary>推进地图角色的待机和行走帧。己方按朝向及装备外观分层合成；<c>NpcBlockId&gt;0</c> 时播放 001 整图站立/行走帧。</summary>
 public sealed class ActorAnimator
 {
     private const float AnimFps = 8f;
@@ -17,10 +17,16 @@ public sealed class ActorAnimator
     private string? _assetsRoot;
     private int _bodyBlockId;
     private int _weaponBlockId;
+    /// <summary>当前外观的 001 整图块；0 表示走玩家分层合成。</summary>
+    private int _npcBlockId;
 
     private NtsRaster? _cachedRaster;
     private int _cachedOriginX;
     private int _cachedOriginY;
+    /// <summary>缓存帧对应的整图块，避免 NPC 与玩家帧混用。</summary>
+    private int _cachedNpcBlockId;
+    private int _cachedBodyBlockId;
+    private int _cachedWeaponBlockId;
 
     public int FrameIndex => _animFrame;
 
@@ -32,6 +38,10 @@ public sealed class ActorAnimator
         _cachedRaster = null;
         _bodyBlockId = 0;
         _weaponBlockId = 0;
+        _npcBlockId = 0;
+        _cachedNpcBlockId = 0;
+        _cachedBodyBlockId = 0;
+        _cachedWeaponBlockId = 0;
         _animFrame = 0;
         _animClock = 0;
     }
@@ -55,6 +65,11 @@ public sealed class ActorAnimator
             TickIdle(dt);
     }
 
+    /// <summary>
+    /// 取出当前地图帧。调用方为地图角色视图；须在 <see cref="Tick"/> 之后调用。
+    /// <paramref name="c"/> 的 <c>NpcBlockId&gt;0</c> 时先解析地图整图槽并读取 001 帧；槽全部缺失时回退 <c>BodyBlockId</c> 分层合成。禁止把整图块送进分层合成。
+    /// 单帧解码失败时保留上一帧。成功时写出光栅与绘制原点。
+    /// </summary>
     public bool TryGetFrame(
         string assetsRoot,
         Character c,
@@ -66,6 +81,28 @@ public sealed class ActorAnimator
         _assetsRoot = assetsRoot;
         _bodyBlockId = layers.BodyBlockId;
         _weaponBlockId = layers.WeaponBlockId;
+        _npcBlockId = layers.NpcBlockId;
+
+        if (_npcBlockId > 0)
+        {
+            // 首次 Tick 发生在资源根已知之前，这里补查 NPC 槽帧数，后续 Tick 才能推进待机。
+            RefreshAnimFrameCount();
+            if (TryGetNpcMapFrame(assetsRoot, out var npcRaster, out var npcOx, out var npcOy))
+            {
+                CacheFrame(npcRaster, npcOx, npcOy);
+                raster = npcRaster;
+                originX = npcOx;
+                originY = npcOy;
+                return true;
+            }
+
+            if (NpcJmaPlayback.ResolveMapSequence(assetsRoot, _npcBlockId, _animSeq, out _))
+            {
+                // 槽已解析但单帧解码失败：保留上一帧，不隐藏角色，也不改走分层。
+                return TryReturnCachedFrame(out raster, out originX, out originY);
+            }
+        }
+
         var blockId = _bodyBlockId;
         if (blockId <= 0
             || !NtsJma.TrySynthesizeFrame(
@@ -78,22 +115,10 @@ public sealed class ActorAnimator
                 out var ox,
                 out var oy))
         {
-            if (_cachedRaster is not null)
-            {
-                raster = _cachedRaster;
-                originX = _cachedOriginX;
-                originY = _cachedOriginY;
-                return false;
-            }
-
-            raster = null!;
-            originX = originY = 0;
-            return false;
+            return TryReturnCachedFrame(out raster, out originX, out originY);
         }
 
-        _cachedRaster = synthesized;
-        _cachedOriginX = ox;
-        _cachedOriginY = oy;
+        CacheFrame(synthesized, ox, oy);
         raster = synthesized;
         originX = ox;
         originY = oy;
@@ -140,10 +165,32 @@ public sealed class ActorAnimator
         }
     }
 
+    /// <summary>
+    /// 按当前外观刷新循环帧数。NPC 走解析后的地图槽计数；玩家仍用分层 <c>TryGetSeqFrameCount</c>。
+    /// 资源根未知或计数失败时帧数记为 1，避免除零。
+    /// </summary>
     private void RefreshAnimFrameCount()
     {
+        if (string.IsNullOrEmpty(_assetsRoot))
+        {
+            _animFrameCount = 1;
+            return;
+        }
+
+        if (_npcBlockId > 0)
+        {
+            if (NpcJmaPlayback.ResolveMapSequence(_assetsRoot, _npcBlockId, _animSeq, out var npcSeq)
+                && NtsJma.TryGetNpcSeqFrameCount(_assetsRoot, _npcBlockId, npcSeq, out var npcCount)
+                && npcCount > 0)
+            {
+                _animFrameCount = npcCount;
+                return;
+            }
+
+            // 整图槽全缺时回退身体分层计数，仍不得用 NpcBlockId 去查玩家白名单。
+        }
+
         if (_bodyBlockId <= 0
-            || string.IsNullOrEmpty(_assetsRoot)
             || !NtsJma.TryGetSeqFrameCount(_assetsRoot, _bodyBlockId, _animSeq, _weaponBlockId, out var count)
             || count <= 0)
         {
@@ -152,5 +199,53 @@ public sealed class ActorAnimator
         }
 
         _animFrameCount = count;
+    }
+
+    /// <summary>解析地图整图槽并读取当前帧。前置条件：<c>_npcBlockId&gt;0</c> 且资源根已设置。</summary>
+    private bool TryGetNpcMapFrame(
+        string assetsRoot, out NtsRaster raster, out int originX, out int originY)
+    {
+        raster = null!;
+        originX = originY = 0;
+        if (!NpcJmaPlayback.ResolveMapSequence(assetsRoot, _npcBlockId, _animSeq, out var sequence))
+            return false;
+        if (!NtsJma.TryGetNpcSeqFrameCount(assetsRoot, _npcBlockId, sequence, out var count) || count <= 0)
+            return false;
+        if (!NtsJma.TryReadNpcFrame(assetsRoot, _npcBlockId, sequence, _animFrame % count, out var frame))
+            return false;
+
+        raster = frame.Raster;
+        originX = frame.OffsetX;
+        originY = frame.OffsetY;
+        return true;
+    }
+
+    private void CacheFrame(NtsRaster raster, int originX, int originY)
+    {
+        _cachedRaster = raster;
+        _cachedOriginX = originX;
+        _cachedOriginY = originY;
+        _cachedNpcBlockId = _npcBlockId;
+        _cachedBodyBlockId = _bodyBlockId;
+        _cachedWeaponBlockId = _weaponBlockId;
+    }
+
+    /// <summary>缓存键含 <c>NpcBlockId</c>，外观不一致时不返回旧帧。</summary>
+    private bool TryReturnCachedFrame(out NtsRaster raster, out int originX, out int originY)
+    {
+        if (_cachedRaster is not null
+            && _cachedNpcBlockId == _npcBlockId
+            && _cachedBodyBlockId == _bodyBlockId
+            && _cachedWeaponBlockId == _weaponBlockId)
+        {
+            raster = _cachedRaster;
+            originX = _cachedOriginX;
+            originY = _cachedOriginY;
+            return false;
+        }
+
+        raster = null!;
+        originX = originY = 0;
+        return false;
     }
 }
