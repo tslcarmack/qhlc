@@ -43,9 +43,10 @@ documentation:
   - src/Qhlc.Game/World/ActorView.cs
   - src/Qhlc.Game/World/WorldMapController.cs
   - src/Qhlc.Game/GameMain.cs
+  - src/Qhlc.Gameplay/Player/Public/ActorAnimator.cs
 recovery:
   rollback: code_only
-  notes: 001w and ally original looks out of scope
+  notes: 001w and ally original looks out of scope; TEST-0010 12 passed; check_all format blocked by unrelated worktree CRLF; Godot visual hand-test pending; checklist in .superpowers/sdd/chg-0010-hand-test.md; manual_review.confirmed remains false
 approvals:
   implementer: self
   reviewer: optional

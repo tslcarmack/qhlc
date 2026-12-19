@@ -13,8 +13,8 @@
 Godot 4.7 编辑器按 project.godot 所在目录查找同名程序集的工程文件，因此 [Qhlc.Game.csproj](../Qhlc.Game.csproj) 留在根目录。它编译 [src/Qhlc.Game](../src/Qhlc.Game) 中的脚本。场景树和播放配置仍在 scenes 下，脚本路径以 res://src/Qhlc.Game/ 开头。
 
 1. [GameMain](../src/Qhlc.Game/GameMain.cs) 在启动时校验资源，选择区域和角色，创建装备目录和背包。登录按钮触发 MountWorld。
-2. [WorldMapController](../src/Qhlc.Game/World/WorldMapController.cs) 调用 [WorldSessionFactory.Open](../src/Qhlc.Gameplay/World/Public/WorldSessionFactory.cs) 创建或恢复地图。PlayerPathDriver 推进移动，WorldSession 检查遇敌。进入战斗前，GameMain 保留会话，释放地图场景。
-3. [BattleController](../src/Qhlc.Game/Combat/BattleController.cs) 用 [BattleEncounter](../src/Qhlc.Gameplay/Combat/Public/BattleEncounter.cs) 建立单位与原角色的对应关系。选招菜单和自动决策都向 Submit 提交 BattleAction。
+2. [WorldMapController](../src/Qhlc.Game/World/WorldMapController.cs) 调用 [WorldSessionFactory.Open](../src/Qhlc.Gameplay/World/Public/WorldSessionFactory.cs) 创建或恢复地图。PlayerPathDriver 推进移动，WorldSession 检查遇敌。进入战斗前，GameMain 保留会话，释放地图场景。地图敌人与战斗单位从 `Character.GetAppearanceLayers()` 取外观；`NpcBlockId>0` 时 Game 读 `001` 整图，否则按 `BodyBlockId` 分层。
+3. [BattleController](../src/Qhlc.Game/Combat/BattleController.cs) 用 [BattleEncounter](../src/Qhlc.Gameplay/Combat/Public/BattleEncounter.cs) 建立单位与原角色的对应关系。选招菜单和自动决策都向 Submit 提交 BattleAction。地图敌人与战斗单位从 `Character.GetAppearanceLayers()` 取外观；`NpcBlockId>0` 时 Game 读 `001` 整图，否则按 `BodyBlockId` 分层。
 4. [Battle](../src/Qhlc.Gameplay/Combat/Public/Battle.cs) 先预览目标。BattleFxPlayer 启动 [SkillPlayback](../src/Qhlc.Game/Combat/Playback/SkillPlayback.cs)，到达命中点时回调 OnSkillImpact，控制器才调用 ExecuteAction 结算。多张图、多次音效可以共用一次命中。
 5. [HitPresenter](../src/Qhlc.Game/Combat/Feedback/HitPresenter.cs) 把 BattleStep 中的变化显示为血条、动作和数字。动作归位后继续下一指令。结束时 Complete 回写己方数值，MarkEncounterConsumed 防止回图后原地重复遇敌。
 
@@ -26,6 +26,7 @@ Godot 4.7 编辑器按 project.godot 所在目录查找同名程序集的工程�
 | 某个技能如何播放 | 在 [SkillRegistry](../src/Qhlc.Game/Combat/Playback/SkillRegistry.cs) 搜编号，打开 [Skills](../src/Qhlc.Game/Combat/Skills) 下对应入口，再跟到 Playback 中的基类 |
 | 动作、音效和常驻图层 | [移动策略](../src/Qhlc.Game/Combat/Motion/IActionMotion.cs)、[战斗音效](../src/Qhlc.Game/Combat/BattleAudio.cs)、[角色状态](../src/Qhlc.Game/Combat/BattleStatusView.cs) |
 | 换装备及属性更新 | [装备窗口](../src/Qhlc.Game/Ui/EquipFormController.cs) → [EquipSwap](../src/Qhlc.Gameplay/Player/Public/EquipSwap.cs) → [Character](../src/Qhlc.Gameplay/Player/Public/Character.cs) |
+| 敌方外观 | [ContentResolver](../src/Qhlc.Core/Nts/ContentResolver.cs) / [Character.NpcBlockId](../src/Qhlc.Gameplay/Player/Public/Character.cs) / [BattleActorView](../src/Qhlc.Game/Combat/BattleActorView.cs) |
 
 ## 代码放在哪里
 
