@@ -36,25 +36,95 @@ public static class NtsJma
 
     public readonly record struct NpcFrame(NtsRaster Raster, int OffsetX, int OffsetY);
 
-    // NPCs in 001.jma are complete images, not interchangeable player layers.
+    /// <summary>
+    /// Loads every frame of one NPC animation slot from the 001-family archives (<c>001.jma</c> and <c>001_*.jma</c>).
+    /// Used by battle playback (e.g. carts, horses) and upcoming battle NPC views.
+    /// </summary>
     public static bool TryReadNpcSequence(string assetsRoot, int modelId, int sequence, out NpcFrame[] frames)
     {
         frames = [];
-        var path = Path.Combine(NtsPaths.JmaDirectory(assetsRoot), "001.jma");
-        if (modelId / 1000 != 1 || !TryLoadSet(path, out var set) ||
-            !set.TryResolveBlockIndex($"{modelId}.jmp", out var index) ||
-            !set.TryGetSeqLength(index, sequence, out var count)) return false;
-
+        if (!TryGetNpcSeqFrameCount(assetsRoot, modelId, sequence, out var count) || count < 1)
+            return false;
         var result = new NpcFrame[count];
         for (var i = 0; i < count; i++)
         {
-            if (!set.TryGetFrame(index, sequence, i, out var image)) return false;
-            var raster = new NtsRaster(image.BitmapWidth, image.BitmapHeight, image.ToRgba());
-            if (!RasterHasVisiblePixel(raster)) return false;
-            result[i] = new NpcFrame(raster, image.DrawOffsetX, image.DrawOffsetY);
+            if (!TryReadNpcFrame(assetsRoot, modelId, sequence, i, out result[i]))
+                return false;
         }
         frames = result;
         return true;
+    }
+
+    /// <summary>
+    /// Reads a single NPC frame from the 001-family archives. Callers include battle NPC animation and map stand/walk.
+    /// </summary>
+    public static bool TryReadNpcFrame(
+        string assetsRoot, int modelId, int sequence, int frameIndex, out NpcFrame frame)
+    {
+        frame = default;
+        if (!TryResolveNpcSet(assetsRoot, modelId, out var set, out var index))
+            return false;
+        if (!set.TryGetSeqLength(index, sequence, out var count) || frameIndex < 0 || frameIndex >= count)
+            return false;
+        if (!set.TryGetFrame(index, sequence, frameIndex, out var image))
+            return false;
+        var raster = new NtsRaster(image.BitmapWidth, image.BitmapHeight, image.ToRgba());
+        if (!RasterHasVisiblePixel(raster))
+            return false;
+        frame = new NpcFrame(raster, image.DrawOffsetX, image.DrawOffsetY);
+        return true;
+    }
+
+    /// <summary>
+    /// Returns how many frames an NPC block has in a sequence slot, searching all 001-family JMA files.
+    /// </summary>
+    public static bool TryGetNpcSeqFrameCount(
+        string assetsRoot, int modelId, int sequence, out int frameCount)
+    {
+        frameCount = 0;
+        return TryResolveNpcSet(assetsRoot, modelId, out var set, out var index)
+            && set.TryGetSeqLength(index, sequence, out frameCount)
+            && frameCount > 0;
+    }
+
+    /// <summary>
+    /// Whether the NPC model has non-empty battle stand/walk/defend/hit slots (16, 17, 34, 35).
+    /// Used when picking battle fallbacks for enemy appearance.
+    /// </summary>
+    public static bool NpcHasBattleSlots(string assetsRoot, int modelId) =>
+        TryGetNpcSeqFrameCount(assetsRoot, modelId, 16, out _)
+        && TryGetNpcSeqFrameCount(assetsRoot, modelId, 17, out _)
+        && TryGetNpcSeqFrameCount(assetsRoot, modelId, 34, out _)
+        && TryGetNpcSeqFrameCount(assetsRoot, modelId, 35, out _);
+
+    private static bool TryResolveNpcSet(
+        string assetsRoot, int modelId, out JmaSet set, out int index)
+    {
+        set = null!;
+        index = -1;
+        if (modelId / 1000 != 1)
+            return false;
+        var dir = NtsPaths.JmaDirectory(assetsRoot);
+        if (!Directory.Exists(dir))
+            return false;
+        foreach (var path in EnumerateNpcArchives(dir))
+        {
+            if (!TryLoadSet(path, out set))
+                continue;
+            if (set.TryResolveBlockIndex($"{modelId}.jmp", out index))
+                return true;
+        }
+        return false;
+    }
+
+    private static IEnumerable<string> EnumerateNpcArchives(string jmaDir)
+    {
+        var body = Path.Combine(jmaDir, "001.jma");
+        if (File.Exists(body))
+            yield return body;
+        foreach (var path in Directory.EnumerateFiles(jmaDir, "001_*.jma")
+                     .OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
+            yield return path;
     }
 
     /// <summary>
