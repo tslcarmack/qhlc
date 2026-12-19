@@ -10,6 +10,7 @@ public static class CharacterFactory
     private static CharacterStats StubStats(int npcId) =>
         new(MaxHp: 2000, Hp: 2000, MaxSp: 500, Sp: 500, Atk: 100, Def: 50, Intel: 10, Agi: 10, Element: 0);
 
+    /// <summary>创建己方队伍。全员 <see cref="Character.NpcBlockId"/> 为 0，含队友 <see cref="NpcCharacter"/>。</summary>
     public static Party CreateParty(
         ResolvedContent content,
         IEquipCatalog catalog,
@@ -37,6 +38,7 @@ public static class CharacterFactory
         return new Party(leader, allies);
     }
 
+    /// <summary>按站位创建地图敌人，并从 <see cref="ResolvedContent.NpcIdToNpcBlockId"/> 写入整图块；缺表时为 0。</summary>
     public static List<NpcCharacter> CreateMapNpcs(
         ResolvedContent content,
         IEquipCatalog catalog,
@@ -56,7 +58,10 @@ public static class CharacterFactory
             var enemyId = i < content.EnemyNpcIds.Count
                 ? content.EnemyNpcIds[i]
                 : content.EnemyNpcIds[^1];
-            var npc = BuildNpc(enemyId, content, catalog, resolveStats, resolveName);
+            var npcBlockId = content.NpcIdToNpcBlockId.TryGetValue(enemyId, out var npcBlock)
+                ? npcBlock
+                : 0;
+            var npc = BuildNpc(enemyId, content, catalog, resolveStats, resolveName, npcBlockId);
             var (x, y) = positions[i];
             npc.FootX = x;
             npc.FootY = y;
@@ -83,11 +88,13 @@ public static class CharacterFactory
         int npcId,
         ResolvedContent content,
         IEquipCatalog catalog,
-        Func<int, CharacterStats?> resolveStats, Func<int, string>? resolveName)
+        Func<int, CharacterStats?> resolveStats, Func<int, string>? resolveName,
+        int npcBlockId = 0)
     {
         var blockId = ResolveBlockId(content, npcId);
         var stats = resolveStats(npcId) ?? StubStats(npcId);
-        var npc = new NpcCharacter(npcId, resolveName?.Invoke(npcId) ?? $"Npc-{npcId}", blockId, stats, catalog);
+        var npc = new NpcCharacter(
+            npcId, resolveName?.Invoke(npcId) ?? $"Npc-{npcId}", blockId, stats, catalog, npcBlockId);
         EquipDefaultWeapon(npc, catalog, npcId);
         return npc;
     }

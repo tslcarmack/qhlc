@@ -38,6 +38,22 @@ public class AppearanceLayersTests
         Assert.Equal(2015, hero.GetAppearanceLayers().WeaponBlockId);
         Assert.True(hero.TryEquip(10003, out _));
         Assert.Equal(2049, hero.GetAppearanceLayers().WeaponBlockId);
+        Assert.Equal(0, hero.GetAppearanceLayers().NpcBlockId);
+    }
+
+    [Fact]
+    [Trait("TraceId", "TEST-0010")]
+    public void Enemy_equip_does_not_clear_npc_block()
+    {
+        var cat = LoadCatalog();
+        var enemy = new NpcCharacter(
+            10206, "bandit", 2000,
+            new CharacterStats(100, 100, 50, 50, 10, 10, 10, 10, 0),
+            cat, npcBlockId: 1156);
+        Assert.True(enemy.TryEquip(10002, out _));
+        var layers = enemy.GetAppearanceLayers();
+        Assert.Equal(1156, layers.NpcBlockId);
+        Assert.Equal(2015, layers.WeaponBlockId);
     }
 
     [Fact]

@@ -7,11 +7,13 @@ public abstract class Character
 {
     private readonly IEquipCatalog _catalog;
     protected Character(
-        int id, string name, int bodyBlockId, CharacterStats baseStats, IEquipCatalog catalog)
+        int id, string name, int bodyBlockId, CharacterStats baseStats, IEquipCatalog catalog,
+        int npcBlockId = 0)
     {
         Id = id;
         Name = name;
         BodyBlockId = bodyBlockId;
+        NpcBlockId = npcBlockId;
         BaseStats = baseStats;
         _catalog = catalog;
         Loadout = new EquipmentLoadout();
@@ -19,7 +21,10 @@ public abstract class Character
 
     public int Id { get; }
     public string Name { get; }
+    /// <summary>玩家身体块编号；敌方分层回退仍为 2000，不得填入 001 整图块。</summary>
     public int BodyBlockId { get; }
+    /// <summary>敌方 001 整图块编号；己方与缺表时为 0。地图与战斗视图据此选择整图或分层合成。</summary>
+    public int NpcBlockId { get; }
     public CharacterStats BaseStats { get; protected set; }
     public EquipmentLoadout Loadout { get; }
     /// <summary>地图上的脚底像素横坐标，碰撞和绘制使用相同的定位点。</summary>
@@ -77,14 +82,14 @@ public abstract class Character
     private static readonly IReadOnlyDictionary<int, int> EmptyPartOverrides =
         new Dictionary<int, int>();
 
-    /// <summary>将穿戴信息转换为合成人物帧需要的外观资源编号。</summary>
+    /// <summary>将穿戴信息转换为合成人物帧需要的外观资源编号，并带上当前 <see cref="NpcBlockId"/>。</summary>
     public AppearanceLayers GetAppearanceLayers()
     {
         var weaponBlockId = 0;
         if (Loadout.TryGet(EquipmentSlot.Weapon, out var wid)
             && _catalog.TryGet(wid, out var w) && w.WeaponBlockId > 0)
             weaponBlockId = w.WeaponBlockId;
-        return new AppearanceLayers(BodyBlockId, weaponBlockId, EmptyPartOverrides);
+        return new AppearanceLayers(BodyBlockId, weaponBlockId, EmptyPartOverrides, NpcBlockId);
     }
 
     public AppearanceBlocks GetAppearanceBlocks()
