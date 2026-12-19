@@ -193,8 +193,10 @@ public partial class BattleActorView : Node2D
             : _unit.Defending || _unit.CannotAct ? (int)BattlePose.Held : (int)BattlePose.Idle;
         var sequence = _duration > 0 && _unit.IsAlive ? _walk : pose + _unit.Team;
         if (_requestedSequence != sequence) SetSequence(sequence);
+        // 缺槽回退后 _sequence 已是队伍待机 16+Team，循环按实际槽判断，避免请求姿势不是待机时播一次就停。
+        var loopIdle = pose == 16 || (_usingNpcWholeImage && _sequence == 16 + _unit.Team);
         var next = _duration > 0 ? (int)(_travel * Fps) % _frames
-            : pose == 16 ? (int)(clock * Fps) % _frames : Math.Min((int)(_elapsed * Fps), _frames - 1);
+            : loopIdle ? (int)(clock * Fps) % _frames : Math.Min((int)(_elapsed * Fps), _frames - 1);
         if (_frame != next) { _frame = next; ApplyFrame(); }
         _pick.TooltipText = $"{_unit.Name}  HP {_unit.Hp}/{_unit.MaxHp}  SP {_unit.Sp}/{_unit.MaxSp}";
         if (_unit.Leader) _pick.TooltipText += "  隊長";
