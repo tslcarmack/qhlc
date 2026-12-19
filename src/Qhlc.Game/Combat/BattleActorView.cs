@@ -23,8 +23,15 @@ public partial class BattleActorView : Node2D
     private Vector2 _from, _destination;
     private double _travel, _duration;
     private int _walk;
-    private readonly Button _pick = new() { Flat = true, FocusMode = Control.FocusModeEnum.None,
-        Position = new(-43, -108), Size = new(86, 118), Visible = false, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
+    private readonly Button _pick = new()
+    {
+        Flat = true,
+        FocusMode = Control.FocusModeEnum.None,
+        Position = new(-43, -108),
+        Size = new(86, 118),
+        Visible = false,
+        MouseDefaultCursorShape = Control.CursorShape.PointingHand
+    };
     private readonly BattleUnit _unit;
     private readonly Sprite2D _sprite;
     private readonly ProgressBar _hp;
@@ -64,9 +71,14 @@ public partial class BattleActorView : Node2D
         AddChild(new BattleStatusView(unit, fx));
         var name = new Label
         {
-            Name = "UnitName", Text = unit.Name, Position = new Vector2(-48, -88), Size = new Vector2(96, 18),
-            VerticalAlignment = VerticalAlignment.Center, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
-            HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore,
+            Name = "UnitName",
+            Text = unit.Name,
+            Position = new Vector2(-48, -88),
+            Size = new Vector2(96, 18),
+            VerticalAlignment = VerticalAlignment.Center,
+            TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
         };
         name.AddThemeFontSizeOverride("font_size", 14);
         name.AddThemeColorOverride("font_color", new Color("ffff80"));
@@ -76,16 +88,27 @@ public partial class BattleActorView : Node2D
         AddChild(name);
         _hp = new ProgressBar
         {
-            Name = "Health", ShowPercentage = false, Position = new Vector2(-20, -93), MouseFilter = Control.MouseFilterEnum.Ignore,
-            MinValue = 0, MaxValue = Math.Max(1, unit.MaxHp), Value = unit.Hp,
+            Name = "Health",
+            ShowPercentage = false,
+            Position = new Vector2(-20, -93),
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            MinValue = 0,
+            MaxValue = Math.Max(1, unit.MaxHp),
+            Value = unit.Hp,
         };
         var track = new StyleBoxFlat { BgColor = new Color("262024"), BorderColor = new Color("311611"), AntiAliasing = false };
         track.SetBorderWidthAll(1);
         _hp.AddThemeStyleboxOverride("background", track);
         _hp.AddThemeStyleboxOverride("fill", new StyleBoxFlat
         {
-            BgColor = new Color("df1718"), BorderColor = new Color("ff9990"), BorderWidthTop = 1, AntiAliasing = false,
-            ExpandMarginLeft = -1, ExpandMarginRight = -1, ExpandMarginTop = -1, ExpandMarginBottom = -1,
+            BgColor = new Color("df1718"),
+            BorderColor = new Color("ff9990"),
+            BorderWidthTop = 1,
+            AntiAliasing = false,
+            ExpandMarginLeft = -1,
+            ExpandMarginRight = -1,
+            ExpandMarginTop = -1,
+            ExpandMarginBottom = -1,
         });
         AddChild(_hp);
         _hp.Size = new Vector2(40, 5);
