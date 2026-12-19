@@ -26,4 +26,18 @@ public class ContentResolverTests
         foreach (var id in r.AllyNpcIds.Concat(r.EnemyNpcIds))
             Assert.True(r.NpcIdToBlockId.ContainsKey(id));
     }
+
+    [Fact]
+    [Trait("TraceId", "TEST-0010")]
+    public void Resolve_maps_default_enemies_to_npc_blocks()
+    {
+        var root = AssetsRoot();
+        if (root is null) return;
+        var r = Qhlc.Core.Nts.ContentResolver.Resolve(root);
+        Assert.Equal(1156, r.NpcIdToNpcBlockId[10206]);
+        Assert.Equal(1066, r.NpcIdToNpcBlockId[10209]);
+        Assert.False(r.NpcIdToNpcBlockId.ContainsKey(10001));
+        Assert.Equal(2000, r.NpcIdToBlockId[10206]);
+        Assert.All(r.AllyNpcIds, id => Assert.False(r.NpcIdToNpcBlockId.ContainsKey(id)));
+    }
 }

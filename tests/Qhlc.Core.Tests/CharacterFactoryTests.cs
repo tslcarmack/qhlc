@@ -17,7 +17,8 @@ public class CharacterFactoryTests
                 [10003] = 2000,
                 [10206] = 2000,
                 [10209] = 2000,
-            });
+            },
+            new Dictionary<int, int>());
 
     [Fact]
     [Trait("TraceId", "TEST-0005")]

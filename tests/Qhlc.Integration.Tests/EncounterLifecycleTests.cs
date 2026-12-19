@@ -9,7 +9,7 @@ namespace Qhlc.Integration.Tests;
 
 public class EncounterLifecycleTests
 {
-    private static readonly ResolvedContent Area = new(1, "Town", [1, 2], [3], new Dictionary<int, int>());
+    private static readonly ResolvedContent Area = new(1, "Town", [1, 2], [3], new Dictionary<int, int>(), new Dictionary<int, int>());
 
     private static CharacterRoster Roster(ResolvedContent content) => new(content, new StubEquipCatalog(),
     [

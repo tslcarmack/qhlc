@@ -47,17 +47,18 @@ public static class ContentResolver
             if (walkable < MinWalkableCells)
                 continue;
 
-            if (!TryPickParty(assetsRoot, npcs, allyCount, enemyCount, out var allies, out var enemies, out var blocks))
+            if (!TryPickParty(assetsRoot, npcs, allyCount, enemyCount, out var allies, out var enemies, out var blocks, out var npcBlocks))
                 continue;
 
-            LogSelection(scene, allies, enemies, blocks);
+            LogSelection(scene, allies, enemies, blocks, npcBlocks);
 
             return new ResolvedContent(
                 scene.AreaId,
                 scene.Name,
                 allies,
                 enemies,
-                blocks);
+                blocks,
+                npcBlocks);
         }
 
         throw new InvalidOperationException(
@@ -108,11 +109,13 @@ public static class ContentResolver
         int allyCount, int enemyCount,
         out IReadOnlyList<int> allyIds,
         out IReadOnlyList<int> enemyIds,
-        out IReadOnlyDictionary<int, int> npcIdToBlockId)
+        out IReadOnlyDictionary<int, int> npcIdToBlockId,
+        out IReadOnlyDictionary<int, int> npcIdToNpcBlockId)
     {
         allyIds = Array.Empty<int>();
         enemyIds = Array.Empty<int>();
         npcIdToBlockId = new Dictionary<int, int>();
+        npcIdToNpcBlockId = new Dictionary<int, int>();
 
         if (npcs.Count < allyCount + enemyCount)
             return false;
@@ -161,9 +164,20 @@ public static class ContentResolver
             blocks[ordered[i]] = blockId;
         }
 
+        var npcBlocks = new Dictionary<int, int>();
+        var npcById = npcs.ToDictionary(n => n.Id);
+        foreach (var enemyId in enemies)
+        {
+            if (!npcById.TryGetValue(enemyId, out var row))
+                continue;
+            if (NtsJma.NpcHasBattleSlots(assetsRoot, row.ModelId))
+                npcBlocks[enemyId] = row.ModelId;
+        }
+
         allyIds = allies;
         enemyIds = enemies;
         npcIdToBlockId = blocks;
+        npcIdToNpcBlockId = npcBlocks;
         return true;
     }
 
@@ -224,16 +238,20 @@ public static class ContentResolver
         SceneRecord scene,
         IReadOnlyList<int> allies,
         IReadOnlyList<int> enemies,
-        IReadOnlyDictionary<int, int> blocks)
+        IReadOnlyDictionary<int, int> blocks,
+        IReadOnlyDictionary<int, int> npcBlocks)
     {
         var allyText = string.Join(",", allies);
         var enemyText = string.Join(",", enemies);
         var blockText = string.Join(
             ",",
             blocks.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}->{kv.Value:D4}"));
+        var npcBlockText = string.Join(
+            ",",
+            npcBlocks.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}->{kv.Value:D4}"));
 
         Console.WriteLine(
-            $"ContentResolver: Scene={scene.Name} AreaId={scene.AreaId} allies=[{allyText}] enemies=[{enemyText}] blocks=[{blockText}]");
+            $"ContentResolver: Scene={scene.Name} AreaId={scene.AreaId} allies=[{allyText}] enemies=[{enemyText}] blocks=[{blockText}] npcBlocks=[{npcBlockText}]");
 
         if (LastResolveWarning is not null)
             Console.WriteLine(LastResolveWarning);
