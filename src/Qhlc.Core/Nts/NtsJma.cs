@@ -37,8 +37,8 @@ public static class NtsJma
     public readonly record struct NpcFrame(NtsRaster Raster, int OffsetX, int OffsetY);
 
     /// <summary>
-    /// Loads every frame of one NPC animation slot from the 001-family archives (<c>001.jma</c> and <c>001_*.jma</c>).
-    /// Used by battle playback (e.g. carts, horses) and upcoming battle NPC views.
+    /// 从 001 族 JMA 归档（<c>001.jma</c>、<c>001_*.jma</c>）读取指定 NPC 块某一动画槽位的全部帧。
+    /// 主调用方：战斗播放 <c>ThrowStoneCart</c>、<c>HorseFrames</c>；后续敌方战斗整图视图亦经本方法取序列。
     /// </summary>
     public static bool TryReadNpcSequence(string assetsRoot, int modelId, int sequence, out NpcFrame[] frames)
     {
@@ -56,7 +56,9 @@ public static class NtsJma
     }
 
     /// <summary>
-    /// Reads a single NPC frame from the 001-family archives. Callers include battle NPC animation and map stand/walk.
+    /// 从 001 族归档读取 NPC 单帧光栅与绘制偏移；不可见像素帧视为失败。
+    /// 本类 <see cref="TryReadNpcSequence"/> 逐帧组装序列；后续 <c>Qhlc.Game</c> 战斗 NPC 动画与
+    /// <c>ActorAnimator</c> 地图站立/行走将经本方法取帧。
     /// </summary>
     public static bool TryReadNpcFrame(
         string assetsRoot, int modelId, int sequence, int frameIndex, out NpcFrame frame)
@@ -76,7 +78,8 @@ public static class NtsJma
     }
 
     /// <summary>
-    /// Returns how many frames an NPC block has in a sequence slot, searching all 001-family JMA files.
+    /// 在 001 族全部归档中解析 <paramref name="modelId"/> 对应块，返回指定 <paramref name="sequence"/> 槽的有效帧数（大于 0 才为 true）。
+    /// <see cref="TryReadNpcSequence"/>、<see cref="NpcHasBattleSlots"/> 及 Core 测试依赖本方法探测槽是否可用。
     /// </summary>
     public static bool TryGetNpcSeqFrameCount(
         string assetsRoot, int modelId, int sequence, out int frameCount)
@@ -88,8 +91,8 @@ public static class NtsJma
     }
 
     /// <summary>
-    /// Whether the NPC model has non-empty battle stand/walk/defend/hit slots (16, 17, 34, 35).
-    /// Used when picking battle fallbacks for enemy appearance.
+    /// 判断 NPC 模型在战斗四槽（16 待机、17 出手、34 防御、35 受击）是否均有非空帧。
+    /// 供后续敌方战斗外观与 <c>NpcJmaPlayback</c> 缺槽回退逻辑选用真实块或默认块。
     /// </summary>
     public static bool NpcHasBattleSlots(string assetsRoot, int modelId) =>
         TryGetNpcSeqFrameCount(assetsRoot, modelId, 16, out _)
@@ -97,6 +100,7 @@ public static class NtsJma
         && TryGetNpcSeqFrameCount(assetsRoot, modelId, 34, out _)
         && TryGetNpcSeqFrameCount(assetsRoot, modelId, 35, out _);
 
+    // 在 001 族内按 EnumerateNpcArchives 顺序查找 {modelId}.jmp：先 001.jma，再按文件名排序的 001_*.jma，首个命中归档即返回。
     private static bool TryResolveNpcSet(
         string assetsRoot, int modelId, out JmaSet set, out int index)
     {
