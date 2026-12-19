@@ -9,28 +9,36 @@ internal static class EarthReactionChecks
     {
         foreach (var team in new[] { 0, 1 })
         {
-            BattleActorView Actor(int uid, int slot)
+            var rockyIds = new[] { 10016, 10017, 10018, 10019 };
+            var caster = BattleUnit.Create(3, "caster", 1 - team, agi: 100, maxSp: 5000, skills: rockyIds);
+            var rocky = new Battle([caster], [BattleUnit.Create(1, "front", team, 1, hp: 1000),
+                BattleUnit.Create(2, "back", team, 8, hp: 1000)], rockyIds.Select(id => battle.Skills[id].Row).ToArray());
+            BattleActorView Actor(BattleUnit unit)
             {
-                var unit = BattleUnit.Create(uid, "target", team, slot);
                 var view = new BattleActorView(root, new(2000, 0, new Dictionary<int, int>(), team == 0 ? 0 : 1156), unit, fx);
                 parent.AddChild(view);
                 view.SetHome(BattleLayout.Home(unit, 10, true));
                 view.Tick(0, 0);
                 return view;
             }
-            var front = Actor(1, 1);
-            var back = Actor(2, 8);
+            var front = Actor(rocky.Units[1]);
+            var back = Actor(rocky.Units[2]);
             var actors = new Dictionary<int, BattleActorView> { [1] = front, [2] = back };
             foreach (var id in new[] { 10012, 10034, 10016, 10017, 10018, 10019, 10021, 10022, 10023, 10032 })
             {
                 var count = id is 10021 or 10022 ? 1 : 2;
                 BattleActorView[] views = count == 1 ? [front] : [front, back];
                 var hits = 0;
+                var isRocky = rockyIds.Contains(id);
+                if (isRocky) rocky.BeginInteractiveRound();
                 var hit = fx.Play(battle.Skills[id], -front.Home, views.Select(v => v.Home).ToArray(), 1 - team, false,
                     0.2, () =>
                     {
                         hits++;
-                        fx.PresentResults([new(1, 10), new(2, 10)], actors);
+                        // 固定种子让前排眩晕、后排仅受伤，真实结算结果驱动同一组角色节点。
+                        if (isRocky)
+                            fx.PresentResults(rocky.ExecuteAction(new(3, BattleActionKind.Skill, id, [1]), new Random(1)).Hits, actors);
+                        else fx.PresentResults([new(1, 10), new(2, 10)], actors);
                     }, views: views);
                 var time = 0.0;
                 void Tick(double at)
@@ -65,14 +73,30 @@ internal static class EarthReactionChecks
                     Check(first < -60 && last > 60 && views.All(v => v.Knockdown != null),
                         $"charge did not scatter ranks: {first}, {last}");
                 }
-                else if (id is >= 10016 and <= 10019)
+                else if (isRocky)
                 {
                     Tick(hit + 0.18);
-                    foreach (var view in views)
+                    var ring = front.SkillMotion.GetNode<Sprite2D>("DizzyStars");
+                    Check(ring.Visible && ring.Texture != null && ring.Vframes == 6 && ring.Position.Y < 0 &&
+                        views.All(v => v.Knockdown != null) && back.SkillMotion.GetNodeOrNull<Sprite2D>("DizzyStars")?.Visible != true,
+                        "stars must distinguish stun from knockdown");
+                    Tick(hit + 5);
+                    Check(!fx.IsPlaying() && front.Knockdown == null && ring.Visible, "stun ended with summon");
+                    var frames = new HashSet<int>();
+                    for (var i = 1; i <= 30; i++)
                     {
-                        var ring = view.SkillMotion.GetNode<Sprite2D>("DizzyStars");
-                        Check(ring.Visible && ring.Texture != null && ring.Vframes == 6 && ring.Position.Y < 0 &&
-                            view.Knockdown != null, "missing stars or knockdown");
+                        Tick(hit + 5 + i / 30.0);
+                        frames.Add(ring.Frame);
+                    }
+                    Check(frames.Count == 6, "stars stopped after recovery");
+                    var rng = new Random(0);
+                    for (var round = 1; round <= BattleStatus.Duration(BattleStatus.Stun); round++)
+                    {
+                        if (round > 1) rocky.BeginInteractiveRound();
+                        while (rocky.CurrentActor is { } actor)
+                            rocky.ExecuteAction(new(actor.Uid, BattleActionKind.Defend), rng);
+                        Tick(hit + 6 + round * 0.1);
+                        Check(ring.Visible == rocky.Units[1].CannotAct, "stun and stars expired separately");
                     }
                 }
                 else

@@ -9,7 +9,7 @@ internal partial class BattleStatusView : Node2D
 {
     private readonly BattleUnit _unit;
     private readonly BattleFxPlayer _fx;
-    private readonly Sprite2D _ice, _wall, _roots, _boundary;
+    private readonly Sprite2D _ice, _wall, _roots, _boundary, _goldShield;
     // 叠加在人物前方，降低亮度以保留风圈内的身体轮廓。
     private readonly Sprite2D _whirlwind = new()
     {
@@ -20,18 +20,11 @@ internal partial class BattleStatusView : Node2D
     private double _windElapsed;
     private Sprite2D? _stars;
     private double _starsElapsed;
-    private bool _dazed;
 
-    /// <summary>岩怪只借用星环表现，不增加禁动回合。真正的眩晕状态独立控制显示。</summary>
-    internal void SetDazed(bool active)
-    {
-        _dazed = active;
-        UpdateStars(0);
-    }
-
+    /// <summary>只跟随真实眩晕状态。技能动画收尾不清除星环，解除、到期或阵亡时立即隐藏。</summary>
     private void UpdateStars(double delta)
     {
-        if (!_unit.IsAlive || (!_dazed && !_unit.Statuses.ContainsKey(BattleStatus.Stun)))
+        if (!_unit.IsAlive || !_unit.Statuses.ContainsKey(BattleStatus.Stun))
         {
             if (_stars != null) _stars.Visible = false;
             _starsElapsed = 0;
@@ -61,6 +54,8 @@ internal partial class BattleStatusView : Node2D
         _roots = Add("Roots", BattleFxPlayer.Vines);
         _boundary = Add("Boundary", BattleFxPlayer.Boundary);
         _boundary.Material = fx.LightMaterial;
+        _goldShield = Add("GoldShield", BattleFxPlayer.GoldShield);
+        _goldShield.Material = fx.LightMaterial;
         _windFrameSeconds = fx.BindWhirlwind(_whirlwind);
         AddChild(_whirlwind);
     }
@@ -82,6 +77,7 @@ internal partial class BattleStatusView : Node2D
         var actor = GetParent<BattleActorView>();
         var position = actor.Position;
         _boundary.Visible = _unit.IsAlive && _unit.HasBoundary && !_fx.IsForming(BattleFxPlayer.Boundary, position);
+        _goldShield.Visible = _unit.IsAlive && _unit.HasGoldShield && !_fx.IsForming(BattleFxPlayer.GoldShield, position);
         _wall.Visible = _unit.IsAlive && _unit.HasIceWall && !_fx.IsForming(BattleFxPlayer.Wall, actor.Home);
         if (_wall.Visible)
             _wall.Position = actor.Home - position + _fx.StatusFrame(BattleFxPlayer.Wall, _unit.Team).Offset;

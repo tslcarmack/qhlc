@@ -9,7 +9,7 @@ namespace Qhlc.Game;
 public partial class BattleFxPlayer : Node2D
 {
     internal const int Ice = 10012, Wall = 10018, Vines = 10023, Boundary = 10007;
-    internal const int Whirlwind = 10017;
+    internal const int Whirlwind = 10017, GoldShield = 10501;
     internal Material LightMaterial => _additive.Material;
     internal float ActorScale => 1f;
     private sealed record Strip(Texture2D Texture, bool Solid, int DetectedFrames);
@@ -94,6 +94,7 @@ public partial class BattleFxPlayer : Node2D
         RegisterStatus(BattleStatus.IceWallSkill, Wall);
         RegisterStatus(10004, Vines);
         RegisterStatus(BattleStatus.BoundarySkill, Boundary);
+        RegisterStatus(BattleStatus.GoldShieldSkill, GoldShield);
         RegisterStatus(13002, Whirlwind);
         LoadSprites(_statusStrips.Values);
     }
@@ -104,7 +105,7 @@ public partial class BattleFxPlayer : Node2D
     {
         if (!_programs.TryGetValue(skill, out var program)) return;
         var stage = program.Spawns.FirstOrDefault(s => s.Sprite == sprite && s.Frames > 0);
-        if (stage != null) _statusStrips.Add(sprite, stage);
+        if (stage != null) _statusStrips.Add(sprite, sprite == GoldShield ? Skill10031.Landed(stage) : stage);
     }
 
     /// <summary>动作或临时图层仍在播放时，控制器延后归位。</summary>

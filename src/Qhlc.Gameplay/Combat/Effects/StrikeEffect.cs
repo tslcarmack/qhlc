@@ -2,7 +2,7 @@ using Qhlc.Combat.Public;
 
 namespace Qhlc.Combat.Effects;
 
-/// <summary>处理直接攻击，依次判断护主、闪避、减伤和镜面反弹，再结算伤害与吸血。</summary>
+/// <summary>处理直接攻击，依次判断护主、金钟罩、闪避、减伤和镜面反弹，再结算伤害与吸血。</summary>
 internal sealed class StrikeEffect(bool drain = false) : ISkillEffect
 {
     public SkillEffect Kind => SkillEffect.Damage;
@@ -15,6 +15,14 @@ internal sealed class StrikeEffect(bool drain = false) : ISkillEffect
         {
             target = guard;
             c.Intercepted = true;
+        }
+        // 在伤害公式的最低 1 点伤害之前拦截，并中止本目标后续的连击、吸血及附加状态。
+        if (target.HasGoldShield)
+        {
+            c.Intercepted = true;
+            hits.Add(new(target.Uid, 0, Status: target.StatusName(BattleStatus.Guard) + "格擋",
+                Kind: HitKind.Block, StatusId: BattleStatus.Guard));
+            return;
         }
         var dodge = target.Passives.Any(p => p.Blocks(c, target))
             || target.Statuses.ContainsKey(BattleStatus.Hidden) || target.Statuses.ContainsKey(BattleStatus.Clone)

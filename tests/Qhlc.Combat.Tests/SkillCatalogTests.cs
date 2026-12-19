@@ -55,6 +55,66 @@ public class SkillCatalogTests
         if (second == HitKind.Sp) Assert.Equal(50 + step.Hits[1].SpDelta, battle.Units[1].Sp);
     }
 
+    [Theory]
+    [InlineData(10016)]
+    [InlineData(10017)]
+    [InlineData(10018)]
+    [InlineData(10019)]
+    public void Rocky_rolls_once_per_survivor_and_only_stunned_targets_lose_turns(int id)
+    {
+        var battle = new Battle([BattleUnit.Create(1, "caster", agi: 30, skills: [id])],
+            [BattleUnit.Create(2, "stunned", team: 1), BattleUnit.Create(3, "free", team: 1, slot: 1)],
+            [new(id, "rocky", 1, 8, 20, 3)]);
+        battle.BeginInteractiveRound();
+        var cast = new BattleAction(1, BattleActionKind.Skill, id, [2]);
+        Assert.Equal(2, battle.PreviewSkillTargets(cast).Count);
+        Assert.All(battle.Units, u => Assert.Empty(u.Statuses));
+        // 各目标先判暴击，再判眩晕。边界两侧的结果还验证没有为三次砸地重复抽取。
+        var rolls = new Rolls(0.9, 0.299, 0.9, 0.30);
+        var hits = battle.ExecuteAction(cast, rolls).Hits;
+        Assert.Equal(4, rolls.Count);
+        Assert.Equal(new[] { HitKind.Damage, HitKind.Applied, HitKind.Damage }, hits.Select(h => h.Kind));
+        Assert.Equal(BattleStatus.Stun, hits[1].StatusId);
+        var target = battle.Units[1];
+        var rng = new Random(0);
+        for (var left = 3; left > 0; left--)
+        {
+            Assert.Equal(left, target.Statuses[BattleStatus.Stun]);
+            Assert.Empty(battle.ExecuteAction(new(2, Targets: [1]), rng).Hits);
+            Assert.False(battle.Units[2].CannotAct);
+            battle.ExecuteAction(new(3, BattleActionKind.Defend), rng);
+            battle.BeginInteractiveRound();
+            battle.ExecuteAction(new(1, BattleActionKind.Defend), rng);
+        }
+        Assert.False(target.CannotAct);
+        Assert.True(Assert.Single(battle.ExecuteAction(new(2, Targets: [1]), rng).Hits).Amount > 0);
+    }
+
+    [Fact]
+    public void Rocky_skips_evaded_targets_and_cleanse_ends_stun_immediately()
+    {
+        var battle = new Battle([BattleUnit.Create(1, "caster", agi: 30, skills: [10016])],
+            [BattleUnit.Create(2, "target", team: 1), BattleUnit.Create(3, "healer", team: 1, slot: 1, agi: 20, skills: [11012])],
+            [new(10016, "rocky", 1, 8, 20, 3), new(11012, "cleanse", 2, 8, 1, 1)]);
+        battle.Units[2].Statuses[BattleStatus.Hidden] = 2;
+        battle.BeginInteractiveRound();
+        var rolls = new Rolls(0.9, 0);
+        var hits = battle.ExecuteAction(new(1, BattleActionKind.Skill, 10016, [2]), rolls).Hits;
+        Assert.Equal(HitKind.Block, hits.Last().Kind);
+        Assert.True(battle.Units[1].CannotAct);
+        Assert.False(battle.Units[2].CannotAct);
+        battle.ExecuteAction(new(3, BattleActionKind.Skill, 11012, [2]), rolls);
+        Assert.False(battle.Units[1].CannotAct);
+        Assert.NotEmpty(battle.ExecuteAction(new(2, Targets: [1]), new Random(0)).Hits);
+    }
+
+    /// <summary>按指定顺序返回随机值，额外抽取会立即使测试失败。</summary>
+    private sealed class Rolls(params double[] values) : Random
+    {
+        internal int Count { get; private set; }
+        public override double NextDouble() => values[Count++];
+    }
+
     [Fact]
     public void Mirror_intercepts_followup_and_does_not_reflect_twice()
     {

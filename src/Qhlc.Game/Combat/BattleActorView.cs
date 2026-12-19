@@ -22,7 +22,6 @@ public partial class BattleActorView : Node2D
     internal int Team => _unit.Team;
     internal int Slot => _unit.Slot;
     internal bool Alive => _unit.IsAlive;
-    internal void SetDazed(bool active) => _statuses.SetDazed(active);
     /// <summary>击飞时由技能时间轴指定倒地方向和动作进度（秒），换向不重播起始帧。归位时清空。</summary>
     internal (bool FaceRight, double Seconds)? Knockdown { get; set; }
     /// <summary>当前阵位在战场中的局部坐标，动作结束后角色回到这里。</summary>

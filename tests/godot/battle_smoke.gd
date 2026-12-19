@@ -141,6 +141,7 @@ func _run() -> void:
 	names["whirlwind"] = "旋風"
 	names["fountain"] = "湧泉"
 	names["mirror"] = "鏡"
+	names["goldshield"] = "金鐘罩"
 	names.merge({"trap":"陷阱", "horizontal":"橫掃千軍", "elephants":"驅象突", "war":"戰象衝鋒"})
 	names.merge({"quake":"地動破", "meteor":"流星鐵砲", "wolf":"狼星砲", "snake":"黑屠岩王殺"})
 	names.merge({"axe":"割天裂魂斧", "wave":"無間震波", "log":"擂木", "roll":"滾石"})
@@ -160,7 +161,8 @@ func _run() -> void:
 	var victim = field.get_node("Actor_1001")
 	var status = {"ice":"Frozen", "multiice":"Frozen", "wall":"IceWall", "roots":"Roots", "boundary":"Boundary"}.get(scenario)
 	if scenario == "whirlwind": status = "Whirlwind"
-	var recipient = caster if scenario in ["wall", "boundary"] else victim
+	if scenario == "goldshield": status = "GoldShield"
+	var recipient = caster if scenario in ["wall", "boundary", "goldshield"] else victim
 	if not _press(commands, "特技"):
 		_fail("Missing skills command")
 		return
@@ -280,8 +282,8 @@ func _run() -> void:
 	if (dash_lift or scenario == "contact") and (not saw_shadow or fx.get_node("ThroughShadow").visible):
 		_fail("Through shadow lifetime mismatch")
 		return
-	if scenario == "rocky" and (star_frames.size() != 6 or motion.get_node("DizzyStars").visible):
-		_fail("Missing or lingering rocky stars")
+	if scenario == "rocky" and not star_frames.is_empty() and (star_frames.size() != 6 or not motion.get_node("DizzyStars").visible):
+		_fail("Stun stars must keep looping after the summon leaves")
 		return
 	if scenario in ["earthsword", "quake", "elephants", "war", "doom", "snake", "horizontal", "meteor", "wolf", "axe", "wave"] and (max_motion < 22 or motion.position != Vector2.ZERO):
 		_fail("Missing or lingering impact motion: %s %s" % [scenario, max_motion])
@@ -310,6 +312,11 @@ func _run() -> void:
 		if not sprite.is_visible_in_tree() or not sprite.texture or bars.map(func(bar): return bar.value) != before:
 			_fail("Missing persistent " + status)
 			return
+		if scenario == "goldshield":
+			var layer = sprite.texture as AtlasTexture
+			if not layer or layer.region.end.y != layer.atlas.get_height() or sprite.position.y + layer.get_height() * 0.5 != 45:
+				_fail("Gold shield did not keep the landing frame and anchor")
+				return
 		if scenario == "multiice" and not field.get_node("Actor_1002/Statuses/Frozen").is_visible_in_tree():
 			_fail("Second target missing freeze")
 			return

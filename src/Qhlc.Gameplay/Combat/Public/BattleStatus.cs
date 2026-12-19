@@ -14,7 +14,7 @@ public static class BattleStatus
     public const int Weaken = 8;
     public const int Mirror = 9, ReflectStatus = 10, Dodge = 11, Hidden = 12, Clone = 13;
     public const int Slow = 14, Haste = 15, Empower = 16, Focus = 17, Protect = 18, Bind = 19;
-    public const int BoundarySkill = 10010, IceWallSkill = 11002;
+    public const int BoundarySkill = 10010, GoldShieldSkill = 10031, IceWallSkill = 11002;
 
     public static bool BlocksAction(int id) => id is Frozen or Roots or Stun or Sleep or Whirlwind or Bind or Confusion;
     public static bool Beneficial(int id) => id is Guard or Mirror or ReflectStatus or Dodge or Hidden or Clone or Haste or Empower or Focus or Protect;

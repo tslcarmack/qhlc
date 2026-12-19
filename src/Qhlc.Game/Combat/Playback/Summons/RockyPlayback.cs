@@ -84,7 +84,6 @@ internal class RockyPlayback(SkillContext cast) : SummonPlayback(cast)
             {
                 _previous[i] = _offsets[i];
                 _offsets[i] = Cast.Forward * (Random.Shared.Next(2) == 0 ? -60 : 60) * Cast.Scale;
-                if (_round == 0 && WasHit(Cast.Views[i])) Cast.Views[i].SetDazed(true);
             }
         }
         var time = Elapsed - ImpactSounds[_round];
@@ -101,11 +100,7 @@ internal class RockyPlayback(SkillContext cast) : SummonPlayback(cast)
 
     internal override void Cleanup()
     {
-        foreach (var target in Cast.Views)
-        {
-            target.Knockdown = null;
-            if (GodotObject.IsInstanceValid(target) && target.IsInsideTree()) target.SetDazed(false);
-        }
+        foreach (var target in Cast.Views) target.Knockdown = null;
         base.Cleanup();
     }
 }

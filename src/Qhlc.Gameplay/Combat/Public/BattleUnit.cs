@@ -28,7 +28,9 @@ public sealed class BattleUnit
     public Dictionary<int, int> Statuses { get; } = new();
     public bool HasIceWall => GuardSource == BattleStatus.IceWallSkill && Statuses.ContainsKey(BattleStatus.Guard);
     public bool HasBoundary => GuardSource == BattleStatus.BoundarySkill && Statuses.ContainsKey(BattleStatus.Guard);
-    /// <summary>护盾的来源技能，用于区分冰墙与结界的名称和美术。</summary>
+    /// <summary>只有金钟罩来源的有效护盾会格挡直接攻击，同时驱动人物身上的金钟图层。</summary>
+    public bool HasGoldShield => GuardSource == BattleStatus.GoldShieldSkill && Statuses.ContainsKey(BattleStatus.Guard);
+    /// <summary>护盾的来源技能，决定护盾的规则、名称和美术。新护盾会替换旧来源。</summary>
     private int? GuardSource { get; set; }
     /// <summary>护主者的战斗 UID；护主状态失效时同步清除。</summary>
     internal int? Protector { get; set; }
@@ -41,6 +43,7 @@ public sealed class BattleUnit
     {
         BattleStatus.Guard when HasIceWall => "冰牆",
         BattleStatus.Guard when HasBoundary => "結界",
+        BattleStatus.Guard when HasGoldShield => "金鐘罩",
         _ => BattleStatus.Name(id),
     };
 

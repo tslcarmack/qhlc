@@ -329,6 +329,7 @@ public class BattleTests
     [Theory]
     [InlineData(11002, "冰牆")]
     [InlineData(10010, "結界")]
+    [InlineData(10031, "金鐘罩")]
     public void Cleanse_preserves_guard_while_enemy_dispel_removes_only_guard(int guardId, string name)
     {
         var ally = BattleUnit.Create(1, "ally", agi: 30, skills: [guardId]);
@@ -347,12 +348,80 @@ public class BattleTests
         Assert.Equal(BattleStatus.Guard, Assert.Single(target.Statuses).Key);
         Assert.Equal(guardId == 11002, target.HasIceWall);
         Assert.Equal(guardId == 10010, target.HasBoundary);
+        Assert.Equal(guardId == 10031, target.HasGoldShield);
         Assert.False(battle.Skills[11012].CanTarget(healer, target));
         target.Statuses[6] = 3;
         battle.ExecuteAction(new(101, BattleActionKind.Skill, 10009, [1]), rng);
         Assert.Equal(6, Assert.Single(target.Statuses).Key);
         Assert.False(target.HasIceWall);
         Assert.False(target.HasBoundary);
+        Assert.False(target.HasGoldShield);
+    }
+
+    [Fact]
+    public void Gold_shield_blocks_only_its_recipient_until_the_third_round_ends()
+    {
+        var caster = BattleUnit.Create(1, "caster", agi: 30, skills: [10031]);
+        var ally = BattleUnit.Create(2, "ally", slot: 1, agi: 10);
+        var enemy = BattleUnit.Create(101, "enemy", team: 1, agi: 20, intel: 35, skills: [10024, 23009]);
+        var battle = new Battle([caster, ally], [enemy], [new(10031, "金鐘罩", 1, 10, 1, 1),
+            new(10024, "橫掃千軍", 1, 5, 5, 5), new(23009, "confuse", 1, 5, 5, 1)]);
+        var target = battle.Units[1];
+        var rng = new Random(1);
+        for (var round = 1; round <= 4; round++)
+        {
+            battle.BeginInteractiveRound();
+            if (round == 1)
+            {
+                var applied = battle.ExecuteAction(new(1, BattleActionKind.Skill, 10031, [2]), rng);
+                Assert.Equal("金鐘罩", Assert.Single(applied.Hits).Status);
+            }
+            else battle.ExecuteAction(new(1, BattleActionKind.Defend), rng);
+
+            Assert.Equal(round <= 3, target.HasGoldShield);
+            BattleAction attack = round switch
+            {
+                2 => new(101, BattleActionKind.Skill, 10024, [2]),
+                3 => new(101, BattleActionKind.Skill, 23009, [2]),
+                _ => new(101, Targets: [2]),
+            };
+            var hits = battle.ExecuteAction(attack, rng).Hits;
+            var hit = Assert.Single(hits, h => h.Target == 2);
+            if (round == 2) Assert.Contains(hits, h => h.Target == 1 && h.Amount > 0);
+            if (round <= 3)
+            {
+                Assert.Equal(HitKind.Block, hit.Kind);
+                Assert.Equal(0, hit.Amount);
+                Assert.Equal(target.MaxHp, target.Hp);
+                Assert.False(target.CannotAct);
+            }
+            else Assert.True(hit.Amount > 0);
+            battle.ExecuteAction(new(2, BattleActionKind.Defend), rng);
+        }
+    }
+
+    [Fact]
+    public void Replacing_gold_shield_with_ice_wall_restores_normal_guard_damage()
+    {
+        var caster = BattleUnit.Create(1, "caster", agi: 30, skills: [10031]);
+        var ally = BattleUnit.Create(2, "ally", slot: 1, agi: 20, skills: [11002]);
+        var enemy = BattleUnit.Create(101, "enemy", team: 1, agi: 10, skills: [13010]);
+        var battle = new Battle([caster, ally], [enemy], [new(10031, "金鐘罩", 1, 10, 1, 1),
+            new(11002, "冰牆", 2, 10, 1, 1), new(13010, "連擊", 4, 5, 5, 1)]);
+        var rng = new Random(1);
+        battle.BeginInteractiveRound();
+        battle.ExecuteAction(new(1, BattleActionKind.Skill, 10031, [2]), rng);
+        battle.ExecuteAction(new(2, BattleActionKind.Defend), rng);
+        var combo = new BattleAction(101, BattleActionKind.Skill, 13010, [2]);
+        Assert.Equal(HitKind.Block, Assert.Single(battle.ExecuteAction(combo, rng).Hits).Kind);
+        battle.BeginInteractiveRound();
+        battle.ExecuteAction(new(1, BattleActionKind.Defend), rng);
+        battle.ExecuteAction(new(2, BattleActionKind.Skill, 11002, [2]), rng);
+        Assert.True(battle.Units[1].HasIceWall);
+        Assert.False(battle.Units[1].HasGoldShield);
+        var hits = battle.ExecuteAction(combo, rng).Hits;
+        Assert.Equal(2, hits.Count);
+        Assert.All(hits, hit => Assert.True(hit.Amount > 0));
     }
 
     [Fact]

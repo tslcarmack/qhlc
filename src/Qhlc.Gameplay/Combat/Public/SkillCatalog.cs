@@ -11,7 +11,7 @@ public enum SkillUse { Active, Passive, Triggered, Utility, Command, Random, Unk
 /// <summary>合并技能表与嵌入的 skill_rules.json，将效果名称绑定到共享的规则对象。</summary>
 public sealed class SkillCatalog
 {
-    private sealed record Rule(int[] Ids, string[] Effects, int? Targets);
+    private sealed record Rule(int[] Ids, string[] Effects, int? Targets, double? StatusChance);
     private sealed record Rules(Rule[] Active, int[] Passive, int[] Triggered, int[] Utility, int[] Command, int[] Random);
     private readonly Dictionary<int, SkillUse> _uses = new();
     private readonly Dictionary<int, (ISkillEffect[] Effects, int? Count)> _active = new();
@@ -38,6 +38,14 @@ public sealed class SkillCatalog
                 throw new InvalidDataException("Invalid skill effects or target count");
             var sequence = rule.Effects.Select(name => effects.TryGetValue(name, out var effect) ? effect
                 : throw new InvalidDataException($"Unknown skill effect '{name}'")).ToArray();
+            // 概率只作用于状态，不影响前置伤害，也不修改其他技能共享的必定生效实例。
+            if (rule.StatusChance is double chance)
+            {
+                if (chance is < 0 or > 1 || !sequence.Any(effect => effect is ApplyStatusEffect))
+                    throw new InvalidDataException("Invalid status chance or missing status effect");
+                for (var i = 0; i < sequence.Length; i++)
+                    if (sequence[i] is ApplyStatusEffect status) sequence[i] = status.WithChance(chance);
+            }
             Register(rule.Ids, SkillUse.Active);
             foreach (var id in rule.Ids) _active.Add(id, (sequence, rule.Targets));
         }

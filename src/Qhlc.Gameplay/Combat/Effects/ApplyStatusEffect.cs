@@ -3,8 +3,11 @@ using Qhlc.Combat.Public;
 namespace Qhlc.Combat.Effects;
 
 /// <summary>按状态的增益或减益性质选择目标，处理反射和护主关系。</summary>
-internal sealed class ApplyStatusEffect(int status) : ISkillEffect
+internal sealed class ApplyStatusEffect(int status, double chance = 1) : ISkillEffect
 {
+    /// <summary>为技能目录生成独立的概率配置，未指定的状态仍必定生效。</summary>
+    internal ApplyStatusEffect WithChance(double probability) => new(status, probability);
+
     public int? StatusId => status;
     public SkillEffect Kind => status switch
     {
@@ -19,6 +22,8 @@ internal sealed class ApplyStatusEffect(int status) : ISkillEffect
 
     public void Apply(EffectContext c)
     {
+        // 仅在实际结算时逐目标判定；必定生效的状态不消耗战斗随机数。
+        if (chance < 1 && c.Random.NextDouble() >= chance) return;
         var target = !BattleStatus.Beneficial(status) && c.Target.Statuses.ContainsKey(BattleStatus.ReflectStatus)
             ? c.Actor : c.Target;
         target.ApplyStatus(status, c.Row.Id, BattleStatus.Duration(status));
