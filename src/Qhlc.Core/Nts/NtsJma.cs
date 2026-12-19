@@ -91,7 +91,7 @@ public static class NtsJma
     }
 
     /// <summary>
-    /// 判断 NPC 模型在战斗四槽（16 待机、17 出手、34 防御、35 受击）是否均有非空帧。
+    /// 判断 NPC 模型在战斗四槽（16/17 为两个朝向的战斗待机、34/35 为两个朝向的近战出手）是否均有非空帧。
     /// 供后续敌方战斗外观与 <c>NpcJmaPlayback</c> 缺槽回退逻辑选用真实块或默认块。
     /// </summary>
     public static bool NpcHasBattleSlots(string assetsRoot, int modelId) =>
