@@ -2,7 +2,7 @@ namespace Qhlc.Game;
 
 /// <summary>閃躲（13003）：友方单体，使目标有机会闪避攻击。</summary>
 /// <remarks>
-/// 施法者前移至施法位，在目标处播放L10077、L10137图层。
-/// 原表现类：TAvoid。音效：WB0011.wav。
+/// 先在施法者脚下展开风阵，800 毫秒后在受益者处播放状态图层。
+/// 对照 TAvoid。本地反馈声：WB0016.WAV。
 /// </remarks>
-internal sealed class Skill13003(SkillContext cast) : StripPlayback(cast);
+internal sealed class Skill13003(SkillContext cast) : TimedTargetPlayback(cast, 800, sealX: 5);

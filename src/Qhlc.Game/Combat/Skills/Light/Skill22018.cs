@@ -2,7 +2,7 @@ namespace Qhlc.Game;
 
 /// <summary>真‧烈焰之光（22018）：敌方最多 5 人，造成伤害并使目标眩晕。</summary>
 /// <remarks>
-/// 施法者前移至施法位，在目标处播放L10848、L10849、L10850等图层。图层时序为估算值。
-/// 原表现类：TLightFlames。音效：WB0011.wav。
+/// 两次九百毫秒蓄势，按阵营选择两层弓影与三层箭雨，末格留在落点。
+/// 对照 TLightFlames。声音调用：WB0011.WAV。
 /// </remarks>
-internal sealed class Skill22018(SkillContext cast) : StripPlayback(cast);
+internal sealed class Skill22018(SkillContext cast) : ArrowDancePlayback(cast);

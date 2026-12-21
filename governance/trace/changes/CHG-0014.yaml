@@ -1,0 +1,23 @@
+id: CHG-0014
+title: 修正非地系技能的阶段表现、状态与音效
+requirements: [REQ-0012]
+scope: [combat, tests]
+impact:
+  modules: [MOD-COMBAT]
+  apis: []
+  data_migration: false
+  manual_review: []
+acceptance:
+  - 按技能核对施法、飞行、命中与声音，区分敌我和多目标。
+  - 临时受击与持续状态独立管理，命中不重复结算。
+verification:
+  tests: [TEST-0013]
+  checks: [architecture, contracts, doc-language]
+documentation:
+  - docs/combat/skill-effects.zh-CN.md
+recovery:
+  rollback: code_only
+  notes: 不涉及数据迁移。
+approvals:
+  implementer: self
+  reviewer: optional

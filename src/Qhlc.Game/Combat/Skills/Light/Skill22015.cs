@@ -2,7 +2,7 @@ namespace Qhlc.Game;
 
 /// <summary>集束光彈（22015）：敌方最多 10 人，造成伤害。</summary>
 /// <remarks>
-/// 施法者前移至施法位，L10917沿直线飞向落点，在目标处播放L10916、L10921、L10922图层。
-/// 原表现类：TCluster。音效：WA0072.wav。
+/// 光弹两批升空，弧线回落后在各目标处爆开。
+/// 对照 TCluster。声音调用：WA0072.WAV、WB0002.WAV。
 /// </remarks>
-internal sealed class Skill22015(SkillContext cast) : StripPlayback(cast);
+internal sealed class Skill22015(SkillContext cast) : ConvergingVolleyPlayback(cast, 10916, 10917, 10918, 10919, 10920, 10921, 10922);

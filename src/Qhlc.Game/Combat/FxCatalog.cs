@@ -125,6 +125,12 @@ internal sealed class FxCatalog
             }
             _programs[id] = new Program(name, strips, Source: "client-strips");
         }
+        // 辅助例程动态传入的图号不在主方法的常量表中，须在预加载前补齐。
+        AppendLayers(11021, new Spawn(10286, 7, 0, 100, Bottom: 60, Call: "0x6514ad"));
+        AppendLayers(22010, new Spawn(10908, 7, 0, 100, Bottom: 60, Call: "0x68a7f1"));
+        AppendLayers(21009, new(10338, 9, 0, 40, Last: 6, Mode: 3, Bottom: 0, Call: "0x6765ff"),
+            new(10339, 9, 0, 40, Last: 6, Mode: 3, Bottom: 0, Call: "0x6765ff"),
+            new(10250, 6, 0, 100, Bottom: 30, Call: "0x67674a"), new(10090, 12, 0, 30, First: 11, Last: 1, Bottom: 85, Call: "0x676793"));
         // A bitmap has a fixed cell height. Infer only its slicing, never its timing,
         // and only if all known uses of this exact bitmap agree on the frame count.
         var counts = effects.Values.SelectMany(e => e.Strips).Concat(_programs.Values.SelectMany(p => p.Spawns))
@@ -139,6 +145,12 @@ internal sealed class FxCatalog
                     program.Spawns[i] = stage with { Frames = frames, SharedFrames = true };
             }
         }
+    }
+
+    private void AppendLayers(int id, params Spawn[] extra)
+    {
+        if (_programs.TryGetValue(id, out var program))
+            _programs[id] = program with { Spawns = [.. program.Spawns, .. extra.Where(s => program.Spawns.All(p => p.Sprite != s.Sprite))] };
     }
 
     // TFireArrow selects its sprite in 0x62e014 before each 0x6231bc call.

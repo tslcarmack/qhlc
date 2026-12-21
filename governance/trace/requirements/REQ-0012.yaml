@@ -1,0 +1,11 @@
+id: REQ-0012
+title: 非地系技能表现和状态反馈
+module: MOD-COMBAT
+status: active
+priority: high
+description_zh: 复用地系修正经验，逐项检查其余可施放技能的图层、阶段音效和受击表现。
+acceptance:
+  - 两方阵型和多目标下验证技能时序与阶段声音。
+  - 状态与受击反馈以实际结算为准，施法后清理瞬时效果。
+tests:
+  - TEST-0013

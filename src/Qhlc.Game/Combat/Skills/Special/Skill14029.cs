@@ -1,8 +1,19 @@
+using Godot;
+
 namespace Qhlc.Game;
 
 /// <summary>吉普賽投彈（14029）：敌方单体，使目标迟缓。</summary>
 /// <remarks>
-/// 施法者前移至施法位，在自身位置播放 L10079，L10253沿弧线飞向落点，在目标处播放L10019图层。
-/// 原表现类：TStool1。音效：WB0011.wav。
+/// 法阵持续一千二百毫秒后投出，接触时展开落点层。
+/// 对照 TStool1。
 /// </remarks>
-internal sealed class Skill14029(SkillContext cast) : StripPlayback(cast);
+internal sealed class Skill14029(SkillContext cast) : PhasedPlayback(cast)
+{
+    protected override double Schedule()
+    {
+        Show(Cast.Caster, 0, 10079);
+        var hit = Volley(1.2, 10253);
+        Each(hit, 10019);
+        return hit;
+    }
+}

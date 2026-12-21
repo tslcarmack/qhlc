@@ -19,6 +19,14 @@ internal abstract class SkillPlayback(SkillContext context)
     internal List<double> RepeatedSounds { get; } = [];
     internal List<double> ImpactSounds { get; } = [];
     internal List<double> FollowSounds { get; } = [];
+    // 选择器的第 3 至 8 个声音槽可能不在生成表中，按已核实的调用单独排程。
+    internal List<BattleAudio.Cue> ExtraSounds { get; } = [];
+
+    protected void Sound(double at, string file)
+    {
+        ExtraSounds.Add(new(at, file));
+        FinishAt = Math.Max(FinishAt, at);
+    }
     internal double? SecondSound { get; private protected set; }
     internal double? ThirdSound { get; private protected set; }
     /// <summary>到达命中时间后通知控制器执行本次指令。</summary>

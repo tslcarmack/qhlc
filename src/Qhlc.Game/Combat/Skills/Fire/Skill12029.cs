@@ -2,7 +2,7 @@ namespace Qhlc.Game;
 
 /// <summary>赤龍炬（12029）：敌方最多 5 人，造成伤害。</summary>
 /// <remarks>
-/// 施法者前移至施法位，在自身位置播放 L10078，在目标处播放L10055、L10010图层。
-/// 原表现类：TFireTwister。音效：WA0080.wav。
+/// 蓄势八百毫秒，主冲击和地裂同时出现，三百毫秒后地裂再现，两声间隔八百毫秒。
+/// 对照 TFireTwister。声音调用：WA0080.WAV。
 /// </remarks>
-internal sealed class Skill12029(SkillContext cast) : StripPlayback(cast);
+internal sealed class Skill12029(SkillContext cast) : DoubleBurstPlayback(cast);

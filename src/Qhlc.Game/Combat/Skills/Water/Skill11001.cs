@@ -1,8 +1,19 @@
+using Godot;
+
 namespace Qhlc.Game;
 
 /// <summary>水淹術（11001）：敌方单体，造成伤害。</summary>
 /// <remarks>
-/// 施法者前移至施法位，在目标处播放L10070、L10048图层。
-/// 原表现类：TFlood。音效：WB0011.wav。
+/// 水阵结束后才在受击者站位起浪，水流推开实际受伤的角色。
+/// 对照 TFlood。声音调用：WB0011.WAV。
 /// </remarks>
-internal sealed class Skill11001(SkillContext cast) : StripPlayback(cast);
+internal sealed class Skill11001(SkillContext cast) : PhasedPlayback(cast)
+{
+    protected override double Schedule()
+    {
+        Show(Cast.Caster, 0, 10070);
+        foreach (var target in Cast.Targets) Emit(Layer(10048), target, 1, 0.8);
+        React(1, 0.8, Cast.Forward * 32, 10);
+        return 1;
+    }
+}

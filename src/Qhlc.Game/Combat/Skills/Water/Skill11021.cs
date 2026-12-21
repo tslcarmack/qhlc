@@ -2,7 +2,7 @@ namespace Qhlc.Game;
 
 /// <summary>冰旋斬（11021）：敌方单体，造成伤害。</summary>
 /// <remarks>
-/// 施法者前移至施法位，在自身位置播放 L10070，在目标处播放L10307、L10306图层。
-/// 原表现类：TIceCircularSaw。音效：WA0072.wav。
+/// 冰刃分裂后集中切向目标，碎冰与第二声斩击同时出现。
+/// 对照 TIceCircularSaw。声音调用：WA0072.WAV、WB0002.WAV。
 /// </remarks>
-internal sealed class Skill11021(SkillContext cast) : StripPlayback(cast);
+internal sealed class Skill11021(SkillContext cast) : SplitDiscPlayback(cast, 10070, 10307, 10306, 10286);

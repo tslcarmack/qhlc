@@ -784,6 +784,8 @@ public partial class SkillPlaybackSmoke : Node
                         Validate(skill.PresentationId, team, caster, positions, fx.ActorScale, impact, events);
                         if (skill.PresentationId is >= 10000 and <= 10034)
                             EarthPlaybackChecks.Validate(skill.PresentationId, team, positions, impact, events, fx);
+                        if (skill.PresentationId >= 11000)
+                            ElementPlaybackChecks.Validate(skill.PresentationId, team, positions.Length, impact, events, fx);
                         var audio = fx.Audio.Scheduled;
                         if (skill.PresentationId is 12002 or 12004 or 12005 or 12006 or 12007)
                         {

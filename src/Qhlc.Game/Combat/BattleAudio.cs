@@ -41,7 +41,7 @@ internal sealed class BattleAudio
         if (!_sounds.TryGetValue(visual, out var sounds)) return;
         void Add(double at, string? file)
         {
-            if (file == null || _queue.Any(c => c.File == file && Math.Abs(at - c.At) < 0.001)) return;
+            if (file == null || _queue.Any(c => c.File.Equals(file, StringComparison.OrdinalIgnoreCase) && Math.Abs(at - c.At) < 0.001)) return;
             _queue.Add(new Cue(at, file));
             Load(file);
         }
@@ -49,6 +49,7 @@ internal sealed class BattleAudio
         foreach (var at in playback.RepeatedSounds) Add(at, sounds.Release ?? sounds.Impact);
         foreach (var at in playback.ImpactSounds) Add(at, sounds.Impact);
         foreach (var at in playback.FollowSounds) Add(at, sounds.Follow ?? sounds.Impact);
+        foreach (var cue in playback.ExtraSounds) Add(cue.At, cue.File);
         if (playback.SecondSound is double second) Add(second, sounds.Second ?? sounds.Impact);
         if (playback.ThirdSound is double third) Add(third, sounds.Third ?? sounds.Impact);
         if (playback.FollowSound is double follow) Add(follow, sounds.Follow ?? sounds.Impact);

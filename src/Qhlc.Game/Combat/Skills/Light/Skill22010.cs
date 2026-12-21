@@ -2,7 +2,7 @@ namespace Qhlc.Game;
 
 /// <summary>金幣攻擊（22010）：敌方单体，造成伤害。</summary>
 /// <remarks>
-/// 施法者前移至施法位，在目标处播放L10905、L10906、L10907图层。
-/// 原表现类：TGoldAttack。音效：WA0072.wav。
+/// 金币分裂后五路齐射，命中时飞散碎片。
+/// 对照 TGoldAttack。声音调用：WA0072.WAV、WB0002.WAV。
 /// </remarks>
-internal sealed class Skill22010(SkillContext cast) : StripPlayback(cast);
+internal sealed class Skill22010(SkillContext cast) : SplitDiscPlayback(cast, 10905, 10906, 10907, 10908);

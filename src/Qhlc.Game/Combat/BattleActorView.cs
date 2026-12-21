@@ -40,6 +40,8 @@ public partial class BattleActorView : Node2D
     };
     private readonly BattleUnit _unit;
     private readonly Sprite2D _sprite;
+    // 分身只共享当前帧纹理，不创建额外可选中单位；躲避消耗状态后立即隐藏。
+    private readonly List<Sprite2D> _clones = [];
     private readonly BattleStatusView _statuses;
     private readonly ProgressBar _hp;
     private readonly Color _teamTint;
@@ -228,7 +230,31 @@ public partial class BattleActorView : Node2D
         _sprite.Modulate = !_unit.IsAlive ? Colors.Gray : _unit.FrozenTurns > 0 ? new Color("e1f6ff") : _unit.Team == 0 ? Colors.White : new Color("ffb59e");
         _body.Scale = Vector2.One * (_unit.Statuses.ContainsKey(BattleStatus.Weaken) ? 0.74f : 1f);
         if (_unit.Statuses.ContainsKey(BattleStatus.Hidden)) _sprite.Modulate = new Color(_sprite.Modulate, 0.4f);
+        SyncClones();
         QueueRedraw();
+    }
+
+    /// <summary>在姿态、朝向和隐身透明度更新后，同步左右两道分身。</summary>
+    private void SyncClones()
+    {
+        var active = Alive && _unit.Statuses.ContainsKey(BattleStatus.Clone);
+        if (active && _clones.Count == 0)
+        {
+            foreach (var side in new[] { -1, 1 })
+            {
+                var clone = new Sprite2D { Centered = false, Position = new Vector2(22, -11) * side,
+                    TextureFilter = _sprite.TextureFilter, ShowBehindParent = true };
+                _sprite.AddChild(clone);
+                _clones.Add(clone);
+            }
+        }
+        foreach (var clone in _clones)
+        {
+            clone.Visible = active;
+            clone.Texture = active ? _sprite.Texture : null;
+            clone.Offset = _sprite.Offset;
+            clone.SelfModulate = new Color(1, 1, 1, 0.58f);
+        }
     }
 
     /// <summary>

@@ -11,32 +11,26 @@ public partial class BattleFxPlayer
     {
         var stages = program.Spawns;
         var center = targets.Aggregate(Vector2.Zero, (total, point) => total + point) / targets.Count;
-        if (program.Style == "TMagmaBomb")
+        if (program.Style is "TMagmaBomb" or "TFlywheel")
         {
-            var seal = stages.Single(s => s.Sprite == 10078);
+            var wheel = program.Style == "TFlywheel";
+            var seal = stages.Single(s => s.Sprite == (wheel ? 10909 : 10078));
             AddParticle(seal, caster, 0);
             var release = 13 * seal.Interval / 1000.0;
-            var shell = stages.Single(s => s.Sprite == 10529);
+            var shell = stages.Single(s => s.Sprite == (wheel ? 10910 : 10529));
             var travel = FlightTime(caster, center, shell.PixelsPerMs);
-            foreach (var layer in stages.Where(s => s.Sprite is 10529 or 10352))
+            foreach (var layer in stages.Where(s => s.Sprite is 10529 or 10352 or 10910 or 10911))
                 AddParticle(layer, center, release, caster, travel);
             var split = release + travel;
-            AddParticle(stages.Single(s => s.Sprite == 10328), center, split);
+            AddParticle(stages.Single(s => s.Sprite == (wheel ? 10912 : 10328)), center, split);
             var impactAt = split + targets.Max(t => FlightTime(center, t, 1.2));
             foreach (var target in targets)
             {
                 AddParticle(shell with { Mode = 3, Interval = 50, Bottom = 10 }, target, split, center, impactAt - split);
-                foreach (var hit in stages.Where(s => s.Sprite is 10453 or 10530 or 10016))
+                foreach (var hit in stages.Where(s => s.Sprite is 10453 or 10530 or 10016 or 10913 or 10914 or 10915))
                     AddParticle(hit, target, impactAt);
             }
             return impactAt;
-        }
-        if (program.Style == "TBoxingOfSun")
-        {
-            AddParticle(stages.Single(s => s.Sprite == (team == 0 ? 10550 : 10551)), caster, 0);
-            foreach (var hit in stages.Where(s => s.Sprite is 10000 or 10040))
-            foreach (var target in targets) AddParticle(hit, target, strikeSeconds);
-            return strikeSeconds;
         }
         if (program.Style == "TBravelyTwoGradation")
         {
@@ -79,7 +73,7 @@ public partial class BattleFxPlayer
             return hit;
         }
         if (program.Style == "TBeacon") return PlayBeacon(stages, caster, team);
-        if (program.Style == "TSkill_14060") return PlayThunder(stages, caster, targets, team);
+        if (program.Style is "TSkill_14060" or "TTaiChiLightning") return PlayThunder(stages, caster, targets, team);
         if (program.Style == "poison")
         {
             var chargeStage = stages.SingleOrDefault(s => s.Sprite == 10079);
@@ -136,9 +130,15 @@ public partial class BattleFxPlayer
         AddParticle(StripFor(10502), sky + Vector2.Down * 40, 0.6);
         AddParticle(StripFor(team == 0 ? 10512 : 10513), ground, 1.4, sky, 0.5);
         AddParticle(StripFor(10016), ground, 1.9);
+        var extra = stages.Any(s => s.Sprite == 10503);
         foreach (var target in targets)
-        foreach (var id in new[] { 10069, 10454, 10455 })
-            AddParticle(StripFor(id), target, 2);
+        {
+            foreach (var id in new[] { 10069, 10454, 10455 }) AddParticle(StripFor(id), target, 2);
+            if (!extra) continue;
+            AddParticle(StripFor(10503), target, 2);
+            AddParticle(StripFor(10504), target, 2);
+            AddParticle(StripFor(10016) with { Mode = 1, Interval = 80 }, target, 2);
+        }
         return 2;
     }
 }

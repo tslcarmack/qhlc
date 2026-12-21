@@ -5,7 +5,7 @@ namespace Qhlc.Game;
 /// <summary>凤凰与白虎共用的冲锋轨迹和目标后退表现。</summary>
 internal abstract class RushPlayback(SkillContext cast, RushProfile profile) : SummonPlayback(cast)
 {
-    private readonly Vector2[] _recoil = cast.Views.Select(_ => -cast.Forward * Random.Shared.Next(100, 150) * cast.Scale).ToArray();
+    private readonly Vector2[] _recoil = cast.Views.Select(_ => cast.Forward * Random.Shared.Next(100, 150) * cast.Scale).ToArray();
     protected abstract double ImpactTime(double launch, double arrival);
     protected abstract double WaveTime(double launch, double arrival, int step);
 
@@ -74,6 +74,10 @@ internal abstract class RushPlayback(SkillContext cast, RushProfile profile) : S
         if (Elapsed < HitAt) return;
         var progress = Math.Clamp((float)(Elapsed - HitAt), 0, 1);
         for (var i = 0; i < _recoil.Length; i++)
-            Cast.Views[i].SkillMotion.Position = _recoil[i] * Mathf.Sin(Mathf.Pi * progress);
+        {
+            var target = Cast.Views[i];
+            if (!WasHit(target)) continue;
+            target.SkillMotion.Position = target.Alive ? _recoil[i] * Mathf.Sin(Mathf.Pi * progress) : Vector2.Zero;
+        }
     }
 }

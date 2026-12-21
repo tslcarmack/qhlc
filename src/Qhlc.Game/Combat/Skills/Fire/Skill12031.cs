@@ -2,7 +2,7 @@ namespace Qhlc.Game;
 
 /// <summary>陽炎（12031）：敌方最多 2 人，造成伤害。</summary>
 /// <remarks>
-/// 施法者靠近目标后出击，在目标处播放L10167、L10050、L10161等图层。
-/// 原表现类：TSeaOfFire。音效：WB0021.wav。
+/// 主光束两侧各带一颗光球，蓄势八百毫秒后齐射，落点分四处爆开。
+/// 对照 TSeaOfFire。声音调用：WB0021.WAV、WB0022.WAV。
 /// </remarks>
-internal sealed class Skill12031(SkillContext cast) : StripPlayback(cast);
+internal sealed class Skill12031(SkillContext cast) : TwinFlarePlayback(cast);

@@ -23,6 +23,7 @@ internal class TidePlayback(SkillContext cast) : SummonPlayback(cast)
             hold: fadeStart - idle + fade, scale: Cast.Scale, fadeOut: fade);
         // 0x63ec95: the two extra overlays are only used for friendly targets.
         foreach (var target in Cast.Targets) Emit(strips[7], target, hit);
+        React(hit, 0.8, Cast.Forward * (Large ? 52 : Small ? 24 : 38), Large ? 42 : 26, !Small);
         return hit;
     }
 }

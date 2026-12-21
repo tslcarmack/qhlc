@@ -34,7 +34,7 @@ internal class DragonPlayback(SkillContext cast) : SummonPlayback(cast)
             at += Emit(Cast.Strip(last.Sprite) with { X = last.X, Y = last.Y, Interval = interval }, anchor, at);
         var burst = Large ? Cast.Field(path.BurstX, path.BurstY) : anchor + new Vector2(path.BurstX, path.BurstY) * Cast.Scale;
         Emit(Cast.Strip(profile.Burst), burst, hit, at - hit);
-        FinishAt = at;
+        FinishAt = Math.Max(at, hit + 0.85);
         return hit;
     }
 
@@ -44,7 +44,10 @@ internal class DragonPlayback(SkillContext cast) : SummonPlayback(cast)
         for (var i = 0; i < _heights.Length; i++)
         {
             var height = Math.Min(_heights[i], (float)(Elapsed - HitAt) * 150);
-            Cast.Views[i].SkillMotion.Position = Vector2.Up * height * Cast.Scale;
+            var target = Cast.Views[i];
+            if (!WasHit(target)) continue;
+            var descent = Mathf.SmoothStep(0, 1, (float)((FinishAt - Elapsed) / 0.35));
+            target.SkillMotion.Position = target.Alive ? Vector2.Up * height * descent * Cast.Scale : Vector2.Zero;
         }
     }
 }

@@ -2,7 +2,7 @@ namespace Qhlc.Game;
 
 /// <summary>穿心瞬矢（14033）：敌方单体，造成伤害。</summary>
 /// <remarks>
-/// 施法者前移后拉弓，在目标处播放L10318、L10319、L10335等图层。
-/// 原表现类：TCrossingBlinkArrow。音效：WA0076.wav。
+/// 蓄势七百毫秒，按朝向选出击图，八百毫秒后留箭，最后回收。
+/// 对照 TCrossingBlinkArrow。声音调用：WA0078.WAV、WA0076.WAV。
 /// </remarks>
-internal sealed class Skill14033(SkillContext cast) : StripPlayback(cast);
+internal sealed class Skill14033(SkillContext cast) : BlinkArrowPlayback(cast);
