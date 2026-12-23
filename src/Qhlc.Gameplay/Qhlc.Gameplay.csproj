@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="..\..\assets\data\inventory\medicines.json" LogicalName="Qhlc.Inventory.medicines.json" />
     <ProjectReference Include="..\Qhlc.Core\Qhlc.Core.csproj" />
     <EmbeddedResource Include="..\..\assets\data\combat\skill_rules.json" LogicalName="Qhlc.Combat.skill_rules.json" />
     <EmbeddedResource Include="..\..\assets\data\progression\hero.json" LogicalName="Qhlc.Player.hero.json" />

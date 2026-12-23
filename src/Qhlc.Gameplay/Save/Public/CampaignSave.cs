@@ -3,12 +3,12 @@ using Qhlc.Player.Public;
 
 namespace Qhlc.Save.Public;
 
-/// <summary>剧情存档第一版。坐标是地图脚底像素；装备只存物品号，槽位与加成由目录重新计算。</summary>
+/// <summary>剧情存档。二版背包允许药品；一版只在恢复时补给。坐标是地图脚底像素。</summary>
 public sealed record CampaignSave(int Version, int AreaId, string Name, HeroElement Element,
     int Level, int Experience, int Coins, StatPoints Spent, int Hp, int Sp, int X, int Y,
     int[] Equipment, Dictionary<int, int> Bag)
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     /// <summary>只在地图安全点捕获，演练角色不能写入剧情档。</summary>
     public static CampaignSave Capture(int areaId, PlayerCharacter hero, PlayerInventory bag)
@@ -23,7 +23,7 @@ public sealed record CampaignSave(int Version, int AreaId, string Name, HeroElem
     /// <summary>在独立对象中校验并恢复。调用方确认地图和位置后才可替换当前会话。</summary>
     public (PlayerCharacter Hero, PlayerInventory Bag) Restore(int heroId, int bodyBlock, IEquipCatalog catalog)
     {
-        if (Version != CurrentVersion) throw new NotSupportedException($"不支持剧情存档版本 {Version}");
+        if (Version is not (1 or CurrentVersion)) throw new NotSupportedException($"不支持剧情存档版本 {Version}");
         if (Equipment == null || Bag == null || AreaId <= 0 || X < 0 || Y < 0)
             throw new InvalidDataException("存档字段不完整");
         var growth = new HeroGrowth(Element, Level, Experience, Coins, Spent);
@@ -39,8 +39,12 @@ public sealed record CampaignSave(int Version, int AreaId, string Name, HeroElem
         hero.SetCurrentVitals(Hp, Sp);
         var bag = new PlayerInventory();
         foreach (var (id, count) in Bag)
-            if (!catalog.TryGet(id, out _) || !bag.TryAdd(id, count))
+        {
+            var medicine = Version == CurrentVersion && Medicine.All.Any(m => m.Id == id);
+            if ((!medicine && !catalog.TryGet(id, out _)) || !bag.TryAdd(id, count))
                 throw new InvalidDataException($"背包记录无效：{id}");
+        }
+        if (Version == 1) Medicine.Supply(bag);
         return (hero, bag);
     }
 }

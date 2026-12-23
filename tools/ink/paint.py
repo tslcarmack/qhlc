@@ -322,7 +322,19 @@ def insignia():
     finish('gate')
 
 
+def supplies():
+    """地图行囊入口纹章。物品本身由 Item.Dat 关联 BMg，不制版。"""
+    paper(40,40)
+    poly('white', [(11,3),(20,6),(29,3),(25,11),(33,20),(36,29),(31,35),
+                   (20,37),(8,35),(4,29),(7,20),(15,11)])
+    for y in [11,15]:
+        line((0,0,0,0),[(9,y),(31,y)],2)
+    poly((0,0,0,0),[(20,18),(27,25),(20,32),(13,25)])
+    finish('bag')
+
+
 if __name__ == '__main__':
     landscape()
     ornaments()
     insignia()
+    supplies()

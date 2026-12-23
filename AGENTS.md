@@ -28,6 +28,8 @@
 - [模块清单](governance/registry/modules.yaml) 定义允许的依赖与公开命名空间。Gameplay 沿用 `Qhlc.<模块>.Public`，对外只用公开接口，实现细节优先 internal。每个源文件只声明一个命名空间。同程序集内也不得绕过模块边界或形成环。
 - 新增模块或改变依赖时同步清单与相关 API 契约，只有跨程序集引用才改 ProjectReference。目录或职责变化时同步本文件和架构文档。
 
+- 药品、装备等物品图统一通过 `ItemIcons` 按 Item.Dat 编号读取 `assets/pic/item*.BMg` 或 `assets/pic/item/*.BMg`。不重绘物品，不另存散图，不把物品编号直接当图标号。
+
 ## 类、文件和注释
 
 - 一个有独立职责的行为类一个同名文件。多个类能独立变更、测试或复用时，按职责拆到同一功能目录。只随主类型使用的短枚举、参数记录和小策略可同文件，例如 BattleAction 与 BattleActionKind。

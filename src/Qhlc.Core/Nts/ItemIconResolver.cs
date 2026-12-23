@@ -3,10 +3,11 @@ using Qhlc.Core.Public;
 namespace Qhlc.Core.Nts;
 
 /// <summary>
-/// Resolve item icon BMPs from item*.BMg archives under pic/.
+/// 按物品表图组与图标号读取物品，兼容平铺和独立 item 子目录。
 /// </summary>
 public static class ItemIconResolver
 {
+    /// <summary>命中归档内对应的 BMP 时按纯绿透明解码；缺失则由界面显示名称。</summary>
     public static bool TryDecode(string assetsRoot, int iconGroup, int iconId, out NtsRaster raster)
     {
         raster = null!;
@@ -40,15 +41,21 @@ public static class ItemIconResolver
 
     private static IEnumerable<string> CandidateArchives(string picDir, int iconGroup)
     {
-        var primary = iconGroup <= 0
-            ? Path.Combine(picDir, "item.BMg")
-            : Path.Combine(picDir, $"item{iconGroup}.BMg");
-        yield return primary;
-
-        foreach (var path in Directory.EnumerateFiles(picDir, "item*.BMg"))
+        var groupName = iconGroup <= 0 ? "item.BMg" : $"item{iconGroup}.BMg";
+        var folder = Path.Combine(picDir, "item");
+        var nested = Directory.Exists(folder);
+        if (nested)
         {
-            if (!string.Equals(path, primary, StringComparison.OrdinalIgnoreCase))
-                yield return path;
+            yield return Path.Combine(folder, groupName);
+            yield return Path.Combine(folder, $"{iconGroup}.BMg");
         }
+        yield return Path.Combine(picDir, groupName);
+
+        // 旧表中部分组没有同名归档，保留原有按条目查找的兼容路径。
+        var others = Directory.EnumerateFiles(picDir, "item*.BMg");
+        if (nested) others = Directory.EnumerateFiles(folder, "*.BMg").Concat(others);
+        foreach (var path in others.Order(StringComparer.OrdinalIgnoreCase))
+            if (!string.Equals(Path.GetFileName(path), groupName, StringComparison.OrdinalIgnoreCase))
+                yield return path;
     }
 }

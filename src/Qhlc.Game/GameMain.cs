@@ -240,6 +240,7 @@ public partial class GameMain : Node2D
         _battleBackdrop = null;
         battle.Completed += won => Callable.From(() => ReturnToWorld(won)).CallDeferred();
         battle.Session = _stashedWorldSession;
+        battle.Bag = _campaign?.Bag;
         AttachStateRoot(battle);
     }
 

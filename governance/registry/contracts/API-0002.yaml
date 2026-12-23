@@ -1,14 +1,14 @@
 id: API-0002
 title: 剧情单存档格式
 owner_module: MOD-SAVE
-version: 1.0.0
+version: 2.0.0
 consumers:
   - MOD-UI
 schema:
   type: object
   required: [Version, AreaId, Name, Element, Level, Experience, Coins, Spent, Hp, Sp, X, Y, Equipment, Bag]
   properties:
-    Version: { type: integer, const: 1 }
+    Version: { type: integer, enum: [1, 2] }
     AreaId: { type: integer }
     Name: { type: string }
     Element: { type: integer, minimum: 1, maximum: 4 }
@@ -21,4 +21,4 @@ schema:
     X: { type: integer }
     Y: { type: integer }
     Equipment: { type: array, items: { type: integer } }
-    Bag: { type: object, additionalProperties: { type: integer, minimum: 1 } }
+    Bag: { type: object, description: "一版只含装备；二版可含剧情药品，已耗尽的物品不保存", additionalProperties: { type: integer, minimum: 1 } }

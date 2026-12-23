@@ -82,7 +82,8 @@ func _run() -> void:
 	main = load("res://scenes/core/Main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
-	root.notify_mouse_entered()
+	if DisplayServer.get_name() == "headless":
+		root.notify_mouse_entered()
 	if root.get_visible_rect().size.x < 800 or root.get_visible_rect().size.y < 600:
 		_fail("viewport too small: " + str(root.get_visible_rect()))
 		return

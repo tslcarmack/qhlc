@@ -1,0 +1,26 @@
+id: CHG-0017
+title: P02 行囊与战斗用药
+requirements: [REQ-0015]
+scope: [core, inventory, player, combat, ui, save, world, tests, assets, tools, scripts, docs]
+impact:
+  modules: [MOD-CORE, MOD-INVENTORY, MOD-PLAYER, MOD-COMBAT, MOD-UI, MOD-SAVE, MOD-WORLD]
+  apis: [API-0002, BattleAction, BattleEncounter]
+  data_migration: true
+  manual_review:
+    - description: 实测行囊分类、武备对比和换装、地图与战斗用药、取消与续玩。
+      confirmed: true
+acceptance:
+  - 地图与战斗使用同一库存，确认才扣减，持续到重启。
+  - 保留一版存档读取，二版记录实际库存，未知版本拒绝降级。
+verification:
+  tests: [TEST-0016]
+  checks: [architecture, contracts, doc-language]
+documentation:
+  - docs/rpg/P02.md
+  - assets/README.md
+recovery:
+  rollback: code_only
+  notes: 旧程序不能读二版档，回退前分别保留一版和二版文件，不覆盖正式存档。
+approvals:
+  implementer: self
+  reviewer: optional

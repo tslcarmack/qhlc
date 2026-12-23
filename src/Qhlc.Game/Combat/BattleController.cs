@@ -6,6 +6,7 @@ using Qhlc.Combat.Public;
 using Qhlc.Core.Nts;
 using Qhlc.Core.Nts.Tables;
 using Qhlc.World.Public;
+using Qhlc.Inventory.Public;
 
 namespace Qhlc.Game;
 
@@ -51,6 +52,7 @@ public partial class BattleController : Control
 
     public string AssetsRoot { get; set; } = "";
     public WorldSession? Session { get; set; }
+    internal PlayerInventory? Bag { get; set; }
     public Texture2D? Backdrop { get; set; }
 
     // 装配战斗规则、菜单、角色和音乐；初始化失败时安排返回地图。
@@ -84,9 +86,10 @@ public partial class BattleController : Control
             LoadBattlefield(Session.Map.Group);
             var campaign = Session.Player.Growth != null;
             _encounter = new BattleEncounter(Session.Party, Session.MapNpcs, skillRows,
-                _profiles.Allies, campaign ? [Array.Empty<int>()] : _profiles.Enemies, _allSkills && !campaign);
+                _profiles.Allies, campaign ? [Array.Empty<int>()] : _profiles.Enemies, _allSkills && !campaign, Bag);
             _battle = _encounter.Battle;
-            _menu = new BattleCommandMenu(_battle, _actors, commands, _turn, _hint, _allSkills && !campaign, Submit, StartAuto);
+            _menu = new BattleCommandMenu(_battle, _actors, commands, _turn, _hint, _allSkills && !campaign,
+                Submit, StartAuto, new ItemIcons(AssetsRoot, () => ItemTable.Load(AssetsRoot)));
             BuildActors();
             StartBattleMusic();
             Resized += LayoutActors;
@@ -210,6 +213,13 @@ public partial class BattleController : Control
         Submit(actor, _battle!.PlanFor(actor));
     }
 
+    /// <summary>选药和确认阶段都可逐层返回；已提交的动作不能撤回。</summary>
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (_waiting && e.IsActionPressed("ui_cancel") && _menu.CancelMedicine())
+            GetViewport().SetInputAsHandled();
+    }
+
     /// <summary>确认轮到该单位后收起菜单，选择起手动作与出列位置。</summary>
     private void Submit(BattleUnit actor, BattleAction action)
     {
@@ -223,7 +233,7 @@ public partial class BattleController : Control
         _pendingAction = action;
         _stage = Stage.Impact;
         _delay = 0;
-        if (actor.CannotAct || action.Kind is BattleActionKind.Defend or BattleActionKind.Flee) return;
+        if (actor.CannotAct || action.Kind is BattleActionKind.Defend or BattleActionKind.Flee or BattleActionKind.Medicine) return;
         if (action.Targets is not { Count: > 0 } ids || !_actors.TryGetValue(ids[0], out var target)) return;
         _stage = Stage.Approach;
         var id = action.SkillId is int skillId ? _battle.Skills[skillId].PresentationId : Battle.MeleeSkillId;

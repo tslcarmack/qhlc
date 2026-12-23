@@ -1,9 +1,9 @@
 {
-  "branch": "codex/rpg-01-progression",
-  "base": "8074078b5ef27516936593e2ce39ef25fb04a2ba",
-  "change": "CHG-0015",
-  "record": "docs/rpg/P01.md",
-  "next": "已获授权本地归档 P01，随后建立独立 P02 分支与变更，从 02A 开始。",
+  "branch": "codex/rpg-02-inventory",
+  "base": "76665c93691bfa42d2b7e8491a80c0fc70ff3cac",
+  "change": "CHG-0017",
+  "record": "docs/rpg/P02.md",
+  "next": "按授权本地归档 P02，建立 codex/rpg-03-skills，登记 P03 范围。",
   "tasks": [
     {"id":"01A","name":"基线和计划","after":null,"state":"verified","evidence":"已核对分支和 REQ-0013，范围见 P01.md。"},
     {"id":"01B","name":"成长与战斗规则","after":"01A","state":"verified","evidence":"Debug 构建通过；TEST-0014 通过 7 项，覆盖配招、胜负、加点和跨级。"},
@@ -11,9 +11,10 @@
     {"id":"01D","name":"剧情场景接入","after":"01C","state":"verified","evidence":"汉阙 1.0：标题、命书、地图、人物志和武备已接入。Debug 构建、TEST-0014 共 12 项、四系换装及跨进程续玩均通过；Godot .NET 4.7.2 下复查风系 800×600 五张画面。未验收项见 ui.zh-CN.md。"},
     {"id":"01R","name":"图片和数据资源归档","after":"01D","state":"verified","evidence":"14 张图片、8 份 JSON 迁移前后内容哈希一致，14 份 .import 保留 UID 且新缓存可用。资源目录检查、Debug 构建、12 项集成测试、四系换装及独立进程续玩通过，风系实机复查标题和地图。旧空目录未删除，Git 不跟踪空目录。"},
     {"id":"01E","name":"回归与放行","after":"01R","state":"verified","evidence":"用户实测确认，CHG-0015 完整检查通过，Release 146 项；四系鼠标键盘测试、跨进程续玩和 1714 场景回放通过。残留警告见 P01。"},
-    {"id":"02A","name":"背包、消耗品和装备对比","after":"01E","state":"todo","evidence":""},
-    {"id":"02B","name":"战斗用药、取消与库存回归","after":"02A","state":"todo","evidence":""},
-    {"id":"03A","name":"技能图谱、合法性与点数","after":"02B","state":"todo","evidence":""},
+    {"id":"02A","name":"背包、消耗品和装备对比","after":"01E","state":"verified","evidence":"Debug 构建、改接 BMg 后 15 图 9 表检查、药品与装备映射及 3 项集成测试、风系行囊与独立重启通过。"},
+    {"id":"02B","name":"战斗用药、取消与库存回归","after":"02A","state":"verified","evidence":"P02 阶段脚本通过：15 图 9 表，四系复测、TEST-0016 共 10 项、风系战斗用药与独立进程重启通过。"},
+    {"id":"02E","name":"行囊回归与放行","after":"02B","state":"verified","evidence":"用户确认实测 P02 通过；rpg_p02.ps1 通过，CHG-0017 全量检查通过，Release 156 项。"},
+    {"id":"03A","name":"技能图谱、合法性与点数","after":"02E","state":"todo","evidence":""},
     {"id":"03B","name":"技能树、重置和战斗映射","after":"03A","state":"todo","evidence":""},
     {"id":"04A","name":"捕捉、招募和名册存续","after":"03B","state":"todo","evidence":""},
     {"id":"04B","name":"布阵、伙伴指令、羁绊","after":"04A","state":"todo","evidence":""},
@@ -27,6 +28,9 @@
     {"id":"08B","name":"兼容性、导出包与发行审核","after":"08A","state":"todo","evidence":""}
   ],
   "artifacts": {
+    "02E": ["docs/rpg/P02.md","governance/trace/changes/CHG-0017.yaml"],
+    "02B": ["src/Qhlc.Gameplay/Combat/Public/BattleMedicine.cs","src/Qhlc.Game/Ui/ItemIcons.cs","src/Qhlc.Core/Nts/ItemIconResolver.cs","tests/Qhlc.Combat.Tests/BattleMedicineTests.cs","tests/Qhlc.Core.Tests/ItemIconResolverTests.cs","scripts/rpg_p02.ps1"],
+    "02A": ["assets/data/inventory/medicines.json","src/Qhlc.Gameplay/Inventory/Public/Medicine.cs","src/Qhlc.Game/Ui/BagPanel.cs","tests/Qhlc.Integration.Tests/CampaignInventoryTests.cs","tests/godot/campaign_inventory.gd"],
     "01E": ["governance/trace/changes/CHG-0015.yaml", "docs/rpg/P01.md", "tests/godot/campaign_smoke.gd"],
     "01A": [
       "docs/rpg/README.md",

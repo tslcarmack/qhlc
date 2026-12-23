@@ -7,11 +7,13 @@ public enum BattleActionKind
     Skill,
     Defend,
     Flee,
+    Medicine,
 }
 
-/// <summary>待执行的指令。Actor 和 Targets 使用本场战斗的单位 UID，SkillId 是所选技能编号。</summary>
+/// <summary>Actor 和 Targets 是单位 UID；SkillId 和 ItemId 分别为技能、物品表编号。药品仅供自己服用。</summary>
 public sealed record BattleAction(
     int Actor,
     BattleActionKind Kind = BattleActionKind.Attack,
     int? SkillId = null,
-    IReadOnlyList<int>? Targets = null);
+    IReadOnlyList<int>? Targets = null,
+    int? ItemId = null);

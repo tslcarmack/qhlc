@@ -25,6 +25,12 @@ Godot 4.7 编辑器按 project.godot 所在目录查找同名程序集的工程�
 - 持久化：GameMain 在建角、战后、确认加点、换装及手动存档时写入 [CampaignSave](../src/Qhlc.Gameplay/Save/Public/CampaignSave.cs)。[CampaignStore](../src/Qhlc.Gameplay/Save/Public/CampaignStore.cs) 负责文件替换与恢复；读入后按装备目录重建属性，再由 GameSession 校验地图和脚底坐标。战斗过程和草稿不存盘。
 - 制作交接见 [阶段计划](rpg/README.md) 和 [P01 验收](rpg/P01.md)。开发断点是仓库里的任务证据，与玩家存档分开管理。
 
+## 行囊与战斗物资
+
+- [P02](rpg/P02.md) 使用 [药品表](../assets/data/inventory/medicines.json) 配置药效。物品 Id 对应 Item.Dat，不是图标号。[ItemIcons](../src/Qhlc.Game/Ui/ItemIcons.cs) 统一按表中图组和图标号加载 BMg，地图行囊与武备共享缓存。新物品不单绘图标。
+- [BagPanel](../src/Qhlc.Game/Ui/BagPanel.cs) 预览由 Medicine 和 EquipSwap 提供。GameSession 只在新建时发放初始药品；CampaignSave 读取一版旧档时补给，二版只还原现存数量。
+- 战斗模块通过 Inventory.Public 读取和扣减同一背包。Battle.Medicines 只预览；确认后在 ExecuteAction 结算，BattleHit 回传实际增量。战斗中不落盘，Complete 后和角色一起保存。演练不挂剧情库存。
+
 ## 按问题找文件
 
 游戏界面先看[汉阙·丹青规范](rpg/ui.zh-CN.md)。视觉与交互由 [JadeUi](../src/Qhlc.Game/Ui/JadeUi.cs) 统一，立像与血气条分别在 [HeroFigure](../src/Qhlc.Game/Ui/HeroFigure.cs) 和 [VitalRibbon](../src/Qhlc.Game/Ui/VitalRibbon.cs)。原创图面在 assets/images/ui/ink；[离线制版工具](../tools/ink/paint.py) 不参与运行时或产品工程构建。

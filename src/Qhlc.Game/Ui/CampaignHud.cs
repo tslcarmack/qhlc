@@ -1,4 +1,5 @@
 using Godot;
+using Qhlc.Inventory.Public;
 using Qhlc.Player.Public;
 using static Qhlc.Game.JadeUi;
 
@@ -19,9 +20,11 @@ internal sealed class CampaignHud
     private readonly PlayerCharacter _player;
     private readonly Func<(bool Success, string Text)> _save;
     internal GrowthPanel Growth { get; }
+    internal BagPanel Bag { get; }
 
     internal CampaignHud(CanvasLayer parent, PlayerCharacter hero, string assetsRoot, Func<(bool, string)> save,
-        string notice, Action equip, Action challenge, Action leave, Func<bool> busy)
+        string notice, Action equip, Action challenge, Action leave, Func<bool> busy,
+        PlayerInventory inventory, IEquipCatalog catalog, ItemIcons icons, Action changed)
     {
         _player = hero;
         _save = save;
@@ -44,10 +47,10 @@ internal sealed class CampaignHud
         _identity.Name = "Identity";
         _health = new(_summary, 85, 37, 173, false);
         _energy = new(_summary, 85, 59, 173, true);
-        _commands = new Control { Name = "Commands", Size = new(372, 98) };
+        _commands = new Control { Name = "Commands", Size = new(443, 98) };
         root.AddChild(_commands);
         _commands.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight, Control.LayoutPresetMode.KeepSize);
-        Motif(_commands, "brush", -40, 0, 485, 120, "0b191bf5");
+        Motif(_commands, "brush", -40, 0, 556, 120, "0b191bf5");
         _notice = Text(root, notice, 0, 0, 295, 16, Gold, centered: true);
         _notice.AddThemeStyleboxOverride("normal", Brush("091719f0"));
         _notice.Name = "Notice";
@@ -55,11 +58,13 @@ internal sealed class CampaignHud
         _notice.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomLeft, Control.LayoutPresetMode.KeepSize);
         _notice.Position += new Vector2(4, -12);
         Growth = new GrowthPanel(root, hero, assetsRoot, () => Save(), () => SetModal(busy()));
+        Bag = new BagPanel(root, hero, inventory, catalog, icons, Save, changed, () => SetModal(busy()));
         Command("OpenGrowth", "人物", "hero", 0, Growth.Toggle);
         Command("OpenEquip", "装备", "armor", 1, equip);
-        Command("Challenge", "讨伐流寇", "battle", 2, challenge);
-        Command("SaveJourney", "保存", "scroll", 3, () => Save());
-        Command("BackToTitle", "存档退出", "gate", 4, () => { if (Save()) leave(); });
+        Command("OpenBag", "行囊", "bag", 2, Bag.Open);
+        Command("Challenge", "讨伐流寇", "battle", 3, challenge);
+        Command("SaveJourney", "保存", "scroll", 4, () => Save());
+        Command("BackToTitle", "存档退出", "gate", 5, () => { if (Save()) leave(); });
         _points = Text(_commands, "", 45, 10, 24, 15, Ivory, centered: true);
         _points.AddThemeStyleboxOverride("normal", Box(Red, Gold));
         Refresh();
@@ -107,7 +112,7 @@ internal sealed class CampaignHud
     internal void SetModal(bool busy)
     {
         if (busy)
-            _returnFocus = _commands.GetNode<Button>(Growth.Visible ? "OpenGrowth" : "OpenEquip");
+            _returnFocus = _commands.GetNode<Button>(Growth.Visible ? "OpenGrowth" : Bag.Visible ? "OpenBag" : "OpenEquip");
         _summary.Visible = _commands.Visible = !busy;
         foreach (var button in _commands.GetChildren().OfType<Button>())
             button.Disabled = busy;

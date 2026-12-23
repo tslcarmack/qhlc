@@ -1,4 +1,5 @@
 using Qhlc.Core.Public;
+using Qhlc.Inventory.Public;
 using Qhlc.Player.Public;
 
 namespace Qhlc.Combat.Public;
@@ -17,8 +18,9 @@ public sealed class BattleEncounter
     public int AllyCount { get; }
     public int EnemyCount { get; }
 
+    /// <summary>只有剧情主角可以借用地图背包；演练即使传入背包也不接入。</summary>
     public BattleEncounter(Party party, IEnumerable<Character> enemies, IReadOnlyList<SkillRecord> skills,
-        int[][] allySkills, int[][] enemySkills, bool unlockAll = false)
+        int[][] allySkills, int[][] enemySkills, bool unlockAll = false, PlayerInventory? bag = null)
     {
         var available = skills.Select(row => row.Id).ToHashSet();
         _leader = party.Leader;
@@ -28,7 +30,7 @@ public sealed class BattleEncounter
         var foes = MapTeam(enemies, 1, enemySkills);
         AllyCount = allies.Count;
         EnemyCount = foes.Count;
-        Battle = new Battle(allies, foes, skills);
+        Battle = new Battle(allies, foes, skills, bag: _leader.Growth == null ? null : bag);
 
         List<BattleUnit> MapTeam(IEnumerable<Character> source, int team, int[][] loadouts)
         {

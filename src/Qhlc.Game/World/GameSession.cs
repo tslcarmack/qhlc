@@ -25,6 +25,7 @@ internal sealed class GameSession
             : save.Restore(id, body, equipment);
         if (save != null && save.AreaId != source.AreaId) throw new InvalidDataException("存档区域当前不可用");
         Bag = bag;
+        if (save == null) Medicine.Supply(Bag);
         var area = source with { AllyNpcIds = [id], EnemyNpcIds = [source.EnemyNpcIds[0]] };
         var opponents = NpcTable.Load(assetsRoot).Where(r => r.Id == area.EnemyNpcIds[0])
             .Select(OpeningEncounter.Prepare).ToArray();

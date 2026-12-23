@@ -1,8 +1,5 @@
 using System;
 using Godot;
-using Qhlc.Core.Nts;
-using Qhlc.Core.Nts.Tables;
-using Qhlc.Core.Public;
 using Qhlc.Inventory.Public;
 using Qhlc.Player.Public;
 using static Qhlc.Game.JadeUi;
@@ -15,7 +12,7 @@ public partial class EquipFormController : SkinWindow
     public PlayerCharacter? Player { get; set; }
     public PlayerInventory? Inventory { get; set; }
     public IEquipCatalog? Catalog { get; set; }
-    public IReadOnlyList<ItemRecord>? ItemRows { get; set; }
+    internal ItemIcons? Icons { get; set; }
     public string AssetsRoot { get; set; } = "";
     public Action? Equipped { get; set; }
 
@@ -96,7 +93,7 @@ public partial class EquipFormController : SkinWindow
                 && Catalog.TryGet(id, out var it))
             {
                 btn.SetMeta("item_id", id);
-                btn.Icon = IconFor(id);
+                btn.Icon = Icons?.Get(id);
                 btn.Text = btn.Icon == null ? SlotName(slot) : "";
                 btn.TooltipText = it.Name;
             }
@@ -126,7 +123,7 @@ public partial class EquipFormController : SkinWindow
         {
             if (!Catalog.TryGet(id, out var it))
                 continue;
-            list.AddItem(it.Name, IconFor(id));
+            list.AddItem(it.Name, Icons?.Get(id));
             list.SetItemMetadata(list.ItemCount - 1, id);
         }
         _empty.Visible = list.ItemCount == 0;
@@ -150,25 +147,5 @@ public partial class EquipFormController : SkinWindow
 
         RefreshSlots();
         Equipped?.Invoke();
-    }
-
-    private ImageTexture? IconFor(int itemId)
-    {
-        if (ItemRows is null || !ItemTable.TryGet(ItemRows, itemId, out var row))
-            return null;
-        if (!ItemIconResolver.TryDecode(AssetsRoot, row.IconGroup, row.IconId, out var raster))
-            return null;
-        return RasterToTexture(raster);
-    }
-
-    private static ImageTexture RasterToTexture(NtsRaster raster)
-    {
-        using var image = Image.CreateFromData(
-            raster.Width,
-            raster.Height,
-            false,
-            Image.Format.Rgba8,
-            raster.Rgba);
-        return ImageTexture.CreateFromImage(image);
     }
 }

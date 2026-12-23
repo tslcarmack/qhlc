@@ -14,6 +14,9 @@ public sealed class PlayerInventory
 
     public IReadOnlyList<(int ItemId, int Count)> Entries => _entries;
 
+    /// <summary>按物品表编号查当前堆叠数量，未持有时为零。</summary>
+    public int CountOf(int itemId) => _entries.FirstOrDefault(e => e.ItemId == itemId).Count;
+
     /// <summary>按物品表编号合并堆叠，非法数量或超出整型容量时不修改背包。</summary>
     public bool TryAdd(int itemId, int count = 1)
     {

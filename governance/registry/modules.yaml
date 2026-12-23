@@ -37,6 +37,7 @@ modules:
     depends_on:
       - MOD-CORE
       - MOD-PLAYER
+      - MOD-INVENTORY
     scene_roots:
       - scenes/combat/**
     owner: self

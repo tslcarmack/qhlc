@@ -1,0 +1,4 @@
+[
+  { "Id": 27007, "Name": "金创药", "Hp": 60, "Sp": 0, "InitialCount": 5 },
+  { "Id": 27034, "Name": "灵泉药水", "Hp": 0, "Sp": 30, "InitialCount": 3 }
+]

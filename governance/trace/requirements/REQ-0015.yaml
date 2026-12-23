@@ -1,0 +1,11 @@
+id: REQ-0015
+title: 剧情行囊、恢复道具与武备对比
+module: MOD-INVENTORY
+status: active
+priority: high
+description_zh: 支持新旧旅程在地图和战斗中使用同一份物资。
+acceptance:
+  - 查看数量、装备增减和恢复预览，确认后只交换或消耗一次，取消不改变状态。
+  - 满值、倒地、无库存时拒绝使用。战斗用药占用主角一次行动，演练不可访问剧情库存。
+  - 旧档可升级，重启保持换装与物品数量，不重复发放。
+tests: [TEST-0016]

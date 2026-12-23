@@ -21,19 +21,23 @@ public partial class WorldHudController : CanvasLayer
     private EquipFormController? _equip;
     private Button? _corner;
     private CampaignHud? _campaign;
+    private ItemIcons _icons = null!;
     internal string Notice { get; set; } = "";
     internal Func<(bool, string)>? SaveProgress { get; set; }
     internal Action? Leave { get; set; }
     internal Action? Challenge { get; set; }
 
     public bool SuppressesMapPathing =>
-        (_status is { Visible: true }) || (_equip is { Visible: true }) || _campaign?.Growth.Visible == true;
+        (_status is { Visible: true }) || (_equip is { Visible: true }) || _campaign?.Growth.Visible == true
+        || _campaign?.Bag.Visible == true;
 
     public override void _Ready()
     {
+        _icons = new(AssetsRoot, LoadItemRows);
         if (Player?.Growth != null)
         {
-            _campaign = new CampaignHud(this, Player, AssetsRoot, SaveProgress!, Notice, OpenEquip, Challenge!, Leave!, () => SuppressesMapPathing);
+            _campaign = new CampaignHud(this, Player, AssetsRoot, SaveProgress!, Notice, OpenEquip, Challenge!, Leave!,
+                () => SuppressesMapPathing, Inventory!, Catalog!, _icons, () => OnEquipChanged?.Invoke());
             return;
         }
         _corner = new Button { Text = "状态", Position = new Vector2(16, 16) };
@@ -70,7 +74,7 @@ public partial class WorldHudController : CanvasLayer
     {
         if (_campaign != null)
         {
-            if (_equip?.Visible != true) _campaign.Growth.Toggle();
+            if (_equip?.Visible != true && !_campaign.Bag.Visible) _campaign.Growth.Toggle();
             return;
         }
         if (_status is null)
@@ -85,6 +89,7 @@ public partial class WorldHudController : CanvasLayer
 
     private void CloseTop()
     {
+        if (_campaign?.Bag.Visible == true) { _campaign.Bag.Close(); return; }
         _campaign?.Growth.Close();
         if (_equip is { Visible: true })
         {
@@ -123,7 +128,7 @@ public partial class WorldHudController : CanvasLayer
         _equip.Inventory = Inventory;
         _equip.Catalog = Catalog;
         _equip.AssetsRoot = AssetsRoot;
-        _equip.ItemRows = LoadItemRows();
+        _equip.Icons = _icons;
         JadeUi.RevealOnOpen(_equip);
         _equip.Equipped = () =>
         {

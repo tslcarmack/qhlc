@@ -1,6 +1,7 @@
 using Qhlc.Combat.Effects;
 using Qhlc.Core.Public;
 using Qhlc.Combat.Rules;
+using Qhlc.Inventory.Public;
 
 namespace Qhlc.Combat.Public;
 
@@ -21,6 +22,8 @@ public sealed class Battle
     private readonly RoundStatusResolver _roundStatuses;
     private readonly Random _selection;
     private readonly int _maxRounds;
+    // 仅借用剧情库存，不持有地图角色。HP、SP 在战斗结束时统一回写。
+    private readonly PlayerInventory? _bag;
     private readonly List<string> _actionLog = new();
     // 尚未行动的单位 UID，出队后跳过已经阵亡的单位。
     private readonly Queue<int> _remaining = new();
@@ -32,9 +35,11 @@ public sealed class Battle
     public Battle(IReadOnlyList<BattleUnit> allies, IReadOnlyList<BattleUnit> enemies)
         : this(allies, enemies, Array.Empty<SkillRecord>()) { }
 
+    /// <summary>建立独立回合队列，未绑定剧情背包的对局不开放道具指令。</summary>
     public Battle(IReadOnlyList<BattleUnit> allies, IReadOnlyList<BattleUnit> enemies, IReadOnlyList<SkillRecord> skills,
-        SkillCatalog? catalog = null, Random? selection = null)
+        SkillCatalog? catalog = null, Random? selection = null, PlayerInventory? bag = null)
     {
+        _bag = bag;
         ArgumentOutOfRangeException.ThrowIfGreaterThan(allies.Count, BattleFormation.Capacity, nameof(allies));
         ArgumentOutOfRangeException.ThrowIfGreaterThan(enemies.Count, BattleFormation.Capacity, nameof(enemies));
         _units = allies.Concat(enemies).Select(u => u.CloneForBattle()).ToList();
@@ -111,11 +116,26 @@ public sealed class Battle
     public IReadOnlyList<BattleUnit> TargetCandidates(BattleUnit actor, BattleSkill? skill) =>
         _targeting.Candidates(actor, skill);
 
-    /// <summary>消费当前单位的指令。最后一个行动者完成后，再处理持续状态和回合上限。</summary>
+    /// <summary>当前行动者能否打开行囊。只对存活、可行动的己方主角开放。</summary>
+    public bool CanOpenBag => _bag != null && CurrentActor is { Team: 0, Leader: true, CannotAct: false, IsAlive: true };
+
+    /// <summary>只读快照，反复打开或取消均不扣库存和回合。</summary>
+    public IReadOnlyList<BattleMedicine> Medicines()
+    {
+        if (!CanOpenBag || CurrentActor is not { } actor || _bag == null) return [];
+        return Medicine.All.Select(item => new BattleMedicine(item.Id, item.Name, _bag.CountOf(item.Id),
+            item.Preview(_bag, actor.Hp, actor.MaxHp, actor.Sp, actor.MaxSp))).Where(m => m.Count > 0).ToArray();
+    }
+
+    /// <summary>消费当前单位的指令。无效用药保留行动权；最后一个行动者完成后处理回合末。</summary>
     public BattleStep ExecuteAction(BattleAction action, Random rng)
     {
         if (CurrentActor is not { } actor || actor.Uid != action.Actor)
             throw new InvalidOperationException("No matching active turn.");
+        if (action.Kind == BattleActionKind.Medicine && !actor.CannotAct &&
+            (action.Targets != null || action.SkillId != null ||
+             !Medicines().Any(m => m.Id == action.ItemId && m.Preview != default)))
+            return new BattleStep(action, "当前无法使用此药品。", []);
         _remaining.Dequeue();
         var step = Resolve(actor, action, rng);
         while (_remaining.TryPeek(out var next) && !ByUid(next)!.IsAlive) _remaining.Dequeue();
@@ -145,6 +165,15 @@ public sealed class Battle
         {
             var status = BattleStatus.Name(actor.Statuses.Keys.First(BattleStatus.BlocksAction));
             return Record(action, $"{actor.Name} {status}，無法行動。", Array.Empty<BattleHit>());
+        }
+        if (action.Kind == BattleActionKind.Medicine)
+        {
+            var item = Medicine.All.Single(m => m.Id == action.ItemId);
+            var delta = Medicine.Consume(_bag!, item.Id, actor.Hp, actor.MaxHp, actor.Sp, actor.MaxSp);
+            actor.Hp += delta.Hp;
+            actor.Sp += delta.Sp;
+            var hit = new BattleHit(actor.Uid, -delta.Hp, Kind: delta.Hp > 0 ? HitKind.Heal : HitKind.Sp, SpDelta: delta.Sp);
+            return Record(action, $"{actor.Name} 服用{item.Name}，{hit.Text}。", [hit]);
         }
         if (action.Kind == BattleActionKind.Defend)
         {

@@ -12,6 +12,8 @@
 | `assets/data/combat/` 其余 JSON | battle_profiles 配招与表现、client_fx 特效索引、summon_sequences 召唤序列、battle_audio 音效映射、battle_feedback_audio 反馈覆盖 | Game 通过 res://assets/data/combat/ 读取。生成表和手工覆盖分开 |
 | `assets/data/progression/hero.json` | 四系初始特技、升级与加点 | Gameplay 嵌入，GrowthRules 读取 |
 | `assets/data/encounters/opening.json` | 初战遭遇配置 | Gameplay 嵌入，OpeningEncounter 读取 |
+| `assets/data/inventory/medicines.json` | 剧情药品，Id 对应 Item.Dat，恢复值与初始数量为剧情配置 | Gameplay 嵌入，Medicine 读取；已发行编号不可复用 |
+| `assets/pic/item*.BMg` 或 `assets/pic/item/*.BMg` | 药品、装备等物品原图，只读本地归档 | 物品编号 → Item.Dat 的 IconGroup、IconId → 对应归档内的 IconId.bmp。复用 ItemIcons，缺图保留名称，不单绘或导出 PNG |
 | `assets/data/<模块>/` | 未来物品、任务、对话等表，例如 inventory、quests、dialogue | 纯 C# 模块优先沿用嵌入资源，不引入 Godot |
 
 ## 边界与版本管理
