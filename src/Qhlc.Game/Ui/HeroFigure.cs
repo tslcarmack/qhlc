@@ -3,7 +3,7 @@ using Qhlc.Player.Public;
 
 namespace Qhlc.Game;
 
-/// <summary>人物志与武备共用的正面立像。独立取帧，不改变地图角色的动作、朝向或装备。</summary>
+/// <summary>人物志、武备与武将录共用的正面立像。独立取帧，不改变地图角色的动作、朝向或装备。</summary>
 internal sealed class HeroFigure
 {
     private readonly TextureRect _portrait;
@@ -17,7 +17,7 @@ internal sealed class HeroFigure
     }
 
     /// <summary>开窗或实装成功后刷新，合成失败时使用通用人物纹章，不保留上次穿戴。</summary>
-    internal void Refresh(string assetsRoot, PlayerCharacter hero)
+    internal void Refresh(string assetsRoot, Character hero)
     {
         var actor = new ActorAnimator();
         actor.NotifyFacing(4);

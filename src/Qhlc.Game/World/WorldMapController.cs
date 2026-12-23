@@ -24,6 +24,8 @@ public partial class WorldMapController : Node2D
     internal string Notice { get; set; } = "";
     internal Func<(bool, string)>? SaveProgress { get; set; }
     internal Action? Leave { get; set; }
+    internal Func<int, NpcCharacter>? Officer { get; set; }
+    internal Action<int>? Duel { get; set; }
 
     // 地图的业务状态，生命周期可以跨越多次场景重建。
     private WorldSession? _session;
@@ -91,6 +93,8 @@ public partial class WorldMapController : Node2D
             Notice = Notice,
             SaveProgress = SaveProgress,
             Leave = Leave,
+            Officer = Officer,
+            Duel = Duel,
             Challenge = () =>
             {
                 _battleTriggered = true;

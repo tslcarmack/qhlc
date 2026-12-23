@@ -8,7 +8,7 @@ internal sealed class BattleCommandMenu(Battle battle, IReadOnlyDictionary<int, 
     HBoxContainer commands, Label turn, Label hint, bool allSkills,
     Action<BattleUnit, BattleAction> submit, Action<BattleUnit> startAuto, ItemIcons icons)
 {
-    private Action? _cancelMedicine;
+    private Action? _cancelPrompt;
 
     public void ShowAutoStop(Action stop) => AddButton("停止自動", () => { stop(); Clear(); });
 
@@ -21,17 +21,32 @@ internal sealed class BattleCommandMenu(Battle battle, IReadOnlyDictionary<int, 
         AddButton("攻擊", () => ShowTargets(actor, null));
         AddButton("特技", () => ShowSkills(actor));
         if (battle.CanOpenBag) AddButton("行囊", () => ShowMedicines(actor));
+        if (battle.DuelChoice() is { } choice)
+        {
+            if (choice.Kind == BattleActionKind.Capture)
+                AddButton("招降", () => ConfirmDuel(actor, choice));
+            else AddButton("留手", () => submit(actor, choice)).TooltipText = "削减四分之一生命，半血后可招降";
+        }
         AddButton("防禦", () => submit(actor, new BattleAction(actor.Uid, BattleActionKind.Defend)));
         AddButton("逃跑", () => submit(actor, new BattleAction(actor.Uid, BattleActionKind.Flee)));
         AddButton("自動戰鬥", () => startAuto(actor));
     }
 
     /// <summary>将返回与取消键指向同一层，不向战斗队列提交指令。</summary>
-    internal bool CancelMedicine()
+    internal bool CancelPrompt()
     {
-        if (_cancelMedicine == null) return false;
-        _cancelMedicine();
+        if (_cancelPrompt == null) return false;
+        _cancelPrompt();
         return true;
+    }
+
+    private void ConfirmDuel(BattleUnit actor, BattleAction choice)
+    {
+        Clear();
+        turn.Text = "招降对手，收入候补？";
+        _cancelPrompt = () => ShowPlayer(actor);
+        AddButton("返回", _cancelPrompt);
+        AddButton("确认招降", () => submit(actor, choice));
     }
 
     private void ShowMedicines(BattleUnit actor)
@@ -47,8 +62,8 @@ internal sealed class BattleCommandMenu(Battle battle, IReadOnlyDictionary<int, 
             button.Disabled = item.Preview == default;
             if (button.Disabled) button.TooltipText = "当前无需恢复";
         }
-        _cancelMedicine = () => ShowPlayer(actor);
-        AddButton("返回", _cancelMedicine);
+        _cancelPrompt = () => ShowPlayer(actor);
+        AddButton("返回", _cancelPrompt);
     }
 
     private void ConfirmMedicine(BattleUnit actor, BattleMedicine item)
@@ -56,8 +71,8 @@ internal sealed class BattleCommandMenu(Battle battle, IReadOnlyDictionary<int, 
         Clear();
         var delta = item.Preview;
         turn.Text = $"{item.Name} · 生命 +{delta.Hp}  气力 +{delta.Sp}";
-        _cancelMedicine = () => ShowMedicines(actor);
-        AddButton("返回", _cancelMedicine);
+        _cancelPrompt = () => ShowMedicines(actor);
+        AddButton("返回", _cancelPrompt);
         AddButton("服用", () => submit(actor, new(actor.Uid, BattleActionKind.Medicine, ItemId: item.Id)));
     }
 
@@ -154,7 +169,7 @@ internal sealed class BattleCommandMenu(Battle battle, IReadOnlyDictionary<int, 
     /// <summary>切页或提交指令前移除旧按钮和点选回调。</summary>
     public void Clear()
     {
-        _cancelMedicine = null;
+        _cancelPrompt = null;
         foreach (var child in commands.GetChildren()) { commands.RemoveChild(child); child.QueueFree(); }
         foreach (var view in actors.Values) view.TargetAction = null;
     }

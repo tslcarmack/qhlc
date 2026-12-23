@@ -23,7 +23,7 @@ public abstract class Character
     public string Name { get; }
     /// <summary>玩家身体块编号；敌方分层回退仍为 2000，不得填入 001 整图块。</summary>
     public int BodyBlockId { get; }
-    /// <summary>敌方 001 整图块编号；己方与缺表时为 0。地图与战斗视图据此选择整图或分层合成。</summary>
+    /// <summary>地图敌人和剧情武将的 001 整图块编号；分层角色为 0。地图与战斗视图据此选择整图或分层合成。</summary>
     public int NpcBlockId { get; }
     public CharacterStats BaseStats { get; protected set; }
     public EquipmentLoadout Loadout { get; }

@@ -22,11 +22,13 @@ internal sealed class CampaignHud
     internal GrowthPanel Growth { get; }
     internal BagPanel Bag { get; }
     internal SkillPanel Skills { get; }
+    internal CompanionPanel Officers { get; }
     private readonly Label _skillPoints;
 
     internal CampaignHud(CanvasLayer parent, PlayerCharacter hero, string assetsRoot, Func<(bool, string)> save,
         string notice, Action equip, Action challenge, Action leave, Func<bool> busy,
-        PlayerInventory inventory, IEquipCatalog catalog, ItemIcons icons, Action changed)
+        PlayerInventory inventory, IEquipCatalog catalog, ItemIcons icons, Action changed,
+        Func<int, NpcCharacter> officer, Action<int> duel)
     {
         _player = hero;
         _save = save;
@@ -49,26 +51,28 @@ internal sealed class CampaignHud
         _identity.Name = "Identity";
         _health = new(_summary, 85, 37, 173, false);
         _energy = new(_summary, 85, 59, 173, true);
-        _commands = new Control { Name = "Commands", Size = new(497, 98) };
+        _commands = new Control { Name = "Commands", Size = new(566, 98) };
         root.AddChild(_commands);
         _commands.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight, Control.LayoutPresetMode.KeepSize);
-        Motif(_commands, "brush", -40, 0, 616, 120, "0b191bf5");
+        Motif(_commands, "brush", -40, 0, 694, 120, "0b191bf5");
         _notice = Text(root, notice, 0, 0, 295, 16, Gold, centered: true);
         _notice.AddThemeStyleboxOverride("normal", Brush("091719f0"));
         _notice.Name = "Notice";
         _notice.Size = new(295, 40);
         _notice.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomLeft, Control.LayoutPresetMode.KeepSize);
-        _notice.Position += new Vector2(4, -12);
+        _notice.Position += new Vector2(4, -104);
         Growth = new GrowthPanel(root, hero, assetsRoot, () => Save(), () => SetModal(busy()));
         Bag = new BagPanel(root, hero, inventory, catalog, icons, Save, changed, () => SetModal(busy()));
         Skills = new SkillPanel(root, hero.Growth, assetsRoot, Save, () => SetModal(busy()));
+        Officers = new CompanionPanel(root, hero.Growth, assetsRoot, officer, duel, Save, () => SetModal(busy()));
         Command("OpenGrowth", "人物", "hero", 0, Growth.Toggle);
         Command("OpenEquip", "装备", "armor", 1, equip);
         Command("OpenBag", "行囊", "bag", 2, Bag.Open);
         Command("OpenSkills", "特技", element.ToString(), 3, Skills.Open);
-        Command("Challenge", "讨伐流寇", "battle", 4, challenge);
-        Command("SaveJourney", "保存", "scroll", 5, () => Save());
-        Command("BackToTitle", "存档退出", "gate", 6, () => { if (Save()) leave(); });
+        Command("OpenOfficers", "武将", "dial", 4, Officers.Open);
+        Command("Challenge", "讨伐流寇", "battle", 5, challenge);
+        Command("SaveJourney", "保存", "scroll", 6, () => Save());
+        Command("BackToTitle", "存档退出", "gate", 7, () => { if (Save()) leave(); });
         _skillPoints = Text(_commands, "", 252, 10, 24, 15, Ivory, centered: true);
         _skillPoints.AddThemeStyleboxOverride("normal", Box(Red, Gold));
         _points = Text(_commands, "", 45, 10, 24, 15, Ivory, centered: true);
@@ -119,7 +123,7 @@ internal sealed class CampaignHud
     {
         if (busy)
             _returnFocus = _commands.GetNode<Button>(Growth.Visible ? "OpenGrowth" : Bag.Visible ? "OpenBag" :
-                Skills.Visible ? "OpenSkills" : "OpenEquip");
+                Skills.Visible ? "OpenSkills" : Officers.Visible ? "OpenOfficers" : "OpenEquip");
         _summary.Visible = _commands.Visible = !busy;
         foreach (var button in _commands.GetChildren().OfType<Button>())
             button.Disabled = busy;

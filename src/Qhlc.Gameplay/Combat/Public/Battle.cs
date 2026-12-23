@@ -70,6 +70,17 @@ public sealed class Battle
     public IReadOnlyList<int> CurrentOrder { get; private set; } = Array.Empty<int>();
     public int Round => _round;
     public bool IsFinished => _finished;
+    // 仅剧情单挑设置，对应本场战斗 UID，不可用于持久化。
+    internal int? RivalUid { get; init; }
+
+    /// <summary>主角可对唯一的单挑目标留手；目标剩余生命不高于一半时改为招降。</summary>
+    public BattleAction? DuelChoice()
+    {
+        if (RivalUid is not int uid || CurrentActor is not { Team: 0, Leader: true, CannotAct: false } actor ||
+            ByUid(uid) is not { Team: 1, IsAlive: true } rival) return null;
+        var kind = rival.Hp <= rival.MaxHp / 2 ? BattleActionKind.Capture : BattleActionKind.Restrain;
+        return new(actor.Uid, kind, Targets: [uid]);
+    }
     public IReadOnlyDictionary<int, BattleSkill> Skills => _skills;
 
     private void StartInteractive()
@@ -127,7 +138,7 @@ public sealed class Battle
             item.Preview(_bag, actor.Hp, actor.MaxHp, actor.Sp, actor.MaxSp))).Where(m => m.Count > 0).ToArray();
     }
 
-    /// <summary>消费当前单位的指令。无效用药保留行动权；最后一个行动者完成后处理回合末。</summary>
+    /// <summary>消费当前单位的指令。无效用药或招降保留行动权；最后一个行动者完成后处理回合末。</summary>
     public BattleStep ExecuteAction(BattleAction action, Random rng)
     {
         if (CurrentActor is not { } actor || actor.Uid != action.Actor)
@@ -136,6 +147,10 @@ public sealed class Battle
             (action.Targets != null || action.SkillId != null ||
              !Medicines().Any(m => m.Id == action.ItemId && m.Preview != default)))
             return new BattleStep(action, "当前无法使用此药品。", []);
+        if (action.Kind is BattleActionKind.Restrain or BattleActionKind.Capture && !actor.CannotAct &&
+            (DuelChoice() is not { } choice || choice.Kind != action.Kind || action.Targets is not [var uid] ||
+             uid != RivalUid || action.SkillId != null || action.ItemId != null))
+            return new BattleStep(action, "当前不能对该目标使用单挑指令。", []);
         _remaining.Dequeue();
         var step = Resolve(actor, action, rng);
         while (_remaining.TryPeek(out var next) && !ByUid(next)!.IsAlive) _remaining.Dequeue();
@@ -165,6 +180,19 @@ public sealed class Battle
         {
             var status = BattleStatus.Name(actor.Statuses.Keys.First(BattleStatus.BlocksAction));
             return Record(action, $"{actor.Name} {status}，無法行動。", Array.Empty<BattleHit>());
+        }
+        if (action.Kind == BattleActionKind.Capture)
+        {
+            Finish("recruited", 0);
+            return Record(action, $"{ByUid(RivalUid!.Value)!.Name} 心服，愿同行。", []);
+        }
+        if (action.Kind == BattleActionKind.Restrain)
+        {
+            // 单挑专用的非致命试探，每击削去四分之一最大生命，向上取整。
+            var rival = ByUid(RivalUid!.Value)!;
+            var amount = Math.Min(rival.Hp - 1, (rival.MaxHp + 3) / 4);
+            rival.Hp -= amount;
+            return Record(action, $"{actor.Name} 留手，{rival.Name} 生命 -{amount}。", [new(rival.Uid, amount)]);
         }
         if (action.Kind == BattleActionKind.Medicine)
         {

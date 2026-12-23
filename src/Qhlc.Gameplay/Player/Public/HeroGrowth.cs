@@ -29,6 +29,7 @@ public sealed class HeroGrowth
     public int FreePoints => (Level - 1) * Rules.PointsPerLevel - (int)Spent.Total;
     private int SkillBudget => (Level - 1) * Rules.SkillPointsPerLevel;
     private SkillBook _skills;
+    public CompanionRoster Companions { get; }
     public int SkillPoints => SkillBudget - _skills.Spent;
     public IReadOnlyDictionary<int, int> SkillRanks => _skills.Ranks;
     public IReadOnlyList<int> Loadout => _skills.Equipped;
@@ -36,7 +37,8 @@ public sealed class HeroGrowth
 
     /// <summary>新建或还原合法进度；拒绝非法系别、超支以及跨级的未结算经验。</summary>
     public HeroGrowth(HeroElement element, int level = 1, int experience = 0, int coins = 0, StatPoints spent = default,
-        IReadOnlyDictionary<int, int>? ranks = null, IReadOnlyList<int>? loadout = null)
+        IReadOnlyDictionary<int, int>? ranks = null, IReadOnlyList<int>? loadout = null,
+        IReadOnlyList<int>? companions = null, IReadOnlyList<int>? deployed = null)
     {
         Element = element;
         Level = level;
@@ -47,11 +49,11 @@ public sealed class HeroGrowth
             !spent.Includes(default) || spent.Total > (level - 1) * Rules.PointsPerLevel ||
             experience < 0 || experience >= Math.Max(1, NextLevelXp))
             throw new InvalidDataException("角色成长数据不合法");
+        Companions = new(this, companions ?? [], deployed ?? []);
         _skills = new(Element, SkillBudget, KnownElements, ranks, loadout);
     }
 
-    // P04 将从已结识记录提供跨系资格，不由界面或技能存档自行授权。
-    private static HeroElement[] KnownElements => [];
+    private IEnumerable<HeroElement> KnownElements => Companions.Elements;
 
     /// <summary>按最新等级创建草稿，不共享可变集合。</summary>
     public SkillBook PlanSkills() => new(Element, SkillBudget, KnownElements, SkillRanks, Loadout);

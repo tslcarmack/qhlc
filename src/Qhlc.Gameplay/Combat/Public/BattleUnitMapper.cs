@@ -5,8 +5,9 @@ namespace Qhlc.Combat.Public;
 /// <summary>将地图角色的有效属性和配招映射为战斗单位，分配本场唯一编号。</summary>
 public static class BattleUnitMapper
 {
+    /// <summary>映射独立战斗属性，羁绊只作用于本场攻击与知力。</summary>
     public static BattleUnit From(Character character, int team, int slot, bool leader,
-        IReadOnlyList<int>? skills = null)
+        IReadOnlyList<int>? skills = null, int bond = 0)
     {
         ArgumentNullException.ThrowIfNull(character);
 
@@ -22,9 +23,9 @@ public static class BattleUnitMapper
             Hp = s.Hp,
             MaxSp = s.MaxSp,
             Sp = s.Sp,
-            Atk = s.Atk,
+            Atk = s.Atk + bond,
             Def = s.Def,
-            Intel = s.Intel,
+            Intel = s.Intel + bond,
             Agi = s.Agi,
             Element = s.Element,
             Leader = leader,

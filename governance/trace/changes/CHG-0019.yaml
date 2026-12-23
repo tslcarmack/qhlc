@@ -1,0 +1,26 @@
+id: CHG-0019
+title: P04 伙伴名册、招降与出战
+requirements: [REQ-0017]
+scope: [player, combat, ui, world, save, assets, tests, scripts, docs]
+impact:
+  modules: [MOD-PLAYER, MOD-COMBAT, MOD-UI, MOD-WORLD, MOD-SAVE]
+  apis: [API-0002, HeroGrowth, BattleAction, BattleEncounter]
+  data_migration: true
+  manual_review:
+    - description: 实测邀约与招降、取消、四系编队、羁绊、跨系学习、伙伴指令与重启。
+      confirmed: true
+acceptance:
+  - 资格、出战阵容、个人配招和战后结算由规则层校验，拒绝重复招募与同系冲突。
+  - 四版存档还原名册、队列与跨系资格，旧档从空名册开始。
+verification:
+  tests: [TEST-0018]
+  checks: [architecture, contracts, doc-language]
+documentation:
+  - docs/rpg/P04.md
+  - assets/README.md
+recovery:
+  rollback: code_only
+  notes: 回退前分别保留四版和旧版存档，旧程序不支持四版。
+approvals:
+  implementer: self
+  reviewer: optional

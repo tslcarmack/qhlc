@@ -33,9 +33,16 @@ Godot 4.7 编辑器按 project.godot 所在目录查找同名程序集的工程�
 
 ## 特技成长
 
-- [P03](rpg/P03.md) 的 [图谱](../assets/data/progression/skills.json) 放在 Player 的成长数据目录。SkillTree 在加载时验证入口、位置与逐层依赖，SkillBook 检查全套前置、点数和出战上限。HeroGrowth 只接受本人的合法配置；跨系资格由角色提供，P04 接入结识记录。
-- [特技谱](../src/Qhlc.Game/Ui/SkillPanel.cs) 为每次打开创建独立草稿。[SkillBranch](../src/Qhlc.Game/Ui/SkillBranch.cs) 只绘制路线和节点。确认后写三版剧情档，取消不落盘。旧档回读默认只有本命一阶，不追扣技能点。
+- [P03](rpg/P03.md) 的 [图谱](../assets/data/progression/skills.json) 放在 Player 的成长数据目录。SkillTree 在加载时验证入口、位置与逐层依赖，SkillBook 检查全套前置、点数和出战上限。HeroGrowth 只接受本人的合法配置；跨系资格来自已结识武将，与出战状态无关。
+- [特技谱](../src/Qhlc.Game/Ui/SkillPanel.cs) 为每次打开创建独立草稿。[SkillBranch](../src/Qhlc.Game/Ui/SkillBranch.cs) 只绘制路线和节点。确认后写剧情档，取消不落盘。一至二版旧档回读默认只有本命一阶，不追扣技能点。
 - BattleEncounter 读取个人出战顺序，BattleUnitMapper 带入开战时的阶数。手选、自动、预览和结算统一使用 BattleUnit.SpCost，不改共享的 SkillRecord、伤害或播放时序。演练继续使用原表。
+
+## 武将与布阵
+
+- [武将表](../assets/data/progression/companions.json) 的键为 NPC 编号，不是整图模型号或战斗 UID。GameSession 按 Npc.Dat 取 ModelId，CompanionProfile.Create 生成独立角色，使用配置的本作数值。剧情武将走 001 整图，主角用分层。
+- [CompanionRoster](../src/Qhlc.Gameplay/Player/Public/CompanionRoster.cs) 归 HeroGrowth 持有，先恢复已结识与出战阵序，再执行 SkillBook 的资格检查。名册是永久记录；地图窗口里只有阵序是可撤销的草稿。
+- [武将录](../src/Qhlc.Game/Ui/CompanionPanel.cs) 通过 WorldHudController 发起单挑，GameMain 只挂载目标。BattleEncounter 核实一对一和准入，Battle.DuelChoice 为当前主角提供留手或招降，Complete 用 NPC 编号一次性入册。普通讨伐时 GameSession.Assemble 按出战顺序构造队伍，战斗副本才计同系羁绊，伙伴每场以初始血气参战。
+- [P04](rpg/P04.md) 用四版存档。前三版旧档恢复空名册，未知版本不读备份降级。演练队伍不接入邀约、单挑或羁绊。
 
 ## 按问题找文件
 

@@ -8,6 +8,8 @@ public enum BattleActionKind
     Defend,
     Flee,
     Medicine,
+    Restrain,
+    Capture,
 }
 
 /// <summary>Actor 和 Targets 是单位 UID；SkillId 和 ItemId 分别为技能、物品表编号。药品仅供自己服用。</summary>

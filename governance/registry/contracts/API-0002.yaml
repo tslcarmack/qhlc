@@ -1,14 +1,16 @@
 id: API-0002
 title: 剧情单存档格式
 owner_module: MOD-SAVE
-version: 3.0.0
+version: 4.0.0
 consumers:
   - MOD-UI
 schema:
   type: object
   required: [Version, AreaId, Name, Element, Level, Experience, Coins, Spent, Hp, Sp, X, Y, Equipment, Bag]
   properties:
-    Version: { type: integer, enum: [1, 2, 3] }
+    Version: { type: integer, enum: [1, 2, 3, 4] }
+    Companions: { type: array, uniqueItems: true, items: { type: integer } }
+    Deployed: { type: array, maxItems: 4, uniqueItems: true, items: { type: integer } }
     SkillRanks: { type: object, additionalProperties: { type: integer, minimum: 1 } }
     Loadout: { type: array, minItems: 1, uniqueItems: true, items: { type: integer } }
     AreaId: { type: integer }
@@ -24,5 +26,8 @@ schema:
     Y: { type: integer }
     Equipment: { type: array, items: { type: integer } }
     Bag: { type: object, description: "一版只含装备；二版起可含剧情药品，已耗尽的物品不保存", additionalProperties: { type: integer, minimum: 1 } }
-  if: { properties: { Version: { const: 3 } } }
-  then: { required: [SkillRanks, Loadout] }
+  allOf:
+    - if: { properties: { Version: { minimum: 3 } } }
+      then: { required: [SkillRanks, Loadout] }
+    - if: { properties: { Version: { minimum: 4 } } }
+      then: { required: [Companions, Deployed] }

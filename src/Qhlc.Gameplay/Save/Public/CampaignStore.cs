@@ -70,6 +70,7 @@ public sealed class CampaignStore(string path)
         foreach (var property in typeof(CampaignSave).GetProperties())
         {
             if (number < 3 && property.Name is nameof(CampaignSave.SkillRanks) or nameof(CampaignSave.Loadout)) continue;
+            if (number < 4 && property.Name is nameof(CampaignSave.Companions) or nameof(CampaignSave.Deployed)) continue;
             if (!root.TryGetProperty(property.Name, out _)) throw new InvalidDataException($"缺少字段 {property.Name}");
         }
         var points = root.GetProperty("Spent");

@@ -12,25 +12,42 @@ public sealed class BattleEncounter
     // 首次结算的缓存，避免重复完成时覆盖地图上后续变化。
     private BattleOutcome? _result;
     private readonly PlayerCharacter _leader;
+    private readonly int? _duelId;
+    /// <summary>只有完成招降结算后才有值，供战果展示。</summary>
+    public CompanionProfile? Recruited { get; private set; }
     /// <summary>首次完成后可见的剧情战果，演练、撤离和失败均为零。</summary>
     public VictoryReward Reward { get; private set; }
     public Battle Battle { get; }
     public int AllyCount { get; }
     public int EnemyCount { get; }
 
-    /// <summary>只有剧情主角可以借用地图背包；演练即使传入背包也不接入。</summary>
+    /// <summary>剧情可借用地图背包。指定单挑编号时，须为主角和未结识武将一对一。</summary>
     public BattleEncounter(Party party, IEnumerable<Character> enemies, IReadOnlyList<SkillRecord> skills,
-        int[][] allySkills, int[][] enemySkills, bool unlockAll = false, PlayerInventory? bag = null)
+        int[][] allySkills, int[][] enemySkills, bool unlockAll = false, PlayerInventory? bag = null,
+        int? duelId = null)
     {
         var available = skills.Select(row => row.Id).ToHashSet();
         _leader = party.Leader;
         var unlocked = unlockAll ? skills.Where(row => SkillCatalog.Default.Usage(row) is SkillUse.Active or SkillUse.Random)
             .Select(row => row.Id).ToArray() : null;
+        var campaign = _leader.Growth;
+        if (campaign != null && duelId == null &&
+            !party.Allies.Select(a => a.Id).SequenceEqual(campaign.Companions.Deployed))
+            throw new InvalidOperationException("出战队列与名册不一致");
+        var bonded = campaign != null && duelId == null && party.Allies.Any(a =>
+            CompanionProfile.All[a.Id].Element == campaign.Element);
         var allies = MapTeam(party.Members, 0, allySkills);
         var foes = MapTeam(enemies, 1, enemySkills);
         AllyCount = allies.Count;
         EnemyCount = foes.Count;
-        Battle = new Battle(allies, foes, skills, bag: _leader.Growth == null ? null : bag);
+        if (duelId is int id && (_leader.Growth?.Companions.Eligible(id, RecruitRoute.Duel) != true ||
+            AllyCount != 1 || EnemyCount != 1 || _characters[foes[0].Uid].Id != id))
+            throw new InvalidOperationException("武将单挑条件不满足");
+        _duelId = duelId;
+        Battle = new Battle(allies, foes, skills, bag: _leader.Growth == null ? null : bag)
+        {
+            RivalUid = duelId.HasValue ? foes[0].Uid : null
+        };
 
         List<BattleUnit> MapTeam(IEnumerable<Character> source, int team, int[][] loadouts)
         {
@@ -39,13 +56,19 @@ public sealed class BattleEncounter
             foreach (var character in source)
             {
                 var slot = units.Count;
-                var ids = character is PlayerCharacter { Growth: { } growth }
-                    ? growth.Loadout.ToArray()
-                    : team == 0 && unlocked != null ? unlocked : loadouts[slot % loadouts.Length].Where(available.Contains).ToArray();
-                if (character is PlayerCharacter { Growth: not null })
-                    foreach (var id in ids)
-                        if (!available.Contains(id)) throw new InvalidDataException($"缺少出战技能 {id}");
-                var unit = BattleUnitMapper.From(character, team, slot, team == 0 && ReferenceEquals(character, party.Leader), ids);
+                var leader = team == 0 && ReferenceEquals(character, party.Leader);
+                IReadOnlyList<int> ids;
+                var bonus = 0;
+                if (team == 0 && campaign != null)
+                {
+                    ids = leader ? campaign.Loadout : CompanionProfile.All[character.Id].Skills;
+                    foreach (var skill in ids)
+                        if (!available.Contains(skill)) throw new InvalidDataException($"缺少出战技能 {skill}");
+                    if (bonded && (leader || CompanionProfile.All[character.Id].Element == campaign.Element))
+                        bonus = CompanionRoster.BondBonus;
+                }
+                else ids = team == 0 && unlocked != null ? unlocked : loadouts[slot % loadouts.Length].Where(available.Contains).ToArray();
+                var unit = BattleUnitMapper.From(character, team, slot, leader, ids, bonus);
                 _characters.Add(unit.Uid, character);
                 units.Add(unit);
             }
@@ -56,7 +79,7 @@ public sealed class BattleEncounter
     /// <summary>按本场 UID 获取角色当前装备对应的外观图层。</summary>
     public AppearanceLayers AppearanceFor(int uid) => _characters[uid].GetAppearanceLayers();
 
-    /// <summary>仅首次战斗结束时回写己方体力、能量并发放胜利奖励。</summary>
+    /// <summary>仅首次结算时回写己方血气、确认招降入册并发放胜利奖励。</summary>
     public BattleOutcome Complete()
     {
         if (_result != null) return _result;
@@ -65,6 +88,9 @@ public sealed class BattleEncounter
         // Map opponents respawn. A defeated party must still be able to roam.
         foreach (var unit in result.Units.Where(u => u.Team == 0))
             _characters[unit.Uid].SetCurrentVitals(Math.Max(1, unit.Hp), unit.Sp);
+        if (_duelId is int id && result is { WinnerTeam: 0, EndReason: "recruited" } &&
+            _leader.Growth!.Companions.Recruit(id, RecruitRoute.Duel))
+            Recruited = CompanionProfile.All[id];
         if (result.WinnerTeam == 0)
             Reward = _leader.RewardVictory(EnemyCount);
         return _result = result;

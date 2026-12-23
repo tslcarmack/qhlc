@@ -44,15 +44,20 @@ public partial class GameMain : Node2D
     // 进入战斗前截取的地图拼块纹理，区别于战斗地面。
     private Texture2D? _battleBackdrop;
     private GameSession? _campaign;
+    private int? _duelId;
     private CampaignStore _store = null!;
     private string _notice = "";
 
     public override void _Ready() => ChangeState(SliceGameState.Boot);
 
     /// <summary>先取得地图会话，再延迟换场，避免在触发遇敌的回调里释放地图节点。</summary>
-    public void EnterBattle()
+    public void EnterBattle() => EnterEncounter(null);
+
+    private void EnterEncounter(int? duelId)
     {
         if (_stashedWorldSession != null || FindStateNode<WorldMapController>() is not { } worldMap) return;
+        if (duelId is int id && _campaign?.World.Player.Growth?.Companions.Eligible(id, RecruitRoute.Duel) != true) return;
+        _duelId = duelId;
         _stashedWorldSession = worldMap.ExportSession();
         _battleBackdrop = worldMap.EncounterBackdrop();
         Callable.From(() => ChangeState(SliceGameState.Battle)).CallDeferred();
@@ -217,6 +222,8 @@ public partial class GameMain : Node2D
         if (_campaign != null)
         {
             world.Notice = _notice;
+            world.Officer = _campaign.Officer;
+            world.Duel = id => EnterEncounter(id);
             world.SaveProgress = SaveCampaign;
             world.Leave = () => Callable.From(LeaveCampaign).CallDeferred();
         }
@@ -241,6 +248,12 @@ public partial class GameMain : Node2D
         battle.Completed += won => Callable.From(() => ReturnToWorld(won)).CallDeferred();
         battle.Session = _stashedWorldSession;
         battle.Bag = _campaign?.Bag;
+        if (_campaign != null)
+        {
+            if (_duelId is int id) battle.Rival = _campaign.Officer(id);
+            else battle.Company = _campaign.Assemble();
+        }
+        _duelId = null;
         AttachStateRoot(battle);
     }
 

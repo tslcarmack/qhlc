@@ -1,0 +1,11 @@
+id: REQ-0017
+title: 剧情伙伴招募、布阵与羁绊
+module: MOD-PLAYER
+status: active
+priority: high
+description_zh: 经邀约或战斗招降结识武将，开放跨系研习并共同战斗。
+acceptance:
+  - 仅合格目标可招降，重复操作、撤离和取消不授予武将。
+  - 出战伙伴最多四位且各系唯一，编队顺序、候补与跨系技能重启保留。
+  - 同系出战触发羁绊，伙伴有独立指令和配招，演练不读取名册。
+tests: [TEST-0018]

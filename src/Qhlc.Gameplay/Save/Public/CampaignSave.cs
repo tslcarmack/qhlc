@@ -3,12 +3,13 @@ using Qhlc.Player.Public;
 
 namespace Qhlc.Save.Public;
 
-/// <summary>三版保存个人技能等级与配招顺序。旧档按本命初始化，一版另补药品。</summary>
+/// <summary>四版新增已结识武将编号和出战顺序。旧档从空名册恢复，一版另补药品。</summary>
 public sealed record CampaignSave(int Version, int AreaId, string Name, HeroElement Element,
     int Level, int Experience, int Coins, StatPoints Spent, int Hp, int Sp, int X, int Y,
-    int[] Equipment, Dictionary<int, int> Bag, Dictionary<int, int>? SkillRanks, int[]? Loadout)
+    int[] Equipment, Dictionary<int, int> Bag, Dictionary<int, int>? SkillRanks, int[]? Loadout,
+    int[]? Companions, int[]? Deployed)
 {
-    public const int CurrentVersion = 3;
+    public const int CurrentVersion = 4;
 
     /// <summary>只在地图安全点捕获，演练角色不能写入剧情档。</summary>
     public static CampaignSave Capture(int areaId, PlayerCharacter hero, PlayerInventory bag)
@@ -18,7 +19,8 @@ public sealed record CampaignSave(int Version, int AreaId, string Name, HeroElem
         return new(CurrentVersion, areaId, hero.Name, growth.Element, growth.Level, growth.Experience,
             growth.Coins, growth.Spent, stats.Hp, stats.Sp, hero.FootX, hero.FootY,
             hero.Loadout.Equipped.Values.ToArray(), bag.Entries.ToDictionary(e => e.ItemId, e => e.Count),
-            new(growth.SkillRanks), growth.Loadout.ToArray());
+            new(growth.SkillRanks), growth.Loadout.ToArray(),
+            growth.Companions.Known.ToArray(), growth.Companions.Deployed.ToArray());
     }
 
     /// <summary>在独立对象中校验并恢复。调用方确认地图和位置后才可替换当前会话。</summary>
@@ -26,10 +28,12 @@ public sealed record CampaignSave(int Version, int AreaId, string Name, HeroElem
     {
         if (Version is < 1 or > CurrentVersion) throw new NotSupportedException($"不支持剧情存档版本 {Version}");
         if (Version >= 3 && (SkillRanks == null || Loadout == null)) throw new InvalidDataException("缺少个人特技");
+        if (Version >= 4 && (Companions == null || Deployed == null)) throw new InvalidDataException("缺少武将名册");
         if (Equipment == null || Bag == null || AreaId <= 0 || X < 0 || Y < 0)
             throw new InvalidDataException("存档字段不完整");
         var growth = new HeroGrowth(Element, Level, Experience, Coins, Spent,
-            Version >= 3 ? SkillRanks : null, Version >= 3 ? Loadout : null);
+            Version >= 3 ? SkillRanks : null, Version >= 3 ? Loadout : null,
+            Version >= 4 ? Companions : null, Version >= 4 ? Deployed : null);
         var hero = new PlayerCharacter(heroId, Name, bodyBlock, growth, catalog) { FootX = X, FootY = Y };
         foreach (var id in Equipment)
         {

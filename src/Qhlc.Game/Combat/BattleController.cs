@@ -7,12 +7,15 @@ using Qhlc.Core.Nts;
 using Qhlc.Core.Nts.Tables;
 using Qhlc.World.Public;
 using Qhlc.Inventory.Public;
+using Qhlc.Player.Public;
 
 namespace Qhlc.Game;
 
 /// <summary>Battle.tscn 的入口。衔接选招、动作播放、命中结算和战后回图。</summary>
 public partial class BattleController : Control
 {
+    internal Party? Company { get; set; }
+    internal NpcCharacter? Rival { get; set; }
     private readonly Random _random = new();
     private BattleEncounter _encounter = null!;
     private BattleCommandMenu _menu = null!;
@@ -85,15 +88,15 @@ public partial class BattleController : Control
             _profiles = BattleProfiles.Load();
             LoadBattlefield(Session.Map.Group);
             var campaign = Session.Player.Growth != null;
-            _encounter = new BattleEncounter(Session.Party, Session.MapNpcs, skillRows,
-                _profiles.Allies, campaign ? [Array.Empty<int>()] : _profiles.Enemies, _allSkills && !campaign, Bag);
+            _encounter = new BattleEncounter(Company ?? Session.Party, Rival == null ? Session.MapNpcs : [Rival], skillRows,
+                _profiles.Allies, campaign ? [Array.Empty<int>()] : _profiles.Enemies, _allSkills && !campaign, Bag, Rival?.Id);
             _battle = _encounter.Battle;
             _menu = new BattleCommandMenu(_battle, _actors, commands, _turn, _hint, _allSkills && !campaign,
                 Submit, StartAuto, new ItemIcons(AssetsRoot, () => ItemTable.Load(AssetsRoot)));
             BuildActors();
             StartBattleMusic();
             Resized += LayoutActors;
-            _outcome.Text = Session.Content.SceneName;
+            _outcome.Text = Rival == null ? Session.Content.SceneName : $"单挑 · {Rival.Name}";
             AppendLog($"遭遇戰開始  {_encounter.AllyCount} VS {_encounter.EnemyCount}");
         }
         catch (Exception ex)
@@ -213,10 +216,10 @@ public partial class BattleController : Control
         Submit(actor, _battle!.PlanFor(actor));
     }
 
-    /// <summary>选药和确认阶段都可逐层返回；已提交的动作不能撤回。</summary>
+    /// <summary>选药和招降确认都可逐层返回；已提交的动作不能撤回。</summary>
     public override void _UnhandledInput(InputEvent e)
     {
-        if (_waiting && e.IsActionPressed("ui_cancel") && _menu.CancelMedicine())
+        if (_waiting && e.IsActionPressed("ui_cancel") && _menu.CancelPrompt())
             GetViewport().SetInputAsHandled();
     }
 
@@ -233,7 +236,8 @@ public partial class BattleController : Control
         _pendingAction = action;
         _stage = Stage.Impact;
         _delay = 0;
-        if (actor.CannotAct || action.Kind is BattleActionKind.Defend or BattleActionKind.Flee or BattleActionKind.Medicine) return;
+        if (actor.CannotAct || action.Kind is BattleActionKind.Defend or BattleActionKind.Flee or BattleActionKind.Medicine
+            or BattleActionKind.Capture) return;
         if (action.Targets is not { Count: > 0 } ids || !_actors.TryGetValue(ids[0], out var target)) return;
         _stage = Stage.Approach;
         var id = action.SkillId is int skillId ? _battle.Skills[skillId].PresentationId : Battle.MeleeSkillId;
@@ -324,6 +328,8 @@ public partial class BattleController : Control
             var reward = _encounter.Reward;
             _hint.Text = $"经验 +{reward.Experience}   铜钱 +{reward.Coins}";
             if (reward.Levels > 0) _outcome.Text = $"胜利 · 升至 {growth.Level} 级";
+            if (_encounter.Recruited is { } p) _outcome.Text = $"{p.Name} 入册 · {JadeUi.Element(p.Element).Title}系已开";
+            else if (Rival != null) _outcome.Text = "胜出 · 未招降";
         }
         _waiting = false;
         _menu.Clear();
