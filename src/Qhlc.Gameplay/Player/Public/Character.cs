@@ -51,9 +51,11 @@ public abstract class Character
     }
 
     /// <summary>叠加当前装备加成，供属性窗口和战斗单位映射使用。</summary>
-    public CharacterStats EffectiveStats()
+    public CharacterStats EffectiveStats() => WithEquipment(BaseStats);
+
+    /// <summary>基于假定的基础值预览装备加成，不改动角色或装备槽。</summary>
+    protected CharacterStats WithEquipment(CharacterStats s)
     {
-        var s = BaseStats;
         var atk = s.Atk;
         var def = s.Def;
         var maxHp = s.MaxHp;

@@ -10,6 +10,9 @@ public sealed class BattleEncounter
     private readonly Dictionary<int, Character> _characters = new();
     // 首次结算的缓存，避免重复完成时覆盖地图上后续变化。
     private BattleOutcome? _result;
+    private readonly PlayerCharacter _leader;
+    /// <summary>首次完成后可见的剧情战果，演练、撤离和失败均为零。</summary>
+    public VictoryReward Reward { get; private set; }
     public Battle Battle { get; }
     public int AllyCount { get; }
     public int EnemyCount { get; }
@@ -18,6 +21,7 @@ public sealed class BattleEncounter
         int[][] allySkills, int[][] enemySkills, bool unlockAll = false)
     {
         var available = skills.Select(row => row.Id).ToHashSet();
+        _leader = party.Leader;
         var unlocked = unlockAll ? skills.Where(row => SkillCatalog.Default.Usage(row) is SkillUse.Active or SkillUse.Random)
             .Select(row => row.Id).ToArray() : null;
         var allies = MapTeam(party.Members, 0, allySkills);
@@ -33,7 +37,11 @@ public sealed class BattleEncounter
             foreach (var character in source)
             {
                 var slot = units.Count;
-                var ids = team == 0 && unlocked != null ? unlocked : loadouts[slot % loadouts.Length].Where(available.Contains).ToArray();
+                var ids = character is PlayerCharacter { Growth: { } growth }
+                    ? new[] { growth.StarterSkill }
+                    : team == 0 && unlocked != null ? unlocked : loadouts[slot % loadouts.Length].Where(available.Contains).ToArray();
+                if (character is PlayerCharacter { Growth: not null } && !available.Contains(ids[0]))
+                    throw new InvalidDataException($"缺少初始技能 {ids[0]}");
                 var unit = BattleUnitMapper.From(character, team, slot, team == 0 && ReferenceEquals(character, party.Leader), ids);
                 _characters.Add(unit.Uid, character);
                 units.Add(unit);
@@ -45,7 +53,7 @@ public sealed class BattleEncounter
     /// <summary>按本场 UID 获取角色当前装备对应的外观图层。</summary>
     public AppearanceLayers AppearanceFor(int uid) => _characters[uid].GetAppearanceLayers();
 
-    /// <summary>仅在战斗结束后回写己方 HP 和 SP，最低保留一点生命供地图移动。</summary>
+    /// <summary>仅首次战斗结束时回写己方体力、能量并发放胜利奖励。</summary>
     public BattleOutcome Complete()
     {
         if (_result != null) return _result;
@@ -54,6 +62,8 @@ public sealed class BattleEncounter
         // Map opponents respawn. A defeated party must still be able to roam.
         foreach (var unit in result.Units.Where(u => u.Team == 0))
             _characters[unit.Uid].SetCurrentVitals(Math.Max(1, unit.Hp), unit.Sp);
+        if (result.WinnerTeam == 0)
+            Reward = _leader.RewardVictory(EnemyCount);
         return _result = result;
     }
 }

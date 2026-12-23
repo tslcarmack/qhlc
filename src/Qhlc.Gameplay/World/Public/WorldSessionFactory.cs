@@ -8,7 +8,7 @@ namespace Qhlc.World.Public;
 public sealed class WorldSessionFactory(Func<int, NtsMap> loadMap, Func<ResolvedContent, CharacterRoster> loadRoster)
 {
     /// <summary>同区域直接复用会话，首次进入或切换区域才加载地图并创建队伍。</summary>
-    public WorldSession Open(ResolvedContent content, WorldSession? previous = null)
+    public WorldSession Open(ResolvedContent content, WorldSession? previous = null, Party? campaignParty = null)
     {
         if (previous != null && previous.Content.AreaId == content.AreaId) return previous;
 
@@ -16,7 +16,7 @@ public sealed class WorldSessionFactory(Func<int, NtsMap> loadMap, Func<Resolved
         var spawn = PickPlayerSpawn(map);
         var positions = PickEnemyPositions(map, spawn, content.EnemyNpcIds.Count);
         var roster = loadRoster(content);
-        var party = roster.CreateParty();
+        var party = campaignParty ?? roster.CreateParty();
         party.Leader.FootX = spawn.X;
         party.Leader.FootY = spawn.Y;
         return new WorldSession(content, map, party.Leader, party, roster.CreateEnemies(positions));

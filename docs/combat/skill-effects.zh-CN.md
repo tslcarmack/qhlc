@@ -2,7 +2,7 @@
 
 ## 入口和数据流
 
-`SkillTable` 从 `Skill.Dat` 读取 ID、名称、消耗和说明。`SkillCatalog` 将记录和嵌入 `Qhlc.Gameplay` 的 `src/Qhlc.Gameplay/Combat/skill_rules.json` 合并。改动这个 JSON 后需要重新编译。普通战斗的配招、近身和弓类列表、动作时间在 `scenes/combat/battle_profiles.json`。
+`SkillTable` 从 `Skill.Dat` 读取 ID、名称、消耗和说明。`SkillCatalog` 将记录和嵌入 `Qhlc.Gameplay` 的 `assets/data/combat/skill_rules.json` 合并。改动这个 JSON 后需要重新编译。普通战斗的配招、近身和弓类列表、动作时间在 `assets/data/combat/battle_profiles.json`。
 
 1. `Battle.BeginInteractiveRound` 固定本回合随机技能，`Row.Id` 和消耗保留原值，`PresentationId` 指向抽取结果。离线池按家族选取攻击技能，不是原服概率表。
 2. `BattleSkill` 持有按序执行的 `ISkillEffect` 列表。目标只要满足其中一个效果的条件即可入选。`PreviewSkillTargets` 不扣 SP、不改变状态、不投骰。选人和实际结算共用同一个筛选器。
@@ -20,7 +20,7 @@
 
 金钟罩（10031）沿用护盾的回合与驱散规则。按实测反馈，直接伤害在护主转移后由实际受击者的金钟罩格挡，打断该目标的后续效果，不免疫独立控制或回合末伤害。此为本地玩法规则，不是从客户端推导的服务端公式。施法结束后，人物状态层接续显示落地帧，不占用施法队列。
 
-音效选择器导出的表只包含按技能号查找的默认项。`scenes/combat/battle_feedback_audio.json` 按编号替换完整条目，单列滚动、护盾施放、镜反弹等声音。镜反弹对应状态 103 的 WB0014；护盾和解除使用灵镜音，滚石增加 WB0020 的低频声。后两项、陷阱跳高和落脚范围、受击弧线及冲散幅度是按实测反馈调校的参数，不是已确认的客户端常量。
+音效选择器导出的表只包含按技能号查找的默认项。`assets/data/combat/battle_feedback_audio.json` 按编号替换完整条目，单列滚动、护盾施放、镜反弹等声音。镜反弹对应状态 103 的 WB0014；护盾和解除使用灵镜音，滚石增加 WB0020 的低频声。后两项、陷阱跳高和落脚范围、受击弧线及冲散幅度是按实测反馈调校的参数，不是已确认的客户端常量。
 
 已有效果可直接组合。例如给技能表中新增的 `90001` 设置三目标伤害及耗魔，在 `Active` 数组中加入：
 
@@ -33,7 +33,7 @@
 - 新机制：实现 `ISkillEffect`。`CanTarget` 必须无副作用；`Apply` 通过 `EffectContext` 写入资源和命中事件。实例由多名角色共享，不可保存某次施法的可变状态。可以向 `SkillCatalog(Stream, extensions)` 注入效果表，再把目录传给 `Battle`。见 `SkillCatalogTests.External_effect_can_be_composed_without_changing_battle_or_catalog`。
 - 新被动：继承 `BattlePassive`，按需覆盖拦截、减伤、受击后、死亡钩子并登记 ID。将被动 ID 加进角色配招才会启用；全技能菜单只提供可主动施放的条目。
 - 新动作：实现 `IActionMotion` 并由 `BattleProfiles.Motion` 选择。`BattlePose` 使用一对朝向槽位中的第一个，角色视图再按阵营偏移。
-- 新视觉：`FxCatalog` 读取附录里的相位脚本和 `scenes/combat/client_fx.json`。在安装了 Capstone 和 Pillow 的环境运行 `python tools/extract_battle_fx.py D:/App/NTSOnline/aLogin.exe` 重建索引。索引按类保留每张图首次识别到的调用，`Call` 为对应版本的调用地址。分支、重复次数和实际落点需在 `ClientSequences.cs` 单独核实。常驻状态由 `BattleStatusView` 读取，不能挂在一次性特效队列上。
+- 新视觉：`FxCatalog` 读取附录里的相位脚本和 `assets/data/combat/client_fx.json`。在安装了 Capstone 和 Pillow 的环境运行 `python tools/extract_battle_fx.py D:/App/NTSOnline/aLogin.exe` 重建索引。索引按类保留每张图首次识别到的调用，`Call` 为对应版本的调用地址。分支、重复次数和实际落点需在 `ClientSequences.cs` 单独核实。常驻状态由 `BattleStatusView` 读取，不能挂在一次性特效队列上。
 - 新反馈：实现 `IHitFeedback` 并传给 `HitPresenter`，不要从显示层再次修改 HP 或 SP。
 
 ## 验证与边界

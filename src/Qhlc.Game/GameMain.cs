@@ -6,6 +6,8 @@ using Qhlc.Core.Nts;
 using Qhlc.Core.Nts.Tables;
 using Qhlc.Core.Public;
 using Qhlc.Inventory.Public;
+using Qhlc.Player.Public;
+using Qhlc.Save.Public;
 using Qhlc.World.Public;
 
 namespace Qhlc.Game;
@@ -41,13 +43,16 @@ public partial class GameMain : Node2D
     private WorldSession? _stashedWorldSession;
     // 进入战斗前截取的地图拼块纹理，区别于战斗地面。
     private Texture2D? _battleBackdrop;
+    private GameSession? _campaign;
+    private CampaignStore _store = null!;
+    private string _notice = "";
 
     public override void _Ready() => ChangeState(SliceGameState.Boot);
 
     /// <summary>先取得地图会话，再延迟换场，避免在触发遇敌的回调里释放地图节点。</summary>
     public void EnterBattle()
     {
-        if (FindStateNode<WorldMapController>() is not { } worldMap) return;
+        if (_stashedWorldSession != null || FindStateNode<WorldMapController>() is not { } worldMap) return;
         _stashedWorldSession = worldMap.ExportSession();
         _battleBackdrop = worldMap.EncounterBackdrop();
         Callable.From(() => ChangeState(SliceGameState.Battle)).CallDeferred();
@@ -57,6 +62,7 @@ public partial class GameMain : Node2D
     public void ReturnToWorld(bool won)
     {
         GD.Print($"GameMain: battle ended won={won}");
+        if (_campaign != null) _notice = SaveCampaign().Text;
         ChangeState(SliceGameState.WorldRoam);
     }
 
@@ -131,6 +137,10 @@ public partial class GameMain : Node2D
             PlayerInventory = new PlayerInventory();
         }
 
+        var slot = "user://campaign.json";
+        // 即使运行器与 C# 构建配置不一致，也绝不让场景测试触碰正式档。
+        if (OS.GetCmdlineUserArgs().Contains("--rpg-smoke")) slot = "user://test/rpg-smoke.json";
+        _store = new CampaignStore(ProjectSettings.GlobalizePath(slot));
         ChangeState(SliceGameState.Login);
     }
 
@@ -140,8 +150,52 @@ public partial class GameMain : Node2D
         var packed = GD.Load<PackedScene>(LoginScenePath);
         var login = packed.Instantiate<LoginController>();
         login.AssetsRoot = AssetsRoot;
+        login.HasSave = _store.Exists;
+        login.StartCampaign = StartCampaign;
         login.EnterGame += () => Callable.From(() => ChangeState(SliceGameState.WorldRoam)).CallDeferred();
         AttachStateRoot(login);
+    }
+
+    /// <summary>先校验完整候选会话；读档或写入失败时保留标题界面并报告原因。</summary>
+    private string StartCampaign(string name, HeroElement element, bool resume)
+    {
+        try
+        {
+            GameSession Create(CampaignSave? data) => new(AssetsRoot, ResolvedContent!, EquipCatalog, name, element, data);
+            var session = resume ? _store.Read(Create) : Create(null);
+            if (!resume) _store.Write(session.Snapshot());
+            _campaign = session;
+            _notice = _store.Recovered ? "主档损坏，已恢复上一份进度" : resume ? "已读取旅程" : "中平元年 · 初遇流寇";
+            Callable.From(() => ChangeState(SliceGameState.WorldRoam)).CallDeferred();
+            return "";
+        }
+        catch (Exception ex)
+        {
+            GD.PrintErr($"Campaign: {ex}");
+            return ex.Message;
+        }
+    }
+
+    /// <summary>地图手动保存、装备变更和战后共用同一安全点；失败不清除内存进度。</summary>
+    private (bool Success, string Text) SaveCampaign()
+    {
+        try
+        {
+            _store.Write(_campaign!.Snapshot());
+            return (true, "已保存旅程");
+        }
+        catch (Exception ex)
+        {
+            GD.PrintErr($"Campaign save: {ex}");
+            return (false, "存档失败，请检查磁盘并重试");
+        }
+    }
+
+    private void LeaveCampaign()
+    {
+        if (_campaign == null || _stashedWorldSession != null) return;
+        _campaign = null;
+        ChangeState(SliceGameState.Login);
     }
 
     /// <summary>向地图注入共享资源；首次进入时没有待恢复会话。</summary>
@@ -156,10 +210,16 @@ public partial class GameMain : Node2D
         var packed = GD.Load<PackedScene>(WorldScenePath);
         var world = packed.Instantiate<WorldMapController>();
         world.AssetsRoot = AssetsRoot;
-        world.ResolvedContent = ResolvedContent;
+        world.ResolvedContent = _campaign?.World.Content ?? ResolvedContent;
         world.EquipCatalog = EquipCatalog;
-        world.PlayerInventory = PlayerInventory;
-        world.RestoredSession = _stashedWorldSession;
+        world.PlayerInventory = _campaign?.Bag ?? PlayerInventory;
+        world.RestoredSession = _campaign?.World ?? _stashedWorldSession;
+        if (_campaign != null)
+        {
+            world.Notice = _notice;
+            world.SaveProgress = SaveCampaign;
+            world.Leave = () => Callable.From(LeaveCampaign).CallDeferred();
+        }
         _stashedWorldSession = null;
         AttachStateRoot(world);
     }

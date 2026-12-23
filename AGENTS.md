@@ -1,5 +1,9 @@
 # QHLC 仓库开发约定
 
+接续单机 RPG 制作时，先运行 `./scripts/rpg_status.ps1`，读[制作计划](docs/rpg/README.md)、当前阶段记录和任务台账。每次交接写明实测、阻塞和下一步；主线任务未放行不得越过依赖。原创平衡表放 `assets/data/<模块>/`，与只读素材分开维护。
+
+新增、重做游戏 UI 前必读[汉阙·丹青界面规范](docs/rpg/ui.zh-CN.md)。优先复用 Game/Ui 中的 JadeUi、HeroFigure、VitalRibbon 和 assets/images/ui/ink 素材。新界面不复制旧白皮肤、不用默认控件裸样式、不单开另一套主题。交接记录必须写明实机截图、输入焦点、取消路径和状态验证；自动化不替代人工审美验收。
+
 本文件适用于整个仓库。新增或移动代码前，先读[工程结构与调用链](docs/architecture.zh-CN.md)，按下表定位职责，再找一个同类实现和对应测试。历史设计稿里的旧工程路径不能作为新代码的放置依据。
 
 ## 先决定代码放哪里
@@ -14,7 +18,10 @@
 | 角色、背包、地图、存档、任务、对话 | `src/Qhlc.Gameplay/` 下的 Player、Inventory、World、Save、Quest、Dialogue | 角色穿戴由 Player 协调 Inventory；World 与 Combat 由 Game 串联，不互相调用 |
 | 纯布局和皮肤计算 | `src/Qhlc.Gameplay/Ui/` | 依赖节点或纹理的代码放回 Game/Ui |
 | 资源归档、表解析、基础算法、共享记录 | `src/Qhlc.Core/Nts/`、`src/Qhlc.Core/Public/` | 表解析器放 Nts/Tables；只有特定玩法使用的规则留在 Gameplay |
-| 场景树和表现参数 | `scenes/` 下对应目录 | 放场景和配置，产品 C# 脚本统一放 src；测试放 tests，开发工具放 tools |
+| 场景树和节点属性 | `scenes/` 下对应目录 | 只放场景，不放独立图片或数据表；产品 C# 脚本放 src，测试放 tests，开发工具放 tools |
+| 游戏图片、数据与独立表现配置 | `assets/images/<模块>/`、`assets/data/<模块>/` | 先读[游戏资源存放规范](assets/README.md)，项目自有资源纳入 Git，外部原始归档保持只读 |
+
+- 正式图片和数据不得散落在 src、scenes、tools 或根目录另建的内容目录。新增资源子目录同步 .gitignore 精确白名单与 scripts/check_assets.ps1；移动时更新读取代码、嵌入声明、生成工具、文档和台账。图片连同 .import 保留 UID，重新导入后运行 `./scripts/check_assets.ps1` 并实际加载场景。
 
 - 根目录的 `Qhlc.Game.csproj` 与 `project.godot` 保持同级。移动脚本要同步已有的 .uid、场景引用和文档路径，并实际加载场景验证。
 - 新功能优先在现有模块内增加类或子目录。只有需要独立运行、复用或隔离依赖时才考虑新工程，并说明理由。不要按玩法新建 .csproj。
@@ -32,9 +39,9 @@
 
 先读[技能扩展说明](docs/combat/skill-effects.zh-CN.md)，按技能编号从已有入口追到规则和表现。
 
-1. 玩法：优先在 `src/Qhlc.Gameplay/Combat/skill_rules.json` 组合效果。新机制实现 ISkillEffect，在 SkillCatalog 装配；目标规则归 BattleTargeting。预览不耗 SP、不改状态、不重复抽取随机结果。
+1. 玩法：优先在 `assets/data/combat/skill_rules.json` 组合效果。新机制实现 ISkillEffect，在 SkillCatalog 装配；目标规则归 BattleTargeting。预览不耗 SP、不改状态、不重复抽取随机结果。
 2. 表现：每个可施放技能在 `src/Qhlc.Game/Combat/Skills/<分类>/Skill<编号>.cs` 有独立入口，登记到 `Playback/SkillRegistry.cs`。注释写明技能名、编号、目标和效果，注明已核实的表现与音效依据，未核实部分明确标记。
-3. 共享时间轴放 Playback，出列和归位策略放 Motion，受击、血条、飘字放 Feedback，持续状态由 BattleStatusView 显示。音效由 BattleAudio 调度，表现配置放 `scenes/combat/`。命中回调交由 Battle 执行一次指令，表现层只消费结算结果。
+3. 共享时间轴放 Playback，出列和归位策略放 Motion，受击、血条、飘字放 Feedback，持续状态由 BattleStatusView 显示。音效由 BattleAudio 调度，表现配置放 `assets/data/combat/`。命中回调交由 Battle 执行一次指令，表现层只消费结算结果。
 
 ## 修改与验证
 

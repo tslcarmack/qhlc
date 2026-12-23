@@ -20,12 +20,22 @@ public partial class WorldHudController : CanvasLayer
     private MainStatusController? _status;
     private EquipFormController? _equip;
     private Button? _corner;
+    private CampaignHud? _campaign;
+    internal string Notice { get; set; } = "";
+    internal Func<(bool, string)>? SaveProgress { get; set; }
+    internal Action? Leave { get; set; }
+    internal Action? Challenge { get; set; }
 
     public bool SuppressesMapPathing =>
-        (_status is { Visible: true }) || (_equip is { Visible: true });
+        (_status is { Visible: true }) || (_equip is { Visible: true }) || _campaign?.Growth.Visible == true;
 
     public override void _Ready()
     {
+        if (Player?.Growth != null)
+        {
+            _campaign = new CampaignHud(this, Player, AssetsRoot, SaveProgress!, Notice, OpenEquip, Challenge!, Leave!, () => SuppressesMapPathing);
+            return;
+        }
         _corner = new Button { Text = "状态", Position = new Vector2(16, 16) };
         _corner.Pressed += ToggleStatus;
         AddChild(_corner);
@@ -58,6 +68,11 @@ public partial class WorldHudController : CanvasLayer
 
     private void ToggleStatus()
     {
+        if (_campaign != null)
+        {
+            if (_equip?.Visible != true) _campaign.Growth.Toggle();
+            return;
+        }
         if (_status is null)
             return;
         _status.Visible = !_status.Visible;
@@ -70,6 +85,7 @@ public partial class WorldHudController : CanvasLayer
 
     private void CloseTop()
     {
+        _campaign?.Growth.Close();
         if (_equip is { Visible: true })
         {
             _equip.Hide();
@@ -93,6 +109,7 @@ public partial class WorldHudController : CanvasLayer
         _equip.Show();
         _equip.MoveToFront();
         _equip.RefreshSlots();
+        _equip.FocusSlot();
     }
 
     private void EnsureEquipForm()
@@ -107,13 +124,22 @@ public partial class WorldHudController : CanvasLayer
         _equip.Catalog = Catalog;
         _equip.AssetsRoot = AssetsRoot;
         _equip.ItemRows = LoadItemRows();
+        JadeUi.RevealOnOpen(_equip);
         _equip.Equipped = () =>
         {
             _status?.Refresh();
             OnEquipChanged?.Invoke();
+            _campaign?.Save();
         };
+        var shade = JadeUi.Veil(this);
+        shade.Hide();
         AddChild(_equip);
         _equip.Hide();
+        _equip.VisibilityChanged += () =>
+        {
+            shade.Visible = _equip.Visible;
+            _campaign?.SetModal(SuppressesMapPathing);
+        };
     }
 
     private IReadOnlyList<ItemRecord>? LoadItemRows()

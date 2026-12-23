@@ -21,9 +21,11 @@ scripts\check_all.cmd
 
 ## 资源目录 `assets/`
 
-美术、音频等大文件放在 `assets/`，**已在 `.gitignore` 中排除**（仅保留 `assets/.gitkeep` 占位）。团队请用网盘、对象存储或 Git LFS 等单独同步资源。
+游戏图片归入 `assets/images/<模块>/`，玩法数据及表现配置归入 `assets/data/<模块>/`。项目自有资源和图片导入描述纳入 Git；外部原始素材仍单独同步，不覆盖项目子目录。详见[游戏资源存放规范](assets/README.md)。在根目录运行 `./scripts/check_assets.ps1` 检查布局。
 
 ## 文档
+
+- [单机 RPG 制作计划与断点恢复](docs/rpg/README.md)，根目录运行 `./scripts/rpg_status.ps1` 查看当前任务。
 
 - [AI 开发约定：代码归属、文件拆分、注释与验证](AGENTS.md)
 - [C# 工程结构与功能归属](docs/architecture.zh-CN.md)

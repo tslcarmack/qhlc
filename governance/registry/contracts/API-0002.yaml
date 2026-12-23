@@ -1,0 +1,24 @@
+id: API-0002
+title: 剧情单存档格式
+owner_module: MOD-SAVE
+version: 1.0.0
+consumers:
+  - MOD-UI
+schema:
+  type: object
+  required: [Version, AreaId, Name, Element, Level, Experience, Coins, Spent, Hp, Sp, X, Y, Equipment, Bag]
+  properties:
+    Version: { type: integer, const: 1 }
+    AreaId: { type: integer }
+    Name: { type: string }
+    Element: { type: integer, minimum: 1, maximum: 4 }
+    Level: { type: integer, minimum: 1 }
+    Experience: { type: integer, minimum: 0 }
+    Coins: { type: integer, minimum: 0 }
+    Spent: { type: object }
+    Hp: { type: integer, minimum: 1 }
+    Sp: { type: integer, minimum: 0 }
+    X: { type: integer }
+    Y: { type: integer }
+    Equipment: { type: array, items: { type: integer } }
+    Bag: { type: object, additionalProperties: { type: integer, minimum: 1 } }

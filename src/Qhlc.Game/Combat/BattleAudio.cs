@@ -27,10 +27,10 @@ internal sealed class BattleAudio
     {
         _owner = owner;
         _directory = NtsPaths.SoundDirectory(root);
-        var json = Godot.FileAccess.GetFileAsString("res://scenes/combat/battle_audio.json");
+        var json = Godot.FileAccess.GetFileAsString("res://assets/data/combat/battle_audio.json");
         _sounds = JsonSerializer.Deserialize<Dictionary<int, Sounds>>(json) ?? throw new InvalidDataException("Invalid battle audio table");
         // 生成表仅含技能选择器。施放、滚动与实际状态反应单列，避免重新导表覆盖。
-        var feedback = Godot.FileAccess.GetFileAsString("res://scenes/combat/battle_feedback_audio.json");
+        var feedback = Godot.FileAccess.GetFileAsString("res://assets/data/combat/battle_feedback_audio.json");
         foreach (var pair in JsonSerializer.Deserialize<Dictionary<int, Sounds>>(feedback)!) _sounds[pair.Key] = pair.Value;
     }
 

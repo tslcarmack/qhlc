@@ -176,7 +176,7 @@ for name, info in data['classes'].items():
         print(name, ids, info['sprites'])
 print(len(output), 'classes', sum(len(v['Skills']) for v in output.values()), 'skills')
 if '--audit' not in sys.argv:
-    with (root / 'scenes/combat/client_fx.json').open('w',encoding='utf8') as file:
+    with (root / 'assets/data/combat/client_fx.json').open('w',encoding='utf8') as file:
         file.write('{\n' + ',\n'.join('  '+json.dumps(k)+': '+json.dumps(v) for k,v in output.items()) + '\n}\n')
 else:
     from collections import defaultdict, Counter

@@ -104,6 +104,8 @@ modules:
       - Qhlc.Save.Public
     depends_on:
       - MOD-CORE
+      - MOD-PLAYER
+      - MOD-INVENTORY
     scene_roots:
       - scenes/save/**
     owner: self

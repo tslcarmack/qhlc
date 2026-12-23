@@ -1,109 +1,96 @@
 [gd_scene format=3 uid="uid://d0ii76j0jpsva"]
 
 [ext_resource type="Script" path="res://src/Qhlc.Game/Ui/EquipFormController.cs" id="1_equip"]
-[ext_resource type="Texture2D" uid="uid://chfhn84nnwg46" path="res://assets/menu/skins/white/form_Equip.bmp" id="2_0ssb2"]
-[ext_resource type="Texture2D" uid="uid://bqaxb70mtavhn" path="res://assets/menu/skins/default/btn_close_s.bmp" id="3_k657n"]
 
-[node name="SkinWindow" type="Control" unique_id=264664411]
-custom_minimum_size = Vector2(120, 140)
+[node name="SkinWindow" type="Control"]
 layout_mode = 3
-anchors_preset = 0
-offset_right = 267.0
-offset_bottom = 541.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -353.0
+offset_top = -227.0
+offset_right = 353.0
+offset_bottom = 227.0
 script = ExtResource("1_equip")
+TitleBarHeight = 70.0
 
-[node name="Background" type="TextureRect" parent="." unique_id=967655343]
+[node name="Content" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = -39.0
-offset_bottom = 2.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("2_0ssb2")
-stretch_mode = 2
-
-[node name="Content" type="Control" parent="." unique_id=2084991416]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = 28.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
 
 [node name="Slot_Head" type="Button" parent="Content"]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 118.0
-offset_bottom = 36.0
-text = "(Head)"
+offset_left = 42.0
+offset_top = 99.0
+offset_right = 102.0
+offset_bottom = 159.0
+clip_text = true
 
 [node name="Slot_Body" type="Button" parent="Content"]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 44.0
-offset_right = 118.0
-offset_bottom = 72.0
-text = "(Body)"
+offset_left = 42.0
+offset_top = 201.0
+offset_right = 102.0
+offset_bottom = 261.0
+clip_text = true
 
 [node name="Slot_Weapon" type="Button" parent="Content"]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 80.0
-offset_right = 118.0
-offset_bottom = 108.0
-text = "(Weapon)"
+offset_left = 42.0
+offset_top = 303.0
+offset_right = 102.0
+offset_bottom = 363.0
+clip_text = true
 
 [node name="Slot_Wrist" type="Button" parent="Content"]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 116.0
-offset_right = 118.0
-offset_bottom = 144.0
-text = "(Wrist)"
+offset_left = 336.0
+offset_top = 99.0
+offset_right = 396.0
+offset_bottom = 159.0
+clip_text = true
 
 [node name="Slot_Shoes" type="Button" parent="Content"]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 152.0
-offset_right = 118.0
-offset_bottom = 180.0
-text = "(Shoes)"
+offset_left = 336.0
+offset_top = 201.0
+offset_right = 396.0
+offset_bottom = 261.0
+clip_text = true
 
 [node name="Slot_Accessory" type="Button" parent="Content"]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 188.0
-offset_right = 118.0
-offset_bottom = 216.0
-text = "(Accessory)"
+offset_left = 336.0
+offset_top = 303.0
+offset_right = 396.0
+offset_bottom = 363.0
+clip_text = true
 
 [node name="CandidateList" type="ItemList" parent="Content"]
 layout_mode = 0
-offset_left = 130.0
-offset_top = 8.0
-offset_right = 220.0
-offset_bottom = 480.0
+offset_left = 440.0
+offset_top = 139.0
+offset_right = 669.0
+offset_bottom = 416.0
+fixed_icon_size = Vector2i(32, 32)
+allow_reselect = true
 
-[node name="TitleBarHit" type="Control" parent="." unique_id=504129985]
+[node name="TitleBarHit" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 28.0
-grow_horizontal = 2
+offset_bottom = 70.0
 
-[node name="CloseButton" type="Button" parent="." unique_id=2026141971]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -69.0
-offset_top = 3.0
-offset_right = -41.0
-offset_bottom = 62.0
-grow_horizontal = 0
-icon = ExtResource("3_k657n")
+[node name="CloseButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 636.0
+offset_top = 23.0
+offset_right = 672.0
+offset_bottom = 57.0
+tooltip_text = "关闭"
+text = "×"

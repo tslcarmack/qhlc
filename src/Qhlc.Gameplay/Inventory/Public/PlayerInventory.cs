@@ -14,6 +14,7 @@ public sealed class PlayerInventory
 
     public IReadOnlyList<(int ItemId, int Count)> Entries => _entries;
 
+    /// <summary>按物品表编号合并堆叠，非法数量或超出整型容量时不修改背包。</summary>
     public bool TryAdd(int itemId, int count = 1)
     {
         if (itemId <= 0 || count <= 0) return false;
@@ -21,6 +22,7 @@ public sealed class PlayerInventory
         {
             if (_entries[i].ItemId == itemId)
             {
+                if (count > int.MaxValue - _entries[i].Count) return false;
                 _entries[i] = (itemId, _entries[i].Count + count);
                 return true;
             }
@@ -30,8 +32,10 @@ public sealed class PlayerInventory
         return true;
     }
 
+    /// <summary>仅扣除正数且库存足够的物品；最后一件移出时同步删除条目。</summary>
     public bool TryRemove(int itemId, int count = 1)
     {
+        if (count <= 0) return false;
         for (var i = 0; i < _entries.Count; i++)
         {
             if (_entries[i].ItemId != itemId) continue;

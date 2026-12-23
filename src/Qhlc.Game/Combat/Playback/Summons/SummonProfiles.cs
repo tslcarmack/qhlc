@@ -18,6 +18,6 @@ internal sealed record SummonProfiles(RushProfile TPhoenix1, RushProfile TPhoeni
     DragonProfile TDragon1, DragonProfile TDragon2, DragonProfile TDragon3)
 {
     public static readonly SummonProfiles Data = JsonSerializer.Deserialize<SummonProfiles>(
-        Godot.FileAccess.GetFileAsString("res://scenes/combat/summon_sequences.json"))
+        Godot.FileAccess.GetFileAsString("res://assets/data/combat/summon_sequences.json"))
         ?? throw new InvalidDataException("Missing summon sequences");
 }

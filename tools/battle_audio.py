@@ -90,7 +90,7 @@ def generate():
     for k in [10000,10001,10005,10008,10011,10013,11014,12015,12018,13017,22011,23014]: print(k,table.get(k))
     if errors: raise SystemExit(1)
     print('Distinct files',len({x for c in table.values() for x in c.values() if isinstance(x,str)}),'defaults',sum('Default' in c for c in table.values()))
-    out = ROOT / 'scenes/combat/battle_audio.json'
+    out = ROOT / 'assets/data/combat/battle_audio.json'
     out.write_text('{\n'+',\n'.join(f'  "{k}": {json.dumps(v)}' for k,v in table.items())+'\n}\n',encoding='utf8')
 
 

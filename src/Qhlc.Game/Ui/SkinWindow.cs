@@ -21,7 +21,7 @@ public partial class SkinWindow : Control
         var title = GetNode<Control>("TitleBarHit");
         title.GuiInput += OnTitleGuiInput;
         title.CustomMinimumSize = new Vector2(0, TitleBarHeight);
-        title.Size = new Vector2(Size.X, TitleBarHeight);
+        title.OffsetBottom = TitleBarHeight;
 
         var close = GetNodeOrNull<Button>("CloseButton");
         if (close is not null)

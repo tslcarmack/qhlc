@@ -21,6 +21,9 @@ public partial class WorldMapController : Node2D
     public WorldSession? RestoredSession { get; set; }
     public IEquipCatalog? EquipCatalog { get; set; }
     public PlayerInventory? PlayerInventory { get; set; }
+    internal string Notice { get; set; } = "";
+    internal Func<(bool, string)>? SaveProgress { get; set; }
+    internal Action? Leave { get; set; }
 
     // 地图的业务状态，生命周期可以跨越多次场景重建。
     private WorldSession? _session;
@@ -85,6 +88,15 @@ public partial class WorldMapController : Node2D
             Catalog = EquipCatalog ?? new StubEquipCatalog(),
             AssetsRoot = AssetsRoot,
             OnEquipChanged = () => _playerView?.RefreshAfterEquip(_session!.Player),
+            Notice = Notice,
+            SaveProgress = SaveProgress,
+            Leave = Leave,
+            Challenge = () =>
+            {
+                _battleTriggered = true;
+                _session!.MarkEncounterConsumed();
+                GetParent<GameMain>().EnterBattle();
+            },
         };
         AddChild(_hud);
     }
@@ -111,6 +123,11 @@ public partial class WorldMapController : Node2D
         if (_session is null || _playerView is null || _battleTriggered)
             return;
 
+        if (_hud?.SuppressesMapPathing == true)
+        {
+            _pathDriver.ClearPath();
+            return;
+        }
         if ((Input.IsMouseButtonPressed(MouseButton.Left) || Input.IsMouseButtonPressed(MouseButton.Right))
             && !ShouldBlockMapPathing())
             ForwardMoveTargetFromMouse();
@@ -167,6 +184,9 @@ public partial class WorldMapController : Node2D
 
         _pathDriver.ClearPath();
         _playerView!.Prime(_session.Player);
+        _playerView.SyncCamera(_camera!, _session.Player);
+        _camera!.ResetSmoothing();
+        _camera.ForceUpdateScroll();
         SpawnEnemies();
     }
 

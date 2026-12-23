@@ -153,7 +153,7 @@ def main(refresh=False):
     if not skills or skills.keys() != coverage.keys() or len(index) != len({r['id'] for r in index}):
         raise ValueError('Missing or duplicate skill IDs; refresh the audit')
     pinned = references(skills, refresh)
-    audio = json.loads((ROOT / 'scenes/combat/battle_audio.json').read_text(encoding='utf8'))
+    audio = json.loads((ROOT / 'assets/data/combat/battle_audio.json').read_text(encoding='utf8'))
     runs = defaultdict(dict)
     for event in read(ROOT / '.godot/skill-events.csv'):
         skill = event['id']

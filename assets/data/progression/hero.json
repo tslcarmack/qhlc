@@ -1,0 +1,20 @@
+{
+  "LevelCap": 100,
+  "FirstLevelXp": 60,
+  "ExtraXpPerLevel": 30,
+  "PointsPerLevel": 3,
+  "SkillPointsPerLevel": 1,
+  "VictoryXp": 60,
+  "VictoryCoins": 20,
+  "BaseHp": 120,
+  "BaseSp": 60,
+  "HpPerLevel": 8,
+  "SpPerLevel": 3,
+  "HpPerVitality": 10,
+  "SpPerEnergy": 6,
+  "BaseAttack": 22,
+  "BaseIntellect": 22,
+  "BaseDefense": 8,
+  "BaseAgility": 10,
+  "StarterSkills": { "Earth": 10001, "Water": 11001, "Fire": 12001, "Wind": 13001 }
+}

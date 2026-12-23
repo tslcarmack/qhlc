@@ -31,7 +31,7 @@ internal sealed class FxCatalog
     public FxCatalog(string root)
     {
         LoadPrograms(root);
-        var text = Godot.FileAccess.GetFileAsString("res://scenes/combat/client_fx.json");
+        var text = Godot.FileAccess.GetFileAsString("res://assets/data/combat/client_fx.json");
         var effects = JsonSerializer.Deserialize<Dictionary<string, ClientEffect>>(text) ?? throw new InvalidDataException("Missing client FX");
         // TTurtlePoison has only a dynamic-interval call (0x64cf0a), so it has
         // no constant strip entry. Register it from the appendix class below.

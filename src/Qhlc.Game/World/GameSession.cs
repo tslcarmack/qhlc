@@ -1,0 +1,44 @@
+using Qhlc.Core.Nts;
+using Qhlc.Core.Nts.Tables;
+using Qhlc.Core.Public;
+using Qhlc.Inventory.Public;
+using Qhlc.Player.Public;
+using Qhlc.Save.Public;
+using Qhlc.World.Public;
+
+namespace Qhlc.Game;
+
+/// <summary>一局单机旅程的组合根。场景只借用地图与背包，演练模式不创建此会话。</summary>
+internal sealed class GameSession
+{
+    internal WorldSession World { get; }
+    internal PlayerInventory Bag { get; }
+
+    /// <summary>原型阶段只有一张区域；读档不重新发放初始装备或结算上场奖励。</summary>
+    internal GameSession(string assetsRoot, ResolvedContent source, IEquipCatalog equipment,
+        string name, HeroElement element, CampaignSave? save = null)
+    {
+        var id = source.AllyNpcIds[0];
+        var body = source.NpcIdToBlockId[id];
+        var (hero, bag) = save == null
+            ? (new PlayerCharacter(id, name.Trim(), body, new HeroGrowth(element), equipment), StarterInventory.Create(equipment))
+            : save.Restore(id, body, equipment);
+        if (save != null && save.AreaId != source.AreaId) throw new InvalidDataException("存档区域当前不可用");
+        Bag = bag;
+        var area = source with { AllyNpcIds = [id], EnemyNpcIds = [source.EnemyNpcIds[0]] };
+        var opponents = NpcTable.Load(assetsRoot).Where(r => r.Id == area.EnemyNpcIds[0])
+            .Select(OpeningEncounter.Prepare).ToArray();
+        var factory = new WorldSessionFactory(
+            areaId => NtsMap.LoadFromGround(assetsRoot, areaId),
+            scene => new CharacterRoster(scene, equipment, opponents));
+        World = factory.Open(area, campaignParty: new Party(hero, []));
+        if (World.MapNpcs.Count == 0) throw new InvalidDataException("当前地图缺少可用遭遇点");
+        if (save == null) return;
+        if (!World.Map.CanWalk(save.X, save.Y)) throw new InvalidDataException("存档位置不可通行");
+        World.PlayerX = save.X;
+        World.PlayerY = save.Y;
+        World.MarkEncounterConsumed();
+    }
+
+    internal CampaignSave Snapshot() => CampaignSave.Capture(World.Content.AreaId, World.Player, Bag);
+}

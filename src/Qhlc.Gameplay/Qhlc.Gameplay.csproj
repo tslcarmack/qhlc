@@ -6,6 +6,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Qhlc.Core\Qhlc.Core.csproj" />
-    <EmbeddedResource Include="Combat\skill_rules.json" LogicalName="Qhlc.Combat.skill_rules.json" />
+    <EmbeddedResource Include="..\..\assets\data\combat\skill_rules.json" LogicalName="Qhlc.Combat.skill_rules.json" />
+    <EmbeddedResource Include="..\..\assets\data\progression\hero.json" LogicalName="Qhlc.Player.hero.json" />
+    <EmbeddedResource Include="..\..\assets\data\encounters\opening.json" LogicalName="Qhlc.World.opening.json" />
   </ItemGroup>
 </Project>

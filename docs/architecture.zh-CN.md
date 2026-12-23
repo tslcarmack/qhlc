@@ -10,15 +10,24 @@
 
 ## 从入口跟一次战斗
 
-Godot 4.7 编辑器按 project.godot 所在目录查找同名程序集的工程文件，因此 [Qhlc.Game.csproj](../Qhlc.Game.csproj) 留在根目录。它编译 [src/Qhlc.Game](../src/Qhlc.Game) 中的脚本。场景树和播放配置仍在 scenes 下，脚本路径以 res://src/Qhlc.Game/ 开头。
+Godot 4.7 编辑器按 project.godot 所在目录查找同名程序集的工程文件，因此 [Qhlc.Game.csproj](../Qhlc.Game.csproj) 留在根目录。它编译 [src/Qhlc.Game](../src/Qhlc.Game) 中的脚本。场景树在 scenes 下，播放配置在 assets/data/combat 下，脚本路径以 res://src/Qhlc.Game/ 开头。
 
-1. [GameMain](../src/Qhlc.Game/GameMain.cs) 在启动时校验资源，选择区域和角色，创建装备目录和背包。登录按钮触发 MountWorld。
+1. [GameMain](../src/Qhlc.Game/GameMain.cs) 在启动时校验资源，选择区域与角色，创建装备目录和演练背包。[标题界面](../src/Qhlc.Game/Ui/LoginController.cs) 分流：战斗演练直接进入地图；新旅程或继续旅程通过 [GameSession](../src/Qhlc.Game/World/GameSession.cs) 创建剧情专属地图、主角和背包，校验成功后才进入地图。
 2. [WorldMapController](../src/Qhlc.Game/World/WorldMapController.cs) 调用 [WorldSessionFactory.Open](../src/Qhlc.Gameplay/World/Public/WorldSessionFactory.cs) 创建或恢复地图。PlayerPathDriver 推进移动，WorldSession 检查遇敌。进入战斗前，GameMain 保留会话，释放地图场景。地图敌人与战斗单位从 `Character.GetAppearanceLayers()` 取外观；`NpcBlockId>0` 时 Game 读 `001` 整图，否则按 `BodyBlockId` 分层。整图 `DrawOffset` 相对 JMA 实体原点，视图再下移 29 像素落到脚底。
-3. [BattleController](../src/Qhlc.Game/Combat/BattleController.cs) 用 [BattleEncounter](../src/Qhlc.Gameplay/Combat/Public/BattleEncounter.cs) 建立单位与原角色的对应关系。选招菜单和自动决策都向 Submit 提交 BattleAction。地图敌人与战斗单位从 `Character.GetAppearanceLayers()` 取外观；`NpcBlockId>0` 时 Game 读 `001` 整图，否则按 `BodyBlockId` 分层。整图 `DrawOffset` 相对 JMA 实体原点，视图再下移 29 像素落到脚底。
+3. [BattleController](../src/Qhlc.Game/Combat/BattleController.cs) 用 [BattleEncounter](../src/Qhlc.Gameplay/Combat/Public/BattleEncounter.cs) 建立单位与原角色的对应关系。选招菜单和自动决策都向 Submit 提交 BattleAction。剧情主角从成长数据取初始配招，不使用演练全技能开关。
 4. [Battle](../src/Qhlc.Gameplay/Combat/Public/Battle.cs) 先预览目标。BattleFxPlayer 启动 [SkillPlayback](../src/Qhlc.Game/Combat/Playback/SkillPlayback.cs)，到达命中点时回调 OnSkillImpact，控制器才调用 ExecuteAction 结算。多张图、多次音效可以共用一次命中。
 5. [HitPresenter](../src/Qhlc.Game/Combat/Feedback/HitPresenter.cs) 把 BattleStep 中的变化显示为血条、动作和数字。动作归位后继续下一指令。结束时 Complete 回写己方数值，MarkEncounterConsumed 防止回图后原地重复遇敌。
 
+## 剧情与存续
+
+- 规则：[成长表](../assets/data/progression/hero.json) 和 [初战表](../assets/data/encounters/opening.json) 随 Gameplay 嵌入，修改后重构建。[HeroGrowth](../src/Qhlc.Gameplay/Player/Public/HeroGrowth.cs) 推导等级、点数、初始技能。BattleEncounter.Complete 首次胜利结算时发奖；重复调用返回已有战果。
+- 操作：[CampaignHud](../src/Qhlc.Game/Ui/CampaignHud.cs) 显示地图状态，[GrowthPanel](../src/Qhlc.Game/Ui/GrowthPanel.cs) 只持有草稿。预览、确认分别经 PlayerCharacter.Preview 和 TryAllocate，UI 不直接改属性。
+- 持久化：GameMain 在建角、战后、确认加点、换装及手动存档时写入 [CampaignSave](../src/Qhlc.Gameplay/Save/Public/CampaignSave.cs)。[CampaignStore](../src/Qhlc.Gameplay/Save/Public/CampaignStore.cs) 负责文件替换与恢复；读入后按装备目录重建属性，再由 GameSession 校验地图和脚底坐标。战斗过程和草稿不存盘。
+- 制作交接见 [阶段计划](rpg/README.md) 和 [P01 验收](rpg/P01.md)。开发断点是仓库里的任务证据，与玩家存档分开管理。
+
 ## 按问题找文件
+
+游戏界面先看[汉阙·丹青规范](rpg/ui.zh-CN.md)。视觉与交互由 [JadeUi](../src/Qhlc.Game/Ui/JadeUi.cs) 统一，立像与血气条分别在 [HeroFigure](../src/Qhlc.Game/Ui/HeroFigure.cs) 和 [VitalRibbon](../src/Qhlc.Game/Ui/VitalRibbon.cs)。原创图面在 assets/images/ui/ink；[离线制版工具](../tools/ink/paint.py) 不参与运行时或产品工程构建。
 
 | 想改什么 | 从哪里看 |
 | --- | --- |
@@ -30,12 +39,15 @@ Godot 4.7 编辑器按 project.godot 所在目录查找同名程序集的工程�
 
 ## 代码放在哪里
 
+游戏图片、规则表和独立表现配置按[资源存放规范](../assets/README.md)归入 assets。场景仅负责节点和布局；构建嵌入表和运行时读取表共用 assets/data 下的模块目录。生成工具代码留在 tools，正式产物输出至 assets，分析用报告不进入游戏资源导入流程。
+
 `src/Qhlc.Gameplay/` 下按功能分目录。沿用 `Qhlc.<模块>.Public` 命名空间，跨模块调用从 Public 进入。实现细节优先使用 internal。
 
 - Inventory：装备目录、背包、初始物品。Player：角色、队伍、穿戴和属性。换装由 Player 的 EquipSwap 协调，Inventory 不需要知道角色类型。
 - World：WorldSessionFactory 创建或恢复地图会话，WorldSession 管理地图上的队伍和遇敌状态。贴图归档读取在 Core/Nts，贴图显示在 src/Qhlc.Game/World。
 - Combat：BattleEncounter 把队伍映射到战斗单位，战斗结束后回写一次。Battle 负责回合，Rules 负责决策、选取目标和状态结算。World 和 Combat 通过 Game 层切换，不直接互相调用。
-- Ui：与引擎无关的皮肤切片和窗口位置计算。实际控件在 src/Qhlc.Game/Ui。Save 目前仅提供快照；Quest 和 Dialogue 是预留目录。
+- Ui：与引擎无关的皮肤切片和窗口位置计算。实际控件在 src/Qhlc.Game/Ui。Quest 和 Dialogue 是预留目录。
+- Save：保留既有快照，剧情槽使用独立 [API-0002](../governance/registry/contracts/API-0002.yaml)，仅经 Player 和 Inventory 的 Public 契约还原角色与背包，不持有地图或节点。
 
 例如，修改技能命中范围先看 Combat/Rules/BattleTargeting.cs；改选人菜单看 src/Qhlc.Game/Combat/BattleCommandMenu.cs；改播放表现看 [技能扩展说明](combat/skill-effects.zh-CN.md)。
 

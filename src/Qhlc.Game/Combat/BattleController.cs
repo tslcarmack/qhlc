@@ -82,10 +82,11 @@ public partial class BattleController : Control
             var skillRows = SkillTable.Load(AssetsRoot);
             _profiles = BattleProfiles.Load();
             LoadBattlefield(Session.Map.Group);
+            var campaign = Session.Player.Growth != null;
             _encounter = new BattleEncounter(Session.Party, Session.MapNpcs, skillRows,
-                _profiles.Allies, _profiles.Enemies, _allSkills);
+                _profiles.Allies, campaign ? [Array.Empty<int>()] : _profiles.Enemies, _allSkills && !campaign);
             _battle = _encounter.Battle;
-            _menu = new BattleCommandMenu(_battle, _actors, commands, _turn, _hint, _allSkills, Submit, StartAuto);
+            _menu = new BattleCommandMenu(_battle, _actors, commands, _turn, _hint, _allSkills && !campaign, Submit, StartAuto);
             BuildActors();
             StartBattleMusic();
             Resized += LayoutActors;
@@ -308,6 +309,12 @@ public partial class BattleController : Control
         _outcome.Text = result.EndReason == "fled" ? "成功撤離" : won ? "勝利" : result.WinnerTeam == 1 ? "敗北" : "平局";
         _turn.Text = $"戰鬥結束 · {result.Rounds} 回合";
         _hint.Text = "返回地圖";
+        if (won && Session!.Player.Growth is { } growth)
+        {
+            var reward = _encounter.Reward;
+            _hint.Text = $"经验 +{reward.Experience}   铜钱 +{reward.Coins}";
+            if (reward.Levels > 0) _outcome.Text = $"胜利 · 升至 {growth.Level} 级";
+        }
         _waiting = false;
         _menu.Clear();
         foreach (var view in _actors.Values) view.Active = false;

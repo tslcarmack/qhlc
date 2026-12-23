@@ -1,0 +1,30 @@
+id: CHG-0015
+title: 单机 RPG 制作计划和第一阶段成长存续
+requirements: [REQ-0013]
+scope: [player, inventory, world, combat, save, ui, tests, docs, assets, tools, scripts]
+impact:
+  modules: [MOD-PLAYER, MOD-SAVE, MOD-INVENTORY, MOD-WORLD, MOD-COMBAT, MOD-UI]
+  apis: [API-0002, HeroGrowth, WorldSessionFactory.Open, BattleEncounter]
+  data_migration: false
+  manual_review:
+    - description: 检查四系创建、战后加点、切换窗口和退出续玩，确认可读性与难度
+      confirmed: true
+acceptance:
+  - 符合 REQ-0013，单机剧情存档与演练隔离。
+  - 按体验反馈重做 P01 标题、建角、地图、人物及装备的视觉与交互，沉淀可复用美术规范，不改变成长和存档契约。
+  - 游戏图片和数据统一归档 assets，更新构建、运行时、生成工具和断点引用，校验资源内容与导入标识不变。
+verification:
+  tests: [TEST-0014]
+  checks: [architecture, contracts, doc-language]
+documentation:
+  - assets/README.md
+  - docs/rpg/README.md
+  - docs/rpg/P01.md
+  - docs/rpg/ui.zh-CN.md
+  - docs/architecture.zh-CN.md
+recovery:
+  rollback: code_only
+  notes: 剧情存档独立版本，回退程序时保留用户文件；不改旧快照契约。
+approvals:
+  implementer: self
+  reviewer: optional

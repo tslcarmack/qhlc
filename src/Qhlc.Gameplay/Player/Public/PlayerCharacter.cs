@@ -7,4 +7,51 @@ public sealed class PlayerCharacter : Character
 {
     public PlayerCharacter(int id, string name, int bodyBlockId, CharacterStats baseStats, IEquipCatalog catalog)
         : base(id, name, bodyBlockId, baseStats, catalog) { }
+
+    /// <summary>演练角色不参与剧情进度。</summary>
+    public HeroGrowth? Growth { get; }
+
+    /// <summary>建立独立于 NPC 范本属性的剧情角色，外观仍使用可合成的身体块。</summary>
+    public PlayerCharacter(int id, string name, int bodyBlockId, HeroGrowth growth, IEquipCatalog catalog)
+        : base(id, name, bodyBlockId, growth.Stats(growth.Spent), catalog)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 10 || name.Any(char.IsControl))
+            throw new InvalidDataException("姓名需要 1 至 10 个字符");
+        Growth = growth;
+    }
+
+    /// <summary>传入确认后的累计点数，预览时保留当前损血与 SP 消耗量。</summary>
+    public CharacterStats Preview(StatPoints proposed)
+    {
+        if (Growth == null || !Growth.CanSpend(proposed)) throw new ArgumentOutOfRangeException(nameof(proposed));
+        return WithEquipment(WithCurrentVitals(Growth.Stats(proposed)));
+    }
+
+    /// <summary>原子确认整批加点。拒绝透支和撤回已经确认的点数。</summary>
+    public bool TryAllocate(StatPoints proposed)
+    {
+        if (Growth == null || !Growth.CanSpend(proposed)) return false;
+        BaseStats = WithCurrentVitals(Growth.Stats(proposed));
+        Growth.Commit(proposed);
+        return true;
+    }
+
+    private CharacterStats WithCurrentVitals(CharacterStats proposed) => proposed with
+    {
+        Hp = BaseStats.Hp == 0 ? 0 : BaseStats.Hp + proposed.MaxHp - BaseStats.MaxHp,
+        Sp = BaseStats.Sp + proposed.MaxSp - BaseStats.MaxSp
+    };
+
+    /// <summary>仅由战斗完成入口在胜利时调用。升级回满体力和能量。</summary>
+    public VictoryReward RewardVictory(int enemies)
+    {
+        if (Growth == null) return default;
+        var reward = Growth.Win(enemies);
+        if (reward.Levels > 0)
+        {
+            BaseStats = Growth.Stats(Growth.Spent);
+            SetCurrentVitals(EffectiveStats().MaxHp, BaseStats.MaxSp);
+        }
+        return reward;
+    }
 }

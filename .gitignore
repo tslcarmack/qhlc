@@ -15,9 +15,22 @@ obj/
 .DS_Store
 Thumbs.db
 
-# 美术/音频等大资源：仅本地，不提交（保留目录占位）
+# 外部原始资源仅本地同步；只开放项目自有资源的目录和类型。
 assets/**
 !assets/.gitkeep
+!assets/README.md
+!assets/data/
+!assets/data/combat/
+!assets/data/combat/*.json
+!assets/data/progression/
+!assets/data/progression/*.json
+!assets/data/encounters/
+!assets/data/encounters/*.json
+!assets/images/
+!assets/images/ui/
+!assets/images/ui/ink/
+!assets/images/ui/ink/*.png
+!assets/images/ui/ink/*.png.import
 
 # 本地 git worktree
 .worktrees/

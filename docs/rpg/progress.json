@@ -1,0 +1,75 @@
+{
+  "branch": "codex/rpg-01-progression",
+  "base": "8074078b5ef27516936593e2ce39ef25fb04a2ba",
+  "change": "CHG-0015",
+  "record": "docs/rpg/P01.md",
+  "next": "已获授权本地归档 P01，随后建立独立 P02 分支与变更，从 02A 开始。",
+  "tasks": [
+    {"id":"01A","name":"基线和计划","after":null,"state":"verified","evidence":"已核对分支和 REQ-0013，范围见 P01.md。"},
+    {"id":"01B","name":"成长与战斗规则","after":"01A","state":"verified","evidence":"Debug 构建通过；TEST-0014 通过 7 项，覆盖配招、胜负、加点和跨级。"},
+    {"id":"01C","name":"存档与恢复","after":"01B","state":"verified","evidence":"TEST-0014 通过 11 项，含真实文件替换、备份恢复、版本拒绝与装备重建。"},
+    {"id":"01D","name":"剧情场景接入","after":"01C","state":"verified","evidence":"汉阙 1.0：标题、命书、地图、人物志和武备已接入。Debug 构建、TEST-0014 共 12 项、四系换装及跨进程续玩均通过；Godot .NET 4.7.2 下复查风系 800×600 五张画面。未验收项见 ui.zh-CN.md。"},
+    {"id":"01R","name":"图片和数据资源归档","after":"01D","state":"verified","evidence":"14 张图片、8 份 JSON 迁移前后内容哈希一致，14 份 .import 保留 UID 且新缓存可用。资源目录检查、Debug 构建、12 项集成测试、四系换装及独立进程续玩通过，风系实机复查标题和地图。旧空目录未删除，Git 不跟踪空目录。"},
+    {"id":"01E","name":"回归与放行","after":"01R","state":"verified","evidence":"用户实测确认，CHG-0015 完整检查通过，Release 146 项；四系鼠标键盘测试、跨进程续玩和 1714 场景回放通过。残留警告见 P01。"},
+    {"id":"02A","name":"背包、消耗品和装备对比","after":"01E","state":"todo","evidence":""},
+    {"id":"02B","name":"战斗用药、取消与库存回归","after":"02A","state":"todo","evidence":""},
+    {"id":"03A","name":"技能图谱、合法性与点数","after":"02B","state":"todo","evidence":""},
+    {"id":"03B","name":"技能树、重置和战斗映射","after":"03A","state":"todo","evidence":""},
+    {"id":"04A","name":"捕捉、招募和名册存续","after":"03B","state":"todo","evidence":""},
+    {"id":"04B","name":"布阵、伙伴指令、羁绊","after":"04A","state":"todo","evidence":""},
+    {"id":"05A","name":"地图出口与事件、对话条件","after":"04B","state":"todo","evidence":""},
+    {"id":"05B","name":"任务日志、奖励幂等与分支恢复","after":"05A","state":"todo","evidence":""},
+    {"id":"06A","name":"声望、通行和势力委托","after":"05B","state":"todo","evidence":""},
+    {"id":"06B","name":"商店、客栈与经济平衡","after":"06A","state":"todo","evidence":""},
+    {"id":"07A","name":"穿越序章与首个伙伴任务","after":"06B","state":"todo","evidence":""},
+    {"id":"07B","name":"黄巾之乱、首章内容验收","after":"07A","state":"todo","evidence":""},
+    {"id":"08A","name":"后续战役与多结局","after":"07B","state":"todo","evidence":""},
+    {"id":"08B","name":"兼容性、导出包与发行审核","after":"08A","state":"todo","evidence":""}
+  ],
+  "artifacts": {
+    "01E": ["governance/trace/changes/CHG-0015.yaml", "docs/rpg/P01.md", "tests/godot/campaign_smoke.gd"],
+    "01A": [
+      "docs/rpg/README.md",
+      "docs/rpg/P01.md",
+      "governance/trace/requirements/REQ-0013.yaml",
+      "scripts/rpg_status.ps1"
+    ],
+    "01B": [
+      "assets/data/progression/hero.json",
+      "assets/data/encounters/opening.json",
+      "src/Qhlc.Gameplay/Player/Public/HeroGrowth.cs",
+      "src/Qhlc.Gameplay/Player/Public/GrowthRules.cs",
+      "src/Qhlc.Gameplay/World/Public/OpeningEncounter.cs",
+      "tests/Qhlc.Integration.Tests/HeroGrowthTests.cs"
+    ],
+    "01C": [
+      "governance/registry/contracts/API-0002.yaml",
+      "src/Qhlc.Gameplay/Save/Public/CampaignSave.cs",
+      "src/Qhlc.Gameplay/Save/Public/CampaignStore.cs",
+      "tests/Qhlc.Integration.Tests/CampaignStoreTests.cs"
+    ],
+    "01D": [
+      "src/Qhlc.Game/World/GameSession.cs",
+      "src/Qhlc.Game/Ui/JadeUi.cs",
+      "src/Qhlc.Game/Ui/GrowthPanel.cs",
+      "src/Qhlc.Game/Ui/CampaignHud.cs",
+      "tests/godot/campaign_smoke.gd",
+      "scripts/rpg_p01.ps1",
+      "docs/rpg/ui.zh-CN.md",
+      "src/Qhlc.Game/Ui/HeroFigure.cs",
+      "src/Qhlc.Game/Ui/VitalRibbon.cs",
+      "assets/images/ui/ink/mountains.png",
+      "tools/ink/paint.py"
+    ],
+    "01R": [
+      "assets/README.md",
+      "scripts/check_assets.ps1",
+      "assets/data/combat/battle_audio.json",
+      "assets/data/combat/battle_feedback_audio.json",
+      "assets/data/combat/battle_profiles.json",
+      "assets/data/combat/client_fx.json",
+      "assets/data/combat/summon_sequences.json",
+      "assets/data/combat/skill_rules.json"
+    ]
+  }
+}

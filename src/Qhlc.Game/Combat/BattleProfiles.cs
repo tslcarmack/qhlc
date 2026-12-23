@@ -10,7 +10,7 @@ internal sealed record BattleProfiles(int[][] Allies, int[][] Enemies, int[] Con
 {
     public static BattleProfiles Load()
     {
-        var text = Godot.FileAccess.GetFileAsString("res://scenes/combat/battle_profiles.json");
+        var text = Godot.FileAccess.GetFileAsString("res://assets/data/combat/battle_profiles.json");
         var profile = JsonSerializer.Deserialize<BattleProfiles>(text);
         if (profile is not
             {
