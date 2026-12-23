@@ -65,10 +65,13 @@ public sealed class CampaignStore(string path)
         if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("Version", out var version) ||
             version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out var number))
             throw new InvalidDataException("缺少存档版本");
-        if (number is not (1 or CampaignSave.CurrentVersion)) throw new NotSupportedException($"不支持剧情存档版本 {number}");
+        if (number is < 1 or > CampaignSave.CurrentVersion) throw new NotSupportedException($"不支持剧情存档版本 {number}");
         // .NET 8 的位置记录缺字段会静默填零。即使为零的字段也必须完整。
         foreach (var property in typeof(CampaignSave).GetProperties())
+        {
+            if (number < 3 && property.Name is nameof(CampaignSave.SkillRanks) or nameof(CampaignSave.Loadout)) continue;
             if (!root.TryGetProperty(property.Name, out _)) throw new InvalidDataException($"缺少字段 {property.Name}");
+        }
         var points = root.GetProperty("Spent");
         if (points.ValueKind != JsonValueKind.Object || typeof(StatPoints).GetProperties()
                 .Any(p => p.CanWrite && !points.TryGetProperty(p.Name, out _)))

@@ -210,7 +210,7 @@ public sealed class Battle
     {
         if (CurrentActor is not { } actor || actor.Uid != action.Actor || actor.CannotAct
             || action.Kind != BattleActionKind.Skill || action.SkillId is not { } id
-            || !actor.Skills.Contains(id) || !_skills.TryGetValue(id, out var skill) || actor.Sp < skill.Row.Mp)
+            || !actor.Skills.Contains(id) || !_skills.TryGetValue(id, out var skill) || actor.Sp < actor.SpCost(skill))
             return [];
         return _targeting.SkillTargets(actor, action, skill);
     }
@@ -219,13 +219,14 @@ public sealed class Battle
     private BattleStep UseSkill(BattleUnit actor, BattleAction action, BattleSkill skill, Random rng)
     {
         var row = skill.Row;
-        if (actor.Sp < row.Mp)
+        var cost = actor.SpCost(skill);
+        if (actor.Sp < cost)
             return Record(action, $"{actor.Name} SP 不足，無法使用 {row.Name}。", Array.Empty<BattleHit>());
         var targets = _targeting.SkillTargets(actor, action, skill);
         if (targets.Count == 0)
             return Record(action, "沒有符合技能效果的目標。", Array.Empty<BattleHit>());
 
-        actor.Sp -= row.Mp;
+        actor.Sp -= cost;
         var hits = new List<BattleHit>();
         foreach (var target in targets)
         {

@@ -29,6 +29,7 @@ public static class BattleUnitMapper
             Element = s.Element,
             Leader = leader,
             Skills = skills ?? Array.Empty<int>(),
+            SkillRanks = (character as PlayerCharacter)?.Growth?.SkillRanks,
         };
     }
 

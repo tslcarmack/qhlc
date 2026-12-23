@@ -1,0 +1,11 @@
+id: REQ-0016
+title: 四系特技成长与个人配招
+module: MOD-PLAYER
+status: active
+priority: high
+description_zh: 剧情角色消耗技能点研习特技，战斗按个人配招和等级结算。
+acceptance:
+  - 四系可预览，拒绝未结识跨系、未满足前置、超支及越级，重置保留本命。
+  - 学习与配招可取消，确认后存续，等级影响实际消耗，演练独立。
+  - 一版和二版旧档继承点数与库存，非法三版和未知版本不得静默覆盖。
+tests: [TEST-0017]

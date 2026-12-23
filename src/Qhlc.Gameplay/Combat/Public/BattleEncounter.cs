@@ -40,10 +40,11 @@ public sealed class BattleEncounter
             {
                 var slot = units.Count;
                 var ids = character is PlayerCharacter { Growth: { } growth }
-                    ? new[] { growth.StarterSkill }
+                    ? growth.Loadout.ToArray()
                     : team == 0 && unlocked != null ? unlocked : loadouts[slot % loadouts.Length].Where(available.Contains).ToArray();
-                if (character is PlayerCharacter { Growth: not null } && !available.Contains(ids[0]))
-                    throw new InvalidDataException($"缺少初始技能 {ids[0]}");
+                if (character is PlayerCharacter { Growth: not null })
+                    foreach (var id in ids)
+                        if (!available.Contains(id)) throw new InvalidDataException($"缺少出战技能 {id}");
                 var unit = BattleUnitMapper.From(character, team, slot, team == 0 && ReferenceEquals(character, party.Leader), ids);
                 _characters.Add(unit.Uid, character);
                 units.Add(unit);

@@ -80,10 +80,11 @@ internal sealed class BattleCommandMenu(Battle battle, IReadOnlyDictionary<int, 
         if (pages > 1) AddPageButton("<", () => ShowSkills(actor, family, (page + pages - 1) % pages));
         foreach (var skill in skills.Skip(page * size).Take(size))
         {
-            var button = AddButton($"{skill.Row.Name} {skill.Row.Mp}", () => ShowTargets(actor, skill, back: () => ShowSkills(actor, family, page)));
+            var cost = actor.SpCost(skill);
+            var button = AddButton($"{skill.Row.Name} {cost}", () => ShowTargets(actor, skill, back: () => ShowSkills(actor, family, page)));
             button.SetMeta("skill_id", skill.Row.Id);
-            button.Disabled = actor.Sp < skill.Row.Mp || battle.TargetCandidates(actor, skill).Count == 0;
-            button.TooltipText = $"{skill.Row.Id} {skill.Row.Name}  {skill.Row.Mp} SP\n{skill.Row.Description}";
+            button.Disabled = actor.Sp < cost || battle.TargetCandidates(actor, skill).Count == 0;
+            button.TooltipText = $"{skill.Row.Id} {skill.Row.Name}  {cost} SP\n{skill.Row.Description}";
         }
         if (pages > 1) AddPageButton(">", () => ShowSkills(actor, family, (page + 1) % pages));
         AddButton("返回", () => { if (family.HasValue) ShowSkills(actor); else ShowPlayer(actor); });

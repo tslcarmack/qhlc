@@ -1,3 +1,5 @@
+using Qhlc.Player.Public;
+
 namespace Qhlc.Combat.Public;
 
 /// <summary>战斗单位（可变 HP/SP，供回合引擎就地结算）。</summary>
@@ -21,6 +23,12 @@ public sealed class BattleUnit
     public int Element { get; init; }
     public bool Leader { get; init; }
     public IReadOnlyList<int> Skills { get; init; } = Array.Empty<int>();
+    internal IReadOnlyDictionary<int, int>? SkillRanks { get; init; }
+
+    /// <summary>按开战时的个人阶数计算实耗。未挂剧情成长的单位保留原表消耗。</summary>
+    public int SpCost(BattleSkill skill) => SkillRanks == null ? skill.Row.Mp :
+        SkillTree.Default.SpCost(skill.Row.Mp, SkillRanks.GetValueOrDefault(skill.Row.Id));
+
     public bool Defending { get; set; }
     public int FrozenTurns => Statuses.GetValueOrDefault(BattleStatus.Frozen);
     public bool CannotAct => Statuses.Keys.Any(BattleStatus.BlocksAction);
@@ -126,6 +134,7 @@ public sealed class BattleUnit
             Element = Element,
             Leader = Leader,
             Skills = Skills,
+            SkillRanks = SkillRanks,
             Passives = BattlePassive.Resolve(Skills),
             GuardSource = GuardSource,
             Protector = Protector,

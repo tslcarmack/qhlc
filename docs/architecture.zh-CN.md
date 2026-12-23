@@ -14,7 +14,7 @@ Godot 4.7 编辑器按 project.godot 所在目录查找同名程序集的工程�
 
 1. [GameMain](../src/Qhlc.Game/GameMain.cs) 在启动时校验资源，选择区域与角色，创建装备目录和演练背包。[标题界面](../src/Qhlc.Game/Ui/LoginController.cs) 分流：战斗演练直接进入地图；新旅程或继续旅程通过 [GameSession](../src/Qhlc.Game/World/GameSession.cs) 创建剧情专属地图、主角和背包，校验成功后才进入地图。
 2. [WorldMapController](../src/Qhlc.Game/World/WorldMapController.cs) 调用 [WorldSessionFactory.Open](../src/Qhlc.Gameplay/World/Public/WorldSessionFactory.cs) 创建或恢复地图。PlayerPathDriver 推进移动，WorldSession 检查遇敌。进入战斗前，GameMain 保留会话，释放地图场景。地图敌人与战斗单位从 `Character.GetAppearanceLayers()` 取外观；`NpcBlockId>0` 时 Game 读 `001` 整图，否则按 `BodyBlockId` 分层。整图 `DrawOffset` 相对 JMA 实体原点，视图再下移 29 像素落到脚底。
-3. [BattleController](../src/Qhlc.Game/Combat/BattleController.cs) 用 [BattleEncounter](../src/Qhlc.Gameplay/Combat/Public/BattleEncounter.cs) 建立单位与原角色的对应关系。选招菜单和自动决策都向 Submit 提交 BattleAction。剧情主角从成长数据取初始配招，不使用演练全技能开关。
+3. [BattleController](../src/Qhlc.Game/Combat/BattleController.cs) 用 [BattleEncounter](../src/Qhlc.Gameplay/Combat/Public/BattleEncounter.cs) 建立单位与原角色的对应关系。选招菜单和自动决策都向 Submit 提交 BattleAction。剧情主角从成长数据取个人配招与阶数，不使用演练全技能开关。
 4. [Battle](../src/Qhlc.Gameplay/Combat/Public/Battle.cs) 先预览目标。BattleFxPlayer 启动 [SkillPlayback](../src/Qhlc.Game/Combat/Playback/SkillPlayback.cs)，到达命中点时回调 OnSkillImpact，控制器才调用 ExecuteAction 结算。多张图、多次音效可以共用一次命中。
 5. [HitPresenter](../src/Qhlc.Game/Combat/Feedback/HitPresenter.cs) 把 BattleStep 中的变化显示为血条、动作和数字。动作归位后继续下一指令。结束时 Complete 回写己方数值，MarkEncounterConsumed 防止回图后原地重复遇敌。
 
@@ -30,6 +30,12 @@ Godot 4.7 编辑器按 project.godot 所在目录查找同名程序集的工程�
 - [P02](rpg/P02.md) 使用 [药品表](../assets/data/inventory/medicines.json) 配置药效。物品 Id 对应 Item.Dat，不是图标号。[ItemIcons](../src/Qhlc.Game/Ui/ItemIcons.cs) 统一按表中图组和图标号加载 BMg，地图行囊与武备共享缓存。新物品不单绘图标。
 - [BagPanel](../src/Qhlc.Game/Ui/BagPanel.cs) 预览由 Medicine 和 EquipSwap 提供。GameSession 只在新建时发放初始药品；CampaignSave 读取一版旧档时补给，二版只还原现存数量。
 - 战斗模块通过 Inventory.Public 读取和扣减同一背包。Battle.Medicines 只预览；确认后在 ExecuteAction 结算，BattleHit 回传实际增量。战斗中不落盘，Complete 后和角色一起保存。演练不挂剧情库存。
+
+## 特技成长
+
+- [P03](rpg/P03.md) 的 [图谱](../assets/data/progression/skills.json) 放在 Player 的成长数据目录。SkillTree 在加载时验证入口、位置与逐层依赖，SkillBook 检查全套前置、点数和出战上限。HeroGrowth 只接受本人的合法配置；跨系资格由角色提供，P04 接入结识记录。
+- [特技谱](../src/Qhlc.Game/Ui/SkillPanel.cs) 为每次打开创建独立草稿。[SkillBranch](../src/Qhlc.Game/Ui/SkillBranch.cs) 只绘制路线和节点。确认后写三版剧情档，取消不落盘。旧档回读默认只有本命一阶，不追扣技能点。
+- BattleEncounter 读取个人出战顺序，BattleUnitMapper 带入开战时的阶数。手选、自动、预览和结算统一使用 BattleUnit.SpCost，不改共享的 SkillRecord、伤害或播放时序。演练继续使用原表。
 
 ## 按问题找文件
 

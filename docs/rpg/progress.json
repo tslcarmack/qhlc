@@ -1,9 +1,9 @@
 {
-  "branch": "codex/rpg-02-inventory",
-  "base": "76665c93691bfa42d2b7e8491a80c0fc70ff3cac",
-  "change": "CHG-0017",
-  "record": "docs/rpg/P02.md",
-  "next": "按授权本地归档 P02，建立 codex/rpg-03-skills，登记 P03 范围。",
+  "branch": "codex/rpg-03-skills",
+  "base": "e62a0e83785885c374c148eb85f7028768143459",
+  "change": "CHG-0018",
+  "record": "docs/rpg/P03.md",
+  "next": "按授权本地归档 P03，建立 codex/rpg-04-companions 并登记 P04。",
   "tasks": [
     {"id":"01A","name":"基线和计划","after":null,"state":"verified","evidence":"已核对分支和 REQ-0013，范围见 P01.md。"},
     {"id":"01B","name":"成长与战斗规则","after":"01A","state":"verified","evidence":"Debug 构建通过；TEST-0014 通过 7 项，覆盖配招、胜负、加点和跨级。"},
@@ -14,9 +14,10 @@
     {"id":"02A","name":"背包、消耗品和装备对比","after":"01E","state":"verified","evidence":"Debug 构建、改接 BMg 后 15 图 9 表检查、药品与装备映射及 3 项集成测试、风系行囊与独立重启通过。"},
     {"id":"02B","name":"战斗用药、取消与库存回归","after":"02A","state":"verified","evidence":"P02 阶段脚本通过：15 图 9 表，四系复测、TEST-0016 共 10 项、风系战斗用药与独立进程重启通过。"},
     {"id":"02E","name":"行囊回归与放行","after":"02B","state":"verified","evidence":"用户确认实测 P02 通过；rpg_p02.ps1 通过，CHG-0017 全量检查通过，Release 156 项。"},
-    {"id":"03A","name":"技能图谱、合法性与点数","after":"02E","state":"todo","evidence":""},
-    {"id":"03B","name":"技能树、重置和战斗映射","after":"03A","state":"todo","evidence":""},
-    {"id":"04A","name":"捕捉、招募和名册存续","after":"03B","state":"todo","evidence":""},
+    {"id":"03A","name":"技能图谱、合法性与点数","after":"02E","state":"verified","evidence":"Debug 构建及 TEST-0017 共 9 项通过，59 招全可达并匹配主动技能，含风系汇合、旧档与非法数据。"},
+    {"id":"03B","name":"技能树、重置和战斗映射","after":"03A","state":"verified","evidence":"rpg_p03.ps1 通过：15 图 10 表、P01/P02 全部阶段流程、TEST-0017 共 10 项、火系独立进程施放与重置通过。"},
+    {"id":"03E","name":"特技回归与放行","after":"03B","state":"verified","evidence":"用户已实测确认 P03，rpg_p03.ps1 和 CHG-0018 全量检查通过，Release 166 项。"},
+    {"id":"04A","name":"捕捉、招募和名册存续","after":"03E","state":"todo","evidence":""},
     {"id":"04B","name":"布阵、伙伴指令、羁绊","after":"04A","state":"todo","evidence":""},
     {"id":"05A","name":"地图出口与事件、对话条件","after":"04B","state":"todo","evidence":""},
     {"id":"05B","name":"任务日志、奖励幂等与分支恢复","after":"05A","state":"todo","evidence":""},
@@ -28,6 +29,9 @@
     {"id":"08B","name":"兼容性、导出包与发行审核","after":"08A","state":"todo","evidence":""}
   ],
   "artifacts": {
+    "03E": ["docs/rpg/P03.md","governance/trace/changes/CHG-0018.yaml","scripts/rpg_p03.ps1"],
+    "03B": ["src/Qhlc.Game/Ui/SkillPanel.cs","src/Qhlc.Game/Ui/SkillBranch.cs","src/Qhlc.Gameplay/Combat/Public/BattleUnit.cs","tests/godot/campaign_skills.gd","scripts/rpg_p03.ps1"],
+    "03A": ["assets/data/progression/skills.json","src/Qhlc.Gameplay/Player/Public/SkillTree.cs","src/Qhlc.Gameplay/Player/Public/SkillBook.cs","tests/Qhlc.Integration.Tests/SkillBookTests.cs","src/Qhlc.Gameplay/Save/Public/CampaignSave.cs"],
     "02E": ["docs/rpg/P02.md","governance/trace/changes/CHG-0017.yaml"],
     "02B": ["src/Qhlc.Gameplay/Combat/Public/BattleMedicine.cs","src/Qhlc.Game/Ui/ItemIcons.cs","src/Qhlc.Core/Nts/ItemIconResolver.cs","tests/Qhlc.Combat.Tests/BattleMedicineTests.cs","tests/Qhlc.Core.Tests/ItemIconResolverTests.cs","scripts/rpg_p02.ps1"],
     "02A": ["assets/data/inventory/medicines.json","src/Qhlc.Gameplay/Inventory/Public/Medicine.cs","src/Qhlc.Game/Ui/BagPanel.cs","tests/Qhlc.Integration.Tests/CampaignInventoryTests.cs","tests/godot/campaign_inventory.gd"],

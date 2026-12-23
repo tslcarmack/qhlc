@@ -21,6 +21,8 @@ internal sealed class CampaignHud
     private readonly Func<(bool Success, string Text)> _save;
     internal GrowthPanel Growth { get; }
     internal BagPanel Bag { get; }
+    internal SkillPanel Skills { get; }
+    private readonly Label _skillPoints;
 
     internal CampaignHud(CanvasLayer parent, PlayerCharacter hero, string assetsRoot, Func<(bool, string)> save,
         string notice, Action equip, Action challenge, Action leave, Func<bool> busy,
@@ -47,10 +49,10 @@ internal sealed class CampaignHud
         _identity.Name = "Identity";
         _health = new(_summary, 85, 37, 173, false);
         _energy = new(_summary, 85, 59, 173, true);
-        _commands = new Control { Name = "Commands", Size = new(443, 98) };
+        _commands = new Control { Name = "Commands", Size = new(497, 98) };
         root.AddChild(_commands);
         _commands.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight, Control.LayoutPresetMode.KeepSize);
-        Motif(_commands, "brush", -40, 0, 556, 120, "0b191bf5");
+        Motif(_commands, "brush", -40, 0, 616, 120, "0b191bf5");
         _notice = Text(root, notice, 0, 0, 295, 16, Gold, centered: true);
         _notice.AddThemeStyleboxOverride("normal", Brush("091719f0"));
         _notice.Name = "Notice";
@@ -59,12 +61,16 @@ internal sealed class CampaignHud
         _notice.Position += new Vector2(4, -12);
         Growth = new GrowthPanel(root, hero, assetsRoot, () => Save(), () => SetModal(busy()));
         Bag = new BagPanel(root, hero, inventory, catalog, icons, Save, changed, () => SetModal(busy()));
+        Skills = new SkillPanel(root, hero.Growth, assetsRoot, Save, () => SetModal(busy()));
         Command("OpenGrowth", "人物", "hero", 0, Growth.Toggle);
         Command("OpenEquip", "装备", "armor", 1, equip);
         Command("OpenBag", "行囊", "bag", 2, Bag.Open);
-        Command("Challenge", "讨伐流寇", "battle", 3, challenge);
-        Command("SaveJourney", "保存", "scroll", 4, () => Save());
-        Command("BackToTitle", "存档退出", "gate", 5, () => { if (Save()) leave(); });
+        Command("OpenSkills", "特技", element.ToString(), 3, Skills.Open);
+        Command("Challenge", "讨伐流寇", "battle", 4, challenge);
+        Command("SaveJourney", "保存", "scroll", 5, () => Save());
+        Command("BackToTitle", "存档退出", "gate", 6, () => { if (Save()) leave(); });
+        _skillPoints = Text(_commands, "", 252, 10, 24, 15, Ivory, centered: true);
+        _skillPoints.AddThemeStyleboxOverride("normal", Box(Red, Gold));
         _points = Text(_commands, "", 45, 10, 24, 15, Ivory, centered: true);
         _points.AddThemeStyleboxOverride("normal", Box(Red, Gold));
         Refresh();
@@ -72,7 +78,7 @@ internal sealed class CampaignHud
         void Command(string id, string text, string icon, int index, Action pressed)
         {
             var strong = id == "Challenge";
-            var x = 8 + index * 71;
+            var x = 8 + index * 69;
             var size = strong ? 60 : 46;
             var button = JadeUi.Action(_commands, id, "", x, 5, 68,
                 () => { if (!busy()) pressed(); }, height: 86);
@@ -112,7 +118,8 @@ internal sealed class CampaignHud
     internal void SetModal(bool busy)
     {
         if (busy)
-            _returnFocus = _commands.GetNode<Button>(Growth.Visible ? "OpenGrowth" : Bag.Visible ? "OpenBag" : "OpenEquip");
+            _returnFocus = _commands.GetNode<Button>(Growth.Visible ? "OpenGrowth" : Bag.Visible ? "OpenBag" :
+                Skills.Visible ? "OpenSkills" : "OpenEquip");
         _summary.Visible = _commands.Visible = !busy;
         foreach (var button in _commands.GetChildren().OfType<Button>())
             button.Disabled = busy;
@@ -143,5 +150,7 @@ internal sealed class CampaignHud
         _energy.Show(s.Sp, s.MaxSp);
         _points.Text = g.FreePoints.ToString();
         _points.Visible = g.FreePoints > 0;
+        _skillPoints.Text = g.SkillPoints.ToString();
+        _skillPoints.Visible = g.SkillPoints > 0;
     }
 }

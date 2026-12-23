@@ -1,0 +1,26 @@
+id: CHG-0018
+title: P03 四系特技谱与战斗配招
+requirements: [REQ-0016]
+scope: [player, combat, ui, save, assets, tests, scripts, docs]
+impact:
+  modules: [MOD-PLAYER, MOD-COMBAT, MOD-UI, MOD-SAVE]
+  apis: [API-0002, HeroGrowth, BattleEncounter]
+  data_migration: true
+  manual_review:
+    - description: 实测四系路线及锁定提示、研习与取消、重置、配招施放和续玩。
+      confirmed: true
+acceptance:
+  - 个人技能图谱校验前置和预算，未开放系只读，重置返还实际投入。
+  - 保留旧版读档，战斗按人计算气力，不修改共享技能表。
+verification:
+  tests: [TEST-0017]
+  checks: [architecture, contracts, doc-language]
+documentation:
+  - docs/rpg/P03.md
+  - assets/README.md
+recovery:
+  rollback: code_only
+  notes: 回退前分别保留三版和旧版存档，旧程序不能读取三版。
+approvals:
+  implementer: self
+  reviewer: optional

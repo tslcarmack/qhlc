@@ -11,7 +11,7 @@ internal sealed class BattlePlanner(IReadOnlyList<BattleUnit> units, IReadOnlyDi
         var hurt = units.Where(u => u.Team == actor.Team && u.IsAlive && u.Hp < u.MaxHp * 0.4)
             .MinBy(u => (double)u.Hp / u.MaxHp);
         var usable = actor.Skills.Where(skills.ContainsKey).Select(id => skills[id])
-            .Where(s => s.Row.Mp <= actor.Sp).ToArray();
+            .Where(s => actor.SpCost(s) <= actor.Sp).ToArray();
         if (units.FirstOrDefault(u => u.Team == actor.Team && !u.IsAlive) is { } fallen
             && usable.FirstOrDefault(s => s.Effect == SkillEffect.Revive) is { } revive)
             return new(actor.Uid, BattleActionKind.Skill, revive.Row.Id, [fallen.Uid]);

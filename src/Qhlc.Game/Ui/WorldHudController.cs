@@ -29,7 +29,7 @@ public partial class WorldHudController : CanvasLayer
 
     public bool SuppressesMapPathing =>
         (_status is { Visible: true }) || (_equip is { Visible: true }) || _campaign?.Growth.Visible == true
-        || _campaign?.Bag.Visible == true;
+        || _campaign?.Bag.Visible == true || _campaign?.Skills.Visible == true;
 
     public override void _Ready()
     {
@@ -74,7 +74,7 @@ public partial class WorldHudController : CanvasLayer
     {
         if (_campaign != null)
         {
-            if (_equip?.Visible != true && !_campaign.Bag.Visible) _campaign.Growth.Toggle();
+            if (_equip?.Visible != true && !_campaign.Bag.Visible && !_campaign.Skills.Visible) _campaign.Growth.Toggle();
             return;
         }
         if (_status is null)
@@ -89,6 +89,7 @@ public partial class WorldHudController : CanvasLayer
 
     private void CloseTop()
     {
+        if (_campaign?.Skills.Visible == true) { _campaign.Skills.Cancel(); return; }
         if (_campaign?.Bag.Visible == true) { _campaign.Bag.Close(); return; }
         _campaign?.Growth.Close();
         if (_equip is { Visible: true })
