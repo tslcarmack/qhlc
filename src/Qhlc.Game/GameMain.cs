@@ -67,7 +67,12 @@ public partial class GameMain : Node2D
     public void ReturnToWorld(bool won)
     {
         GD.Print($"GameMain: battle ended won={won}");
-        if (_campaign != null) _notice = SaveCampaign().Text;
+        if (_campaign != null)
+        {
+            _campaign.RecordBattle(won, _duelId != null);
+            _notice = SaveCampaign().Text;
+        }
+        _duelId = null;
         ChangeState(SliceGameState.WorldRoam);
     }
 
@@ -196,6 +201,18 @@ public partial class GameMain : Node2D
         }
     }
 
+    /// <summary>候选地图和独立队伍均有效且已存盘后才换场。失败时当前视图与存档不变。</summary>
+    private void Travel(GameSession origin)
+    {
+        if (_campaign != origin || _stashedWorldSession != null || _state != SliceGameState.WorldRoam) return;
+        var next = new GameSession(AssetsRoot, ResolvedContent!, EquipCatalog, origin.World.Player.Name,
+            origin.World.Player.Growth!.Element, origin.Snapshot(), origin.Region.Exit);
+        _store.Write(next.Snapshot());
+        _campaign = next;
+        _notice = $"已抵达{next.Region.Name}";
+        Callable.From(() => ChangeState(SliceGameState.WorldRoam)).CallDeferred();
+    }
+
     private void LeaveCampaign()
     {
         if (_campaign == null || _stashedWorldSession != null) return;
@@ -221,6 +238,8 @@ public partial class GameMain : Node2D
         world.RestoredSession = _campaign?.World ?? _stashedWorldSession;
         if (_campaign != null)
         {
+            var origin = _campaign;
+            world.Quests = new(origin, _store, () => Travel(origin));
             world.Notice = _notice;
             world.Officer = _campaign.Officer;
             world.Duel = id => EnterEncounter(id);
@@ -253,7 +272,6 @@ public partial class GameMain : Node2D
             if (_duelId is int id) battle.Rival = _campaign.Officer(id);
             else battle.Company = _campaign.Assemble();
         }
-        _duelId = null;
         AttachStateRoot(battle);
     }
 

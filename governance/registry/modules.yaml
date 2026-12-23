@@ -59,11 +59,13 @@ modules:
   - id: MOD-QUEST
     name: quest
     assembly: Qhlc.Gameplay
-    description_zh: 任务模块（预留）
+    description_zh: 委托、目标与一次性奖励
     public_namespaces:
       - Qhlc.Quest.Public
     depends_on:
       - MOD-CORE
+      - MOD-WORLD
+      - MOD-INVENTORY
     scene_roots:
       - scenes/quest/**
     owner: self
@@ -72,7 +74,7 @@ modules:
   - id: MOD-DIALOGUE
     name: dialogue
     assembly: Qhlc.Gameplay
-    description_zh: 对话模块（预留）
+    description_zh: 剧情人物台词与可选行动
     public_namespaces:
       - Qhlc.Dialogue.Public
     depends_on:
@@ -107,6 +109,7 @@ modules:
       - MOD-CORE
       - MOD-PLAYER
       - MOD-INVENTORY
+      - MOD-QUEST
     scene_roots:
       - scenes/save/**
     owner: self

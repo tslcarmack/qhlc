@@ -26,6 +26,8 @@ assets/**
 !assets/data/progression/*.json
 !assets/data/encounters/
 !assets/data/encounters/*.json
+!assets/data/quests/
+!assets/data/quests/*.json
 !assets/data/inventory/
 !assets/data/inventory/*.json
 !assets/images/

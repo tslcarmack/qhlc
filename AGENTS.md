@@ -16,6 +16,7 @@
 | 场景节点、输入、控件、绘制、声音 | `src/Qhlc.Game/` 下的 Combat、World、Ui | 控制器连接事件和业务对象，不直接修改战斗数值 |
 | 战斗指令与结果、目标选择、状态、技能结算 | `src/Qhlc.Gameplay/Combat/` 下的 Public、Rules、Effects | Public 放对外契约，Rules 放决策与回合规则，Effects 放效果实现 |
 | 角色、背包、地图、存档、任务、对话 | `src/Qhlc.Gameplay/` 下的 Player、Inventory、World、Save、Quest、Dialogue | 角色穿戴由 Player 协调 Inventory；World 与 Combat 由 Game 串联，不互相调用 |
+| 地图事件与分支任务 | `src/Qhlc.Gameplay/` 的 World/Public、Quest/Public、Dialogue/Public | World 定义区域与事件点；Quest 校验路线、战果和奖励；Dialogue 只生成对白和选项。Game/World 串联换场、存档与地图热区，Game/Ui 展示行记 |
 | 纯布局和皮肤计算 | `src/Qhlc.Gameplay/Ui/` | 依赖节点或纹理的代码放回 Game/Ui |
 | 资源归档、表解析、基础算法、共享记录 | `src/Qhlc.Core/Nts/`、`src/Qhlc.Core/Public/` | 表解析器放 Nts/Tables；只有特定玩法使用的规则留在 Gameplay |
 | 场景树和节点属性 | `scenes/` 下对应目录 | 只放场景，不放独立图片或数据表；产品 C# 脚本放 src，测试放 tests，开发工具放 tools |

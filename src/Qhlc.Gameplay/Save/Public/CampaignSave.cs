@@ -1,18 +1,23 @@
 using Qhlc.Inventory.Public;
 using Qhlc.Player.Public;
+using Qhlc.Quest.Public;
 
 namespace Qhlc.Save.Public;
 
-/// <summary>四版新增已结识武将编号和出战顺序。旧档从空名册恢复，一版另补药品。</summary>
+/// <summary>五版增加烽火委托进度；早期版本按引入顺序补齐药品、特技、名册和任务。</summary>
 public sealed record CampaignSave(int Version, int AreaId, string Name, HeroElement Element,
     int Level, int Experience, int Coins, StatPoints Spent, int Hp, int Sp, int X, int Y,
     int[] Equipment, Dictionary<int, int> Bag, Dictionary<int, int>? SkillRanks, int[]? Loadout,
-    int[]? Companions, int[]? Deployed)
+    int[]? Companions, int[]? Deployed, QuestProgress? Beacon)
 {
-    public const int CurrentVersion = 4;
+    public const int CurrentVersion = 5;
+
+    /// <summary>旧档独立于新字段恢复，五版缺失或路线不合法均不得重置为未接取。</summary>
+    public QuestJournal RestoreJournal() => new(QuestDefinition.Beacon, Version < 5 ? QuestProgress.New
+        : Beacon ?? throw new InvalidDataException("缺少烽火委托记录"));
 
     /// <summary>只在地图安全点捕获，演练角色不能写入剧情档。</summary>
-    public static CampaignSave Capture(int areaId, PlayerCharacter hero, PlayerInventory bag)
+    public static CampaignSave Capture(int areaId, PlayerCharacter hero, PlayerInventory bag, QuestProgress? beacon = null)
     {
         var growth = hero.Growth ?? throw new InvalidOperationException("演练不写入剧情存档");
         var stats = hero.EffectiveStats();
@@ -20,7 +25,7 @@ public sealed record CampaignSave(int Version, int AreaId, string Name, HeroElem
             growth.Coins, growth.Spent, stats.Hp, stats.Sp, hero.FootX, hero.FootY,
             hero.Loadout.Equipped.Values.ToArray(), bag.Entries.ToDictionary(e => e.ItemId, e => e.Count),
             new(growth.SkillRanks), growth.Loadout.ToArray(),
-            growth.Companions.Known.ToArray(), growth.Companions.Deployed.ToArray());
+            growth.Companions.Known.ToArray(), growth.Companions.Deployed.ToArray(), beacon ?? QuestProgress.New);
     }
 
     /// <summary>在独立对象中校验并恢复。调用方确认地图和位置后才可替换当前会话。</summary>
@@ -29,6 +34,7 @@ public sealed record CampaignSave(int Version, int AreaId, string Name, HeroElem
         if (Version is < 1 or > CurrentVersion) throw new NotSupportedException($"不支持剧情存档版本 {Version}");
         if (Version >= 3 && (SkillRanks == null || Loadout == null)) throw new InvalidDataException("缺少个人特技");
         if (Version >= 4 && (Companions == null || Deployed == null)) throw new InvalidDataException("缺少武将名册");
+        _ = RestoreJournal();
         if (Equipment == null || Bag == null || AreaId <= 0 || X < 0 || Y < 0)
             throw new InvalidDataException("存档字段不完整");
         var growth = new HeroGrowth(Element, Level, Experience, Coins, Spent,

@@ -26,6 +26,8 @@ public partial class WorldMapController : Node2D
     internal Action? Leave { get; set; }
     internal Func<int, NpcCharacter>? Officer { get; set; }
     internal Action<int>? Duel { get; set; }
+    internal QuestInteraction? Quests { get; set; }
+    private ActorView? _speaker;
 
     // 地图的业务状态，生命周期可以跨越多次场景重建。
     private WorldSession? _session;
@@ -90,6 +92,7 @@ public partial class WorldMapController : Node2D
             Catalog = EquipCatalog ?? new StubEquipCatalog(),
             AssetsRoot = AssetsRoot,
             OnEquipChanged = () => _playerView?.RefreshAfterEquip(_session!.Player),
+            Quests = Quests,
             Notice = Notice,
             SaveProgress = SaveProgress,
             Leave = Leave,
@@ -103,6 +106,8 @@ public partial class WorldMapController : Node2D
             },
         };
         AddChild(_hud);
+        if (Quests != null)
+            _speaker = QuestMarkers.Mount(_sortedRoot!, AssetsRoot, Quests, _hud.QuestPanel!);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -138,6 +143,7 @@ public partial class WorldMapController : Node2D
 
         _pathDriver.TickMove(delta, _session);
         _playerView.Tick(delta, _session.Player);
+        if (_speaker != null) _speaker.Tick(delta, Quests!.Speaker);
         for (var i = 0; i < _enemyViews.Count && i < _session.MapNpcs.Count; i++)
             _enemyViews[i].Tick(delta, _session.MapNpcs[i]);
         _playerView.SyncCamera(_camera!, _session.Player);

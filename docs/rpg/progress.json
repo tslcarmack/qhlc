@@ -1,9 +1,9 @@
 {
-  "branch": "codex/rpg-04-companions",
-  "base": "cdf6b6b9c511fa5be8759b865218d39e6ae2137f",
-  "change": "CHG-0019",
-  "record": "docs/rpg/P04.md",
-  "next": "按授权本地归档 P04，建立 codex/rpg-05-quests 并登记 P05。",
+  "branch": "codex/rpg-05-quests",
+  "base": "0a9ca2bdedd95ddb6ec5044ce4bd80d52a7426c5",
+  "change": "CHG-0020",
+  "record": "docs/rpg/P05.md",
+  "next": "按授权本地归档 P05 后建立 codex/rpg-06-factions 并登记 P06。",
   "tasks": [
     {"id":"01A","name":"基线和计划","after":null,"state":"verified","evidence":"已核对分支和 REQ-0013，范围见 P01.md。"},
     {"id":"01B","name":"成长与战斗规则","after":"01A","state":"verified","evidence":"Debug 构建通过；TEST-0014 通过 7 项，覆盖配招、胜负、加点和跨级。"},
@@ -20,9 +20,10 @@
     {"id":"04A","name":"捕捉、招募和名册存续","after":"03E","state":"verified","evidence":"Debug 构建与 TEST-0018 首批 7 项通过，含五个整图模型、邀约、单挑、重复结算、跨系与一至三版真实缺字段旧档。"},
     {"id":"04B","name":"布阵、伙伴指令、羁绊","after":"04A","state":"verified","evidence":"rpg_p04.ps1 通过：15 图 11 表、P01 至 P03 各阶段、TEST-0018 共 8 项、邀约与独立重启均通过。"},
     {"id":"04E","name":"武将回归与放行","after":"04B","state":"verified","evidence":"用户已实测确认 P04，rpg_p04.ps1 和 CHG-0019 全量检查通过，Release 174 项。"},
-    {"id":"05A","name":"地图出口与事件、对话条件","after":"04E","state":"todo","evidence":""},
-    {"id":"05B","name":"任务日志、奖励幂等与分支恢复","after":"05A","state":"todo","evidence":""},
-    {"id":"06A","name":"声望、通行和势力委托","after":"05B","state":"todo","evidence":""},
+    {"id":"05A","name":"地图出口与事件、对话条件","after":"04E","state":"verified","evidence":"15 图 13 表、Debug 构建与 TEST-0019 前 3 项通过，核实双向出口、地图拼块、事件坐标、两名人物整图与互斥对话。"},
+    {"id":"05B","name":"任务日志、奖励幂等与分支恢复","after":"05A","state":"verified","evidence":"rpg_p05.ps1 通过：15 图 13 表、P01 至 P04、TEST-0019 共 11 项、双路线各三次独立进程。"},
+    {"id":"05E","name":"任务回归与放行","after":"05B","state":"verified","evidence":"用户确认 P05 两路线、跨图、宝箱、交付与重启实测通过；rpg_p05.ps1 及 CHG-0020 全量检查通过，Release 185 项。"},
+    {"id":"06A","name":"声望、通行和势力委托","after":"05E","state":"todo","evidence":""},
     {"id":"06B","name":"商店、客栈与经济平衡","after":"06A","state":"todo","evidence":""},
     {"id":"07A","name":"穿越序章与首个伙伴任务","after":"06B","state":"todo","evidence":""},
     {"id":"07B","name":"黄巾之乱、首章内容验收","after":"07A","state":"todo","evidence":""},
@@ -30,6 +31,9 @@
     {"id":"08B","name":"兼容性、导出包与发行审核","after":"08A","state":"todo","evidence":""}
   ],
   "artifacts": {
+    "05E": ["docs/rpg/P05.md","governance/trace/changes/CHG-0020.yaml","scripts/rpg_p05.ps1"],
+    "05B": ["src/Qhlc.Game/World/GameSession.cs","src/Qhlc.Game/World/QuestInteraction.cs","src/Qhlc.Game/World/QuestMarkers.cs","src/Qhlc.Game/Ui/QuestPanel.cs","src/Qhlc.Gameplay/Save/Public/CampaignSave.cs","governance/registry/contracts/API-0002.yaml","tests/Qhlc.Integration.Tests/QuestPersistenceTests.cs","tests/godot/campaign_quests.gd","scripts/rpg_p05.ps1"],
+    "05A": ["assets/data/quests/regions.json","assets/data/quests/beacon.json","src/Qhlc.Gameplay/World/Public/CampaignRegion.cs","src/Qhlc.Gameplay/Quest/Public/QuestJournal.cs","src/Qhlc.Gameplay/Dialogue/Public/QuestDialogue.cs","tests/Qhlc.Integration.Tests/QuestTests.cs"],
     "04E": ["docs/rpg/P04.md","governance/trace/changes/CHG-0019.yaml","scripts/rpg_p04.ps1"],
     "04B": ["src/Qhlc.Game/Ui/CompanionPanel.cs","src/Qhlc.Game/World/GameSession.cs","src/Qhlc.Gameplay/Combat/Public/BattleEncounter.cs","tests/godot/campaign_companions.gd","scripts/rpg_p04.ps1"],
     "04A": ["assets/data/progression/companions.json","src/Qhlc.Gameplay/Player/Public/CompanionRoster.cs","src/Qhlc.Gameplay/Player/Public/CompanionProfile.cs","tests/Qhlc.Integration.Tests/CompanionTests.cs","src/Qhlc.Gameplay/Save/Public/CampaignSave.cs"],

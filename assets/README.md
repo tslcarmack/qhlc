@@ -14,6 +14,7 @@
 | `assets/data/progression/companions.json` | 武将招募、系别、基础属性、配招和小传，Id 对应 Npc.Dat | Gameplay 嵌入，CompanionProfile 校验；形象使用 Npc.Dat 的 ModelId 读取 001 整图 |
 | `assets/data/progression/skills.json` | 剧情技能编号、分支位置、前置阶数、成本与配招上限 | Gameplay 嵌入，SkillTree 校验；名称、说明和基础气力仍取 Skill.Dat |
 | `assets/data/encounters/opening.json` | 初战遭遇配置 | Gameplay 嵌入，OpeningEncounter 读取 |
+| `assets/data/quests/` | regions.json 存区域、出口与场景坐标；beacon.json 存烽火委托分支、对话与药品奖励 | Gameplay 嵌入；CampaignRegion 和 QuestDefinition 加载，人物编号取 Npc.Dat，坐标为脚底像素 |
 | `assets/data/inventory/medicines.json` | 剧情药品，Id 对应 Item.Dat，恢复值与初始数量为剧情配置 | Gameplay 嵌入，Medicine 读取；已发行编号不可复用 |
 | `assets/pic/item*.BMg` 或 `assets/pic/item/*.BMg` | 药品、装备等物品原图，只读本地归档 | 物品编号 → Item.Dat 的 IconGroup、IconId → 对应归档内的 IconId.bmp。复用 ItemIcons，缺图保留名称，不单绘或导出 PNG |
 | `assets/data/<模块>/` | 未来物品、任务、对话等表，例如 inventory、quests、dialogue | 纯 C# 模块优先沿用嵌入资源，不引入 Godot |

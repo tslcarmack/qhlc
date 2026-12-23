@@ -1,0 +1,26 @@
+id: CHG-0020
+title: P05 地图事件、分支委托与存续
+requirements: [REQ-0018]
+scope: [world, quest, dialogue, ui, save, inventory, assets, docs, scripts, tests]
+impact:
+  modules: [MOD-WORLD, MOD-QUEST, MOD-DIALOGUE, MOD-UI, MOD-SAVE, MOD-INVENTORY]
+  apis: [API-0002, CampaignSave, QuestJournal, QuestDialogue]
+  data_migration: true
+  manual_review:
+    - description: 实测跨图、人物对话、两条路线、宝箱、交付与重启。
+      confirmed: true
+acceptance:
+  - 任务目标和地图事件可追踪，拒绝错图、重复结算或无效交付。
+  - 五版存档还原区域与分支，一至四版按未接取恢复。
+verification:
+  tests: [TEST-0019]
+  checks: [architecture, contracts, doc-language]
+documentation:
+  - docs/rpg/P05.md
+  - assets/README.md
+recovery:
+  rollback: code_only
+  notes: 保留五版和旧版存档副本，旧程序不可读取五版。
+approvals:
+  implementer: self
+  reviewer: optional

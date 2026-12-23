@@ -23,12 +23,13 @@ internal sealed class CampaignHud
     internal BagPanel Bag { get; }
     internal SkillPanel Skills { get; }
     internal CompanionPanel Officers { get; }
+    internal QuestPanel Quests { get; }
     private readonly Label _skillPoints;
 
     internal CampaignHud(CanvasLayer parent, PlayerCharacter hero, string assetsRoot, Func<(bool, string)> save,
         string notice, Action equip, Action challenge, Action leave, Func<bool> busy,
         PlayerInventory inventory, IEquipCatalog catalog, ItemIcons icons, Action changed,
-        Func<int, NpcCharacter> officer, Action<int> duel)
+        Func<int, NpcCharacter> officer, Action<int> duel, QuestInteraction quests)
     {
         _player = hero;
         _save = save;
@@ -61,6 +62,7 @@ internal sealed class CampaignHud
         _notice.Size = new(295, 40);
         _notice.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomLeft, Control.LayoutPresetMode.KeepSize);
         _notice.Position += new Vector2(4, -104);
+        Quests = new QuestPanel(root, quests, assetsRoot, icons, text => _notice.Text = text, () => SetModal(busy()));
         Growth = new GrowthPanel(root, hero, assetsRoot, () => Save(), () => SetModal(busy()));
         Bag = new BagPanel(root, hero, inventory, catalog, icons, Save, changed, () => SetModal(busy()));
         Skills = new SkillPanel(root, hero.Growth, assetsRoot, Save, () => SetModal(busy()));
@@ -122,9 +124,10 @@ internal sealed class CampaignHud
     internal void SetModal(bool busy)
     {
         if (busy)
-            _returnFocus = _commands.GetNode<Button>(Growth.Visible ? "OpenGrowth" : Bag.Visible ? "OpenBag" :
+            _returnFocus = Quests.Visible ? Quests.ReturnFocus : _commands.GetNode<Button>(Growth.Visible ? "OpenGrowth" : Bag.Visible ? "OpenBag" :
                 Skills.Visible ? "OpenSkills" : Officers.Visible ? "OpenOfficers" : "OpenEquip");
-        _summary.Visible = _commands.Visible = !busy;
+        _summary.Visible = _commands.Visible = _notice.Visible = !busy;
+        Quests.SetMapVisible(!busy);
         foreach (var button in _commands.GetChildren().OfType<Button>())
             button.Disabled = busy;
         if (!busy && _returnFocus != null)

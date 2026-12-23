@@ -28,10 +28,13 @@ public partial class WorldHudController : CanvasLayer
     internal Action? Challenge { get; set; }
     internal Func<int, NpcCharacter>? Officer { get; set; }
     internal Action<int>? Duel { get; set; }
+    internal QuestInteraction? Quests { get; set; }
+    internal QuestPanel? QuestPanel => _campaign?.Quests;
 
     public bool SuppressesMapPathing =>
         (_status is { Visible: true }) || (_equip is { Visible: true }) || _campaign?.Growth.Visible == true
-        || _campaign?.Bag.Visible == true || _campaign?.Skills.Visible == true || _campaign?.Officers.Visible == true;
+        || _campaign?.Bag.Visible == true || _campaign?.Skills.Visible == true || _campaign?.Officers.Visible == true
+        || QuestPanel?.Visible == true;
 
     public override void _Ready()
     {
@@ -39,7 +42,7 @@ public partial class WorldHudController : CanvasLayer
         if (Player?.Growth != null)
         {
             _campaign = new CampaignHud(this, Player, AssetsRoot, SaveProgress!, Notice, OpenEquip, Challenge!, Leave!,
-                () => SuppressesMapPathing, Inventory!, Catalog!, _icons, () => OnEquipChanged?.Invoke(), Officer!, Duel!);
+                () => SuppressesMapPathing, Inventory!, Catalog!, _icons, () => OnEquipChanged?.Invoke(), Officer!, Duel!, Quests!);
             return;
         }
         _corner = new Button { Text = "状态", Position = new Vector2(16, 16) };
@@ -91,6 +94,7 @@ public partial class WorldHudController : CanvasLayer
 
     private void CloseTop()
     {
+        if (QuestPanel?.Visible == true) { QuestPanel.Close(); return; }
         if (_campaign?.Officers.Visible == true) { _campaign.Officers.Close(); return; }
         if (_campaign?.Skills.Visible == true) { _campaign.Skills.Cancel(); return; }
         if (_campaign?.Bag.Visible == true) { _campaign.Bag.Close(); return; }

@@ -1,0 +1,11 @@
+id: REQ-0018
+title: 涿郡双线委托和跨区域探索
+module: MOD-QUEST
+status: active
+priority: high
+description_zh: 在剧情地图与人物交谈，选定行动并从另一张地图带回结果。
+acceptance:
+  - 可往返两地，任务日志随对话、分支与指定区域战果更新，取消无副作用。
+  - 宝箱和交付只发一次，单挑或战败不算讨伐，读档保留地图、路线和奖励。
+  - 旧档兼容，演练不读取剧情任务。
+tests: [TEST-0019]

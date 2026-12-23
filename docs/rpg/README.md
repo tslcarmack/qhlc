@@ -13,6 +13,8 @@ P03 复测用 `./scripts/rpg_p03.ps1 -Godot <Godot.NET控制台程序路径>`，
 
 P04 复测用 `./scripts/rpg_p04.ps1 -Godot <Godot.NET控制台程序路径>`，串行包含前三阶段。武将名册、单挑战斗、布阵与手测路径见 [P04](P04.md)。
 
+P05 复测用 `./scripts/rpg_p05.ps1 -Godot <Godot.NET控制台程序路径>`，包含 P01 至 P04，随后分两条路线各运行三个进程。双图、任务奖励与验收步骤见 [P05](P05.md)。
+
 ## 过程管控
 
 | 时点 | 责任 | 操作与留下的证据 |

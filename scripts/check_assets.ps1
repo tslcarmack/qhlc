@@ -13,7 +13,7 @@ try {
     }
     if ($outside) { throw "Game assets outside assets/: $($outside -join ', ')" }
 
-    $data = @('assets/data/combat', 'assets/data/progression', 'assets/data/encounters', 'assets/data/inventory')
+    $data = @('assets/data/combat', 'assets/data/progression', 'assets/data/encounters', 'assets/data/inventory', 'assets/data/quests')
     $images = @('assets/images/ui/ink')
     $files = @(Get-ChildItem -LiteralPath ($data + $images) -Recurse -File -Force)
     $visible = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)

@@ -1,14 +1,25 @@
 id: API-0002
 title: 剧情单存档格式
 owner_module: MOD-SAVE
-version: 4.0.0
+version: 5.0.0
 consumers:
   - MOD-UI
 schema:
   type: object
   required: [Version, AreaId, Name, Element, Level, Experience, Coins, Spent, Hp, Sp, X, Y, Equipment, Bag]
   properties:
-    Version: { type: integer, enum: [1, 2, 3, 4] }
+    Version: { type: integer, enum: [1, 2, 3, 4, 5] }
+    Beacon:
+      type: object
+      required: [Stage, RouteId, ChestOpened]
+      properties:
+        Stage: { type: integer, enum: [0, 1, 2, 3] }
+        RouteId: { type: string, enum: ["", guard, signal] }
+        ChestOpened: { type: boolean }
+      allOf:
+        - if: { properties: { Stage: { const: 0 } } }
+          then: { properties: { RouteId: { const: "" } } }
+          else: { properties: { RouteId: { enum: [guard, signal] } } }
     Companions: { type: array, uniqueItems: true, items: { type: integer } }
     Deployed: { type: array, maxItems: 4, uniqueItems: true, items: { type: integer } }
     SkillRanks: { type: object, additionalProperties: { type: integer, minimum: 1 } }
@@ -31,3 +42,5 @@ schema:
       then: { required: [SkillRanks, Loadout] }
     - if: { properties: { Version: { minimum: 4 } } }
       then: { required: [Companions, Deployed] }
+    - if: { properties: { Version: { minimum: 5 } } }
+      then: { required: [Beacon] }
