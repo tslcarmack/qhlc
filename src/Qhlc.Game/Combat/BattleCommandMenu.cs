@@ -54,7 +54,14 @@ internal sealed class BattleCommandMenu(Battle battle, IReadOnlyDictionary<int, 
     private static int Family(int kind) => kind is 1 or 2 or 3 or 4 or 16 or 18 or 19 ? kind : 0;
     private static string FamilyName(int kind) => kind switch
     {
-        1 => "地系", 2 => "水系", 3 => "火系", 4 => "風系", 16 => "武將", 18 => "光系", 19 => "暗系", _ => "其他",
+        1 => "地系",
+        2 => "水系",
+        3 => "火系",
+        4 => "風系",
+        16 => "武將",
+        18 => "光系",
+        19 => "暗系",
+        _ => "其他",
     };
 
     /// <summary>按规则提供的候选列表分页，选中后提交单位编号。</summary>

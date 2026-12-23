@@ -36,95 +36,95 @@ internal sealed class FxCatalog
         // TTurtlePoison has only a dynamic-interval call (0x64cf0a), so it has
         // no constant strip entry. Register it from the appendix class below.
         foreach (var (name, effect) in effects)
-        foreach (var id in effect.Skills)
-        {
-            if (SkillPlaybackFactory.HasBehavior(name))
+            foreach (var id in effect.Skills)
             {
-                Spawn[] layers = name switch
+                if (SkillPlaybackFactory.HasBehavior(name))
                 {
-                    "TShootingStarShell" => [.. effect.Strips, new(10016, 15, 0, 60, Last: 15, Bottom: 25,
+                    Spawn[] layers = name switch
+                    {
+                        "TShootingStarShell" => [.. effect.Strips, new(10016, 15, 0, 60, Last: 15, Bottom: 25,
                         X: -10, Y: 40, Call: "0x664288")],
-                    "TDisPoision" => [.. effect.Strips, new(10049, 3, 0, 50, Last: 3, Bottom: 50, Mode: 4, PixelsPerMs: 0.16, Call: "0x635c41")],
-                    "TToothedBall" => [.. effect.Strips, new(10435, 5, 0, 50, Last: 5, Bottom: 50, Call: "0x65fc49")],
-                    "TLandslip" => effect.Strips.Select(s => s.Sprite == 10016 ? s with { X = -10, Y = 20 } : s).ToArray(),
-                    "TFallStone" or "TFallWood" or "TBambooTrap" or "TClump" =>
-                        [new(10080, 21, 0, 50, Last: 21, Bottom: 80, X: 6), .. effect.Strips],
-                    "TIceBound" or "TIceWall" => [new(10070, 32, 0, 50, Last: 32, Bottom: 50, X: 7), .. effect.Strips],
-                    "TIceSword" => [new(10070, 32, 0, 50, Last: 32, Bottom: 50, X: 7),
+                        "TDisPoision" => [.. effect.Strips, new(10049, 3, 0, 50, Last: 3, Bottom: 50, Mode: 4, PixelsPerMs: 0.16, Call: "0x635c41")],
+                        "TToothedBall" => [.. effect.Strips, new(10435, 5, 0, 50, Last: 5, Bottom: 50, Call: "0x65fc49")],
+                        "TLandslip" => effect.Strips.Select(s => s.Sprite == 10016 ? s with { X = -10, Y = 20 } : s).ToArray(),
+                        "TFallStone" or "TFallWood" or "TBambooTrap" or "TClump" =>
+                            [new(10080, 21, 0, 50, Last: 21, Bottom: 80, X: 6), .. effect.Strips],
+                        "TIceBound" or "TIceWall" => [new(10070, 32, 0, 50, Last: 32, Bottom: 50, X: 7), .. effect.Strips],
+                        "TIceSword" => [new(10070, 32, 0, 50, Last: 32, Bottom: 50, X: 7),
                         new(10013, 3, 0, 30, Last: 3, Mode: 1, Bottom: 40),
                         new(10014, 3, 0, 30, Last: 3, Mode: 1, Bottom: 40), .. effect.Strips],
-                    "TAblaze" or "TBlazeFlame" => [new(10078, 20, 0, 50, Last: 20, Bottom: 80, X: 5), .. effect.Strips],
-                    "TShrink" => [new(10077, 21, 0, 50, Last: 21, Bottom: 80, X: 5), .. effect.Strips],
-                    "TTrance" or "TPoision" => [new(10079, 22, 0, 50, Last: 22, Bottom: 113, X: 5), .. effect.Strips],
-                    "TLoudShout" => [new(10079, 22, 0, 50, Last: 22, Bottom: 113, X: 5, Call: "0x630a99"), .. effect.Strips],
-                    "TThreeFire" => [new(10078, 20, 0, 50, Last: 20, Bottom: 80, X: 5, Call: "0x631ed1"), .. effect.Strips],
-                    "TMirror" => [new(10080, 21, 0, 50, Last: 21, Bottom: 80, X: 6, Call: "0x632a82"), .. effect.Strips],
-                    "TDriveWind" or "TCrazyWind" or "TGale" => [new(10077, 21, 0, 50, Last: 21, Bottom: 80, X: 5,
+                        "TAblaze" or "TBlazeFlame" => [new(10078, 20, 0, 50, Last: 20, Bottom: 80, X: 5), .. effect.Strips],
+                        "TShrink" => [new(10077, 21, 0, 50, Last: 21, Bottom: 80, X: 5), .. effect.Strips],
+                        "TTrance" or "TPoision" => [new(10079, 22, 0, 50, Last: 22, Bottom: 113, X: 5), .. effect.Strips],
+                        "TLoudShout" => [new(10079, 22, 0, 50, Last: 22, Bottom: 113, X: 5, Call: "0x630a99"), .. effect.Strips],
+                        "TThreeFire" => [new(10078, 20, 0, 50, Last: 20, Bottom: 80, X: 5, Call: "0x631ed1"), .. effect.Strips],
+                        "TMirror" => [new(10080, 21, 0, 50, Last: 21, Bottom: 80, X: 6, Call: "0x632a82"), .. effect.Strips],
+                        "TDriveWind" or "TCrazyWind" or "TGale" => [new(10077, 21, 0, 50, Last: 21, Bottom: 80, X: 5,
                         Call: name switch { "TDriveWind" => "0x62aae5", "TCrazyWind" => "0x6270a5", _ => "0x633f71" }), .. effect.Strips],
-                    _ => effect.Strips
-                };
-                _programs[id] = new Program(name, layers);
-                continue;
-            }
-            if (name is "THailStone" or "TThrowSkull" or "TFlySand")
-            {
-                _programs[id] = new Program("volley", effect.Strips);
-                continue;
-            }
-            if (name is "TDisBoundary" or "TDisMirror" or "TGodWater" or "TSuperDissolve" or "TVitality")
-            {
-                _programs[id] = new Program("cast-burst", effect.Strips, ImpactMs: 800);
-                continue;
-            }
-            if (name == "TFireWheel")
-            {
-                // The two directional flames are passed through a register at 0x626d6b.
-                _programs[id] = new Program("wheel", [new(10078, 20, 0, 50, Last: 20, Bottom: 80, X: 5), .. effect.Strips,
+                        _ => effect.Strips
+                    };
+                    _programs[id] = new Program(name, layers);
+                    continue;
+                }
+                if (name is "THailStone" or "TThrowSkull" or "TFlySand")
+                {
+                    _programs[id] = new Program("volley", effect.Strips);
+                    continue;
+                }
+                if (name is "TDisBoundary" or "TDisMirror" or "TGodWater" or "TSuperDissolve" or "TVitality")
+                {
+                    _programs[id] = new Program("cast-burst", effect.Strips, ImpactMs: 800);
+                    continue;
+                }
+                if (name == "TFireWheel")
+                {
+                    // The two directional flames are passed through a register at 0x626d6b.
+                    _programs[id] = new Program("wheel", [new(10078, 20, 0, 50, Last: 20, Bottom: 80, X: 5), .. effect.Strips,
                     new(10088, 5, 0, 150, Last: 5, Bottom: 0, Mode: 1),
                     new(10089, 5, 0, 150, Last: 5, Bottom: 0, Mode: 1)]);
-                continue;
-            }
-            if (name is "TRepeatBoltCar" or "TGodArrowTower")
-            {
-                // The tower passes the direction-dependent strip in a register.
-                _programs[id] = new Program("bolt", [.. effect.Strips,
+                    continue;
+                }
+                if (name is "TRepeatBoltCar" or "TGodArrowTower")
+                {
+                    // The tower passes the direction-dependent strip in a register.
+                    _programs[id] = new Program("bolt", [.. effect.Strips,
                     new(10072, 6, 0, First: 3, Last: 3, Bottom: 120, Mode: 4, PixelsPerMs: 0.36),
                     new(10073, 6, 0, First: 3, Last: 3, Bottom: 120, Mode: 4, PixelsPerMs: 0.36)]);
-                continue;
-            }
-            if (name == "TSuperPoision")
-            {
-                _programs[id] = new Program("poison", [.. effect.Strips.Where(s => s.Sprite == 10079),
+                    continue;
+                }
+                if (name == "TSuperPoision")
+                {
+                    _programs[id] = new Program("poison", [.. effect.Strips.Where(s => s.Sprite == 10079),
                     new(10049, 3, 0, 50, Last: 3, Bottom: 50, Mode: 1)]);
-                continue;
+                    continue;
+                }
+                if (name == "TBravelyTwoGradation" && _programs.TryGetValue(id, out var variants))
+                {
+                    // Only one of the three appearance pairs is active for a cast.
+                    var forms = variants.Spawns.Where(s => s.Sprite is 10662 or 10663 or 10640 or 10641 or 10700 or 10701)
+                        .Select(s => new Spawn(s.Sprite, 7, 0, 100, Last: 7, Bottom: 55, Mode: 1));
+                    _programs[id] = new Program(name, [.. effect.Strips, .. forms], Source: "client-strips");
+                    continue;
+                }
+                if (name is "TVoodoo" or "TPhoenixRabid" or "TMagmaBomb" or "TBoxingOfSun")
+                {
+                    _programs[id] = new Program(name, effect.Strips, Source: "client-strips");
+                    continue;
+                }
+                if (_programs.TryGetValue(id, out var existing) && !existing.Estimated && name != "TDoom") continue;
+                var strips = effect.Strips;
+                if (existing != null && name != "TDoom" && existing.Spawns.Any(s => !strips.Any(t => t.Sprite == s.Sprite)))
+                {
+                    // A partial index must not discard known timings, or remove any of the
+                    // class's other sprites. Retain the appendix order for unresolved stages.
+                    var bySprite = strips.ToDictionary(s => s.Sprite);
+                    var merged = existing.Spawns.Select(s => bySprite.TryGetValue(s.Sprite, out var known)
+                        ? known with { At = s.At } : s).ToArray();
+                    _programs[id] = existing with { Spawns = merged };
+                    continue;
+                }
+                _programs[id] = new Program(name, strips, Source: "client-strips");
             }
-            if (name == "TBravelyTwoGradation" && _programs.TryGetValue(id, out var variants))
-            {
-                // Only one of the three appearance pairs is active for a cast.
-                var forms = variants.Spawns.Where(s => s.Sprite is 10662 or 10663 or 10640 or 10641 or 10700 or 10701)
-                    .Select(s => new Spawn(s.Sprite, 7, 0, 100, Last: 7, Bottom: 55, Mode: 1));
-                _programs[id] = new Program(name, [.. effect.Strips, .. forms], Source: "client-strips");
-                continue;
-            }
-            if (name is "TVoodoo" or "TPhoenixRabid" or "TMagmaBomb" or "TBoxingOfSun")
-            {
-                _programs[id] = new Program(name, effect.Strips, Source: "client-strips");
-                continue;
-            }
-            if (_programs.TryGetValue(id, out var existing) && !existing.Estimated && name != "TDoom") continue;
-            var strips = effect.Strips;
-            if (existing != null && name != "TDoom" && existing.Spawns.Any(s => !strips.Any(t => t.Sprite == s.Sprite)))
-            {
-                // A partial index must not discard known timings, or remove any of the
-                // class's other sprites. Retain the appendix order for unresolved stages.
-                var bySprite = strips.ToDictionary(s => s.Sprite);
-                var merged = existing.Spawns.Select(s => bySprite.TryGetValue(s.Sprite, out var known)
-                    ? known with { At = s.At } : s).ToArray();
-                _programs[id] = existing with { Spawns = merged };
-                continue;
-            }
-            _programs[id] = new Program(name, strips, Source: "client-strips");
-        }
         // 辅助例程动态传入的图号不在主方法的常量表中，须在预加载前补齐。
         AppendLayers(11021, new Spawn(10286, 7, 0, 100, Bottom: 60, Call: "0x6514ad"));
         AppendLayers(22010, new Spawn(10908, 7, 0, 100, Bottom: 60, Call: "0x68a7f1"));
@@ -203,20 +203,20 @@ internal sealed class FxCatalog
                 var spawns = new List<Spawn>();
                 int? impactMs = null;
                 foreach (var phase in entry.Info.Phases)
-                foreach (var item in phase.Spawns)
-                {
-                    if (item.Args.Length != 15) continue;
-                    // 0x629a5e selects one of two orientations, both writing slot 9.
-                    if (entry.Name == "TBoundary" && spawns.Count > 0) continue;
-                    // The appendix stores the arguments in reverse order.
-                    int At(int index, int fallback) => index < item.Args.Length
-                        && item.Args[^(index + 1)].ValueKind == JsonValueKind.Number
-                        && item.Args[^(index + 1)].TryGetInt32(out var n) ? n : fallback;
-                    var delay = phase.PhaseId >= 90 ? 380 : phase.PhaseId * 240;
-                    spawns.Add(new Spawn(item.Sprite, Math.Clamp(At(11, 0), 0, 64), delay,
-                        Math.Clamp(At(14, 45), 1, 500), At(13, 1), At(12, 0), At(5, 0), At(10, 1), 0, 0,
-                        At(10, 1) is 3 or 4 ? ReadSpeed(item.Args) : null));
-                }
+                    foreach (var item in phase.Spawns)
+                    {
+                        if (item.Args.Length != 15) continue;
+                        // 0x629a5e selects one of two orientations, both writing slot 9.
+                        if (entry.Name == "TBoundary" && spawns.Count > 0) continue;
+                        // The appendix stores the arguments in reverse order.
+                        int At(int index, int fallback) => index < item.Args.Length
+                            && item.Args[^(index + 1)].ValueKind == JsonValueKind.Number
+                            && item.Args[^(index + 1)].TryGetInt32(out var n) ? n : fallback;
+                        var delay = phase.PhaseId >= 90 ? 380 : phase.PhaseId * 240;
+                        spawns.Add(new Spawn(item.Sprite, Math.Clamp(At(11, 0), 0, 64), delay,
+                            Math.Clamp(At(14, 45), 1, 500), At(13, 1), At(12, 0), At(5, 0), At(10, 1), 0, 0,
+                            At(10, 1) is 3 or 4 ? ReadSpeed(item.Args) : null));
+                    }
                 var estimated = spawns.Count == 0;
                 if (estimated)
                     for (var i = 0; i < entry.Info.Sprites.Length; i++)

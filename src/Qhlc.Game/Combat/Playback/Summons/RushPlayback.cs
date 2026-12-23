@@ -30,8 +30,13 @@ internal abstract class RushPlayback(SkillContext cast, RushProfile profile) : S
             Emit(body with { Last = profile.First - 1 }, from, reveal, 1);
         }
         else Emit(body, from, 0, launch, fade);
-        var arrival = Fly(body with { Mode = profile.Mode, First = profile.First, Last = profile.Last,
-            PixelsPerMs = profile.Speed }, from, to, launch);
+        var arrival = Fly(body with
+        {
+            Mode = profile.Mode,
+            First = profile.First,
+            Last = profile.Last,
+            PixelsPerMs = profile.Speed
+        }, from, to, launch);
 
         // 0x647b1d / 0x6898e0: two tracks converge on the selected cell at step 4.
         for (var step = Large ? 1 : Small ? 3 : 2; step <= 4; step++)

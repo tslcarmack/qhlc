@@ -21,14 +21,34 @@ public static class BattleStatus
     public static int Duration(int id) => id == Frozen ? 2 : 3;
     public static double DamageRate(int id) => id switch
     {
-        Roots => 0.05, Sleep => 0.08, Poison => 0.10, _ => 0,
+        Roots => 0.05,
+        Sleep => 0.08,
+        Poison => 0.10,
+        _ => 0,
     };
 
     public static string Name(int id) => id switch
     {
-        Frozen => "冰封", 1 => "旋風", Roots => "樹精", Stun => "暈擊", Sleep => "昏睡",
-        Poison => "中毒", Confusion => "混亂", Guard => "護盾", Weaken => "弱化", Mirror => "鏡",
-        ReflectStatus => "靈鏡", Dodge => "閃躲", Hidden => "隱身", Clone => "分身", Slow => "遲緩",
-        Haste => "加速", Empower => "強化", Focus => "會心", Protect => "護主", Bind => "束縛", _ => "狀態",
+        Frozen => "冰封",
+        1 => "旋風",
+        Roots => "樹精",
+        Stun => "暈擊",
+        Sleep => "昏睡",
+        Poison => "中毒",
+        Confusion => "混亂",
+        Guard => "護盾",
+        Weaken => "弱化",
+        Mirror => "鏡",
+        ReflectStatus => "靈鏡",
+        Dodge => "閃躲",
+        Hidden => "隱身",
+        Clone => "分身",
+        Slow => "遲緩",
+        Haste => "加速",
+        Empower => "強化",
+        Focus => "會心",
+        Protect => "護主",
+        Bind => "束縛",
+        _ => "狀態",
     };
 }

@@ -3,7 +3,8 @@ namespace Qhlc.Game;
 /// <summary>按凤凰规格选择冲锋参数，定义波次与命中时刻。</summary>
 internal class PhoenixPlayback(SkillContext cast) : RushPlayback(cast, cast.Program.Style switch
 {
-    "TPhoenix1" => SummonProfiles.Data.TPhoenix1, "TPhoenix3" => SummonProfiles.Data.TPhoenix3,
+    "TPhoenix1" => SummonProfiles.Data.TPhoenix1,
+    "TPhoenix3" => SummonProfiles.Data.TPhoenix3,
     _ => SummonProfiles.Data.TPhoenix2
 })
 {

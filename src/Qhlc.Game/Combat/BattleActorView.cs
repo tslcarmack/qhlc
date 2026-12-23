@@ -242,8 +242,13 @@ public partial class BattleActorView : Node2D
         {
             foreach (var side in new[] { -1, 1 })
             {
-                var clone = new Sprite2D { Centered = false, Position = new Vector2(22, -11) * side,
-                    TextureFilter = _sprite.TextureFilter, ShowBehindParent = true };
+                var clone = new Sprite2D
+                {
+                    Centered = false,
+                    Position = new Vector2(22, -11) * side,
+                    TextureFilter = _sprite.TextureFilter,
+                    ShowBehindParent = true
+                };
                 _sprite.AddChild(clone);
                 _clones.Add(clone);
             }

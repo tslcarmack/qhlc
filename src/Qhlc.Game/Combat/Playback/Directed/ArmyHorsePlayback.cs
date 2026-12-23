@@ -40,13 +40,13 @@ internal class ArmyHorsePlayback(SkillContext cast, ChargeFrames cache) : SkillP
             _horses.Add(horse);
             // 0x621d6c samples cells 2,4,6 at the last three positions spaced >50px apart.
             for (var step = 1; step * stride < 1; step++)
-            for (var age = 0; age < Math.Min(3, step); age++)
-            {
-                var cell = 3 + age * 2;
-                var point = lane + _path * ((step - age) * stride);
-                var strip = Cast.Strip(10016) with { First = cell, Last = cell };
-                Emit(strip, point, Entry + duration * step * stride, duration * Math.Min(stride, 1 - step * stride));
-            }
+                for (var age = 0; age < Math.Min(3, step); age++)
+                {
+                    var cell = 3 + age * 2;
+                    var point = lane + _path * ((step - age) * stride);
+                    var strip = Cast.Strip(10016) with { First = cell, Last = cell };
+                    Emit(strip, point, Entry + duration * step * stride, duration * Math.Min(stride, 1 - step * stride));
+                }
         }
         // Slot 3 must cross BOTH coordinates of the opposing front centre.
         var crossing = (Cast.RankCenter(1 - Cast.Team, 0) - _start) / _path;

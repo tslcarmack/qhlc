@@ -6,9 +6,12 @@ internal abstract class BattlePassive
 {
     private static readonly Dictionary<int, BattlePassive> Registry = new()
     {
-        [14052] = new ManaConversion(), [14057] = new PhysicalResistance(),
-        [14058] = new LastStand(), [14059] = new ThornArmor(),
-        [14061] = new ThunderWard(), [22008] = new SecondWind(),
+        [14052] = new ManaConversion(),
+        [14057] = new PhysicalResistance(),
+        [14058] = new LastStand(),
+        [14059] = new ThornArmor(),
+        [14061] = new ThunderWard(),
+        [22008] = new SecondWind(),
     };
 
     internal static BattlePassive[] Resolve(IReadOnlyList<int> ids) =>

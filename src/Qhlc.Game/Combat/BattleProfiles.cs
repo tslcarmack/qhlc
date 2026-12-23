@@ -12,9 +12,12 @@ internal sealed record BattleProfiles(int[][] Allies, int[][] Enemies, int[] Con
     {
         var text = Godot.FileAccess.GetFileAsString("res://scenes/combat/battle_profiles.json");
         var profile = JsonSerializer.Deserialize<BattleProfiles>(text);
-        if (profile is not { Allies.Length: > 0, Enemies.Length: > 0, Contact: not null, Bow: not null,
-            AdvanceSeconds: > 0, ReturnSeconds: > 0, StrikeSeconds: > 0, RecoverySeconds: >= 0,
-            ContactDistance: > 0, CastDistance: > 0 }) throw new InvalidDataException("Invalid battle profiles");
+        if (profile is not
+            {
+                Allies.Length: > 0, Enemies.Length: > 0, Contact: not null, Bow: not null,
+                AdvanceSeconds: > 0, ReturnSeconds: > 0, StrikeSeconds: > 0, RecoverySeconds: >= 0,
+                ContactDistance: > 0, CastDistance: > 0
+            }) throw new InvalidDataException("Invalid battle profiles");
         return profile;
     }
 

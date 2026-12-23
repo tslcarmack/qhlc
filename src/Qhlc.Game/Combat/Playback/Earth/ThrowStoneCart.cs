@@ -18,7 +18,10 @@ internal sealed class ThrowStoneCart(string root)
 
     internal Sprite2D Sprite { get; } = new()
     {
-        Name = "ThrowStoneCart", Visible = false, Centered = false, ZIndex = -1
+        Name = "ThrowStoneCart",
+        Visible = false,
+        Centered = false,
+        ZIndex = -1
     };
     internal bool Active { get; private set; }
     internal Vector2 Launch => _dock + Vector2.Up * 70 * Sprite.Scale.Y;

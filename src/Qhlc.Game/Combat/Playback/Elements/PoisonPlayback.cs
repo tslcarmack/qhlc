@@ -9,8 +9,12 @@ internal class PoisonPlayback(SkillContext cast) : ElementPlayback(cast)
     {
         var poison = Cast.Strip(10049);
         for (var i = 0; i < 10; i++)
-            Emit(poison with { X = Random.Shared.Next(-25, 25), Y = -Random.Shared.Next(100),
-                Interval = poison.Interval + Random.Shared.Next(100) }, target, start, 0.8);
+            Emit(poison with
+            {
+                X = Random.Shared.Next(-25, 25),
+                Y = -Random.Shared.Next(100),
+                Interval = poison.Interval + Random.Shared.Next(100)
+            }, target, start, 0.8);
         return start;
     }
 }

@@ -3,7 +3,8 @@ namespace Qhlc.Game;
 /// <summary>按白虎规格选择冲锋参数，定义波次与命中时刻。</summary>
 internal class WhiteTigerPlayback(SkillContext cast) : RushPlayback(cast, cast.Program.Style switch
 {
-    "TWTiger1" => SummonProfiles.Data.TWTiger1, "TWTiger3" => SummonProfiles.Data.TWTiger3,
+    "TWTiger1" => SummonProfiles.Data.TWTiger1,
+    "TWTiger3" => SummonProfiles.Data.TWTiger3,
     _ => SummonProfiles.Data.TWTiger2
 })
 {

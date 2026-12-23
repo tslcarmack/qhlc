@@ -1,0 +1,2 @@
+# Match .editorconfig even when core.autocrlf is enabled on Windows.
+*.cs text eol=lf

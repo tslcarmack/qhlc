@@ -33,9 +33,16 @@ internal abstract class FireballVolleyPlayback(SkillContext cast, string atlas, 
                 for (var j = 0; j <= Tail; j++)
                 {
                     // Both atlases have eight directions across and three animation phases down.
-                    var sprite = new Sprite2D { Texture = texture, Hframes = 8, Vframes = 3, Visible = false,
-                        Material = Cast.Player.LightMaterial, Scale = Vector2.One * Cast.Scale,
-                        Modulate = new Color(1, 1, 1, (Tail + 1 - j) / (Tail + 1f)) };
+                    var sprite = new Sprite2D
+                    {
+                        Texture = texture,
+                        Hframes = 8,
+                        Vframes = 3,
+                        Visible = false,
+                        Material = Cast.Player.LightMaterial,
+                        Scale = Vector2.One * Cast.Scale,
+                        Modulate = new Color(1, 1, 1, (Tail + 1 - j) / (Tail + 1f))
+                    };
                     Cast.Player.AddChild(sprite);
                     _trails.Add((sprite, path, i * Spacing + j));
                 }

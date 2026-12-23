@@ -15,8 +15,12 @@ internal class ShadowComboPlayback(SkillContext cast) : SkillPlayback(cast)
         var hit = Cast.StrikeSeconds;
         void StrikeLayer(int id, int bottom, double at, int spread = 0)
         {
-            Emit(Cast.Strip(id) with { Bottom = bottom, X = Random.Shared.Next(30),
-                Y = spread == 0 ? 0 : -Random.Shared.Next(spread) }, Cast.Primary, at);
+            Emit(Cast.Strip(id) with
+            {
+                Bottom = bottom,
+                X = Random.Shared.Next(30),
+                Y = spread == 0 ? 0 : -Random.Shared.Next(spread)
+            }, Cast.Primary, at);
         }
         StrikeLayer(10301, 220, hit, 40);
         // The second slash uses a 349px cell. Keep its bright centre at torso

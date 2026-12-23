@@ -1,0 +1,23 @@
+id: CHG-0016
+title: 升级治理 YAML 依赖并按现有规则统一 C# 格式
+requirements: [REQ-0014]
+scope: [governance, tools, core, player, inventory, combat, save, world, ui, tests, docs]
+impact:
+  modules: [MOD-CORE, MOD-PLAYER, MOD-INVENTORY, MOD-COMBAT, MOD-SAVE, MOD-WORLD, MOD-UI]
+  apis: []
+  data_migration: false
+  manual_review: []
+acceptance:
+  - 依赖审计无已知漏洞，变更单解析与校验保持兼容。
+  - 仅按现有 .editorconfig 修正格式，不调整检查规则、业务逻辑或其他变更的审批状态。
+verification:
+  tests: [TEST-0015]
+  checks: [architecture, contracts, doc-language]
+documentation:
+  - docs/governance/QUICKSTART.zh-CN.md
+recovery:
+  rollback: code_only
+  notes: 独立回退依赖和格式差异，不回退其他任务或关闭审计。
+approvals:
+  implementer: self
+  reviewer: optional

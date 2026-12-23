@@ -19,8 +19,12 @@ internal sealed class FloatingText : IHitFeedback
         };
         var label = new Label
         {
-            Text = hit.Text, Position = new(-110, -86 + 18 * index), Size = new(220, 32),
-            HorizontalAlignment = HorizontalAlignment.Center, ZIndex = 5, MouseFilter = Control.MouseFilterEnum.Ignore,
+            Text = hit.Text,
+            Position = new(-110, -86 + 18 * index),
+            Size = new(220, 32),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            ZIndex = 5,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
             Modulate = Colors.Transparent,
         };
         label.AddThemeFontSizeOverride("font_size", hit.Critical ? 26 : hit.Kind == HitKind.Inspect ? 15 : 21);

@@ -26,6 +26,7 @@ public class ArchitectureCheckerTests
 
 public class ChangeValidatorTests
 {
+    [Trait("TraceId", "TEST-0015")]
     [Fact]
     public void Validate_CHG_0001_succeeds_when_tests_exist()
     {
@@ -34,6 +35,7 @@ public class ChangeValidatorTests
         Assert.Empty(errors);
     }
 
+    [Trait("TraceId", "TEST-0015")]
     [Fact]
     public void Validate_CHG_0002_succeeds_when_tests_exist()
     {

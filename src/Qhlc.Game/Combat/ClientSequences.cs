@@ -46,7 +46,7 @@ public partial class BattleFxPlayer
             }
             var hit = release + travel;
             foreach (var layer in stages.Where(s => s.Sprite is 10642 or 10643 or 10409 or 10012))
-            foreach (var target in targets) AddParticle(layer, target, hit + (layer.Sprite is 10409 or 10012 ? 0.4 : 0));
+                foreach (var target in targets) AddParticle(layer, target, hit + (layer.Sprite is 10409 or 10012 ? 0.4 : 0));
             return hit;
         }
         if (program.Style == "TVoodoo")
@@ -69,7 +69,7 @@ public partial class BattleFxPlayer
             AddParticle(bird, center, 0.8, caster, flight);
             var hit = 0.8 + flight;
             foreach (var stage in stages.Where(s => s.Sprite is 10055 or 10274))
-            foreach (var target in targets) AddParticle(stage, target, hit);
+                foreach (var target in targets) AddParticle(stage, target, hit);
             return hit;
         }
         if (program.Style == "TBeacon") return PlayBeacon(stages, caster, team);
@@ -82,11 +82,11 @@ public partial class BattleFxPlayer
             var onset = chargeStage == null ? strikeSeconds : 0.8;
             // 0x635918: ten slots, each with an independent frame interval and offset.
             foreach (var target in targets)
-            for (var i = 0; i < 10; i++)
-            {
-                var stage = poison with { Interval = poison.Interval + Random.Shared.Next(100) };
-                AddParticle(stage, target, onset, shift: new Vector2(Random.Shared.Next(-25, 25), -Random.Shared.Next(100)));
-            }
+                for (var i = 0; i < 10; i++)
+                {
+                    var stage = poison with { Interval = poison.Interval + Random.Shared.Next(100) };
+                    AddParticle(stage, target, onset, shift: new Vector2(Random.Shared.Next(-25, 25), -Random.Shared.Next(100)));
+                }
             return onset;
         }
 

@@ -105,9 +105,9 @@ public partial class SkillPlaybackSmoke : Node
         if (id == 11003)
         {
             var chain = events.Where(e => e.Sprite is 10013 or 10014).OrderBy(e => e.Start).ToArray();
-            Require(chain.Length >= 1 && chain[^1].Anchor == targets[0] && Math.Abs(chain[^1].Start-impact) < epsilon, "missing sword tip");
+            Require(chain.Length >= 1 && chain[^1].Anchor == targets[0] && Math.Abs(chain[^1].Start - impact) < epsilon, "missing sword tip");
             for (var i = 1; i < chain.Length; i++)
-                Require(chain[i].Sprite != chain[i-1].Sprite && Math.Abs(chain[i].Start-chain[i-1].Start-0.03) < epsilon, "sword sequence broken");
+                Require(chain[i].Sprite != chain[i - 1].Sprite && Math.Abs(chain[i].Start - chain[i - 1].Start - 0.03) < epsilon, "sword sequence broken");
         }
         if (id == 12009)
         {
@@ -373,7 +373,7 @@ public partial class SkillPlaybackSmoke : Node
         if (id == 10013)
         {
             Require(One(10080).Anchor == caster && impact > 0.8 && events.Max(e => e.End) > impact, "charge or crossing missing");
-            Require(events.Where(e => e.Sprite == 10016).Select(e => e.First).Distinct().Order().SequenceEqual(new[] { 3,5,7 }), "missing hoof trail");
+            Require(events.Where(e => e.Sprite == 10016).Select(e => e.First).Distinct().Order().SequenceEqual(new[] { 3, 5, 7 }), "missing hoof trail");
         }
         if (id == 11005)
         {
@@ -444,8 +444,8 @@ public partial class SkillPlaybackSmoke : Node
         if (id is 13016 or 13017)
         {
             var parts = events.Where(e => e.Sprite is >= 10193 and <= 10200 or >= 10215 and <= 10221).ToArray();
-            int[] expected = team == 0 ? [10215,10216,10217,10218,10219,10220,10221,10221,10221,10221]
-                : [10193,10194,10195,10196,10197,10198,10199,10200,10200,10200];
+            int[] expected = team == 0 ? [10215, 10216, 10217, 10218, 10219, 10220, 10221, 10221, 10221, 10221]
+                : [10193, 10194, 10195, 10196, 10197, 10198, 10199, 10200, 10200, 10200];
             Require(parts.Select(e => e.Sprite).SequenceEqual(expected), "dragon facing or closing sequence");
             Require(One(10027) is { First: 24, Last: 1 } && Math.Abs(parts[0].Start - 0.45) < epsilon,
                 "dragon portal timing");
@@ -475,7 +475,7 @@ public partial class SkillPlaybackSmoke : Node
         if (id is 12016 or 12019 or 22011 or 22014)
         {
             var tiger = id >= 22011;
-            var pair = id switch { 12016 => (10161, 10167), 12019 => (10160, 10176), 22011 => (10894,10895), _ => (10902,10903) };
+            var pair = id switch { 12016 => (10161, 10167), 12019 => (10160, 10176), 22011 => (10894, 10895), _ => (10902, 10903) };
             var birds = events.Where(e => e.Sprite == pair.Item1 || e.Sprite == pair.Item2).OrderBy(e => e.Start).ToArray();
             Require(birds.Length == (tiger ? 3 : 2) && birds.All(e => e.Sprite == (team == 0 ? pair.Item2 : pair.Item1)), "wrong summon orientation");
             Require(One(tiger ? 10892 : 10165).Anchor == caster && One(tiger ? 10893 : 10170).Anchor == caster, "summon not anchored at caster");
@@ -522,7 +522,7 @@ public partial class SkillPlaybackSmoke : Node
 
     private static void CheckHorses(BattleFxPlayer fx, int team)
     {
-        var horses = Enumerable.Range(0,5).Select(i => fx.GetNode<Sprite2D>($"ArmyHorse{i}")).ToArray();
+        var horses = Enumerable.Range(0, 5).Select(i => fx.GetNode<Sprite2D>($"ArmyHorse{i}")).ToArray();
         fx._Process(0.79);
         if (horses.Any(h => h.Visible)) throw new InvalidOperationException("early horses");
         fx._Process(0.05);
@@ -730,230 +730,233 @@ public partial class SkillPlaybackSmoke : Node
                         stage.PixelsPerMs?.ToString(CultureInfo.InvariantCulture) ?? "", stage.Call ?? ""]);
                 }
                 foreach (var team in new[] { 0, 1 })
-                foreach (var count in new[] { skill.TargetCount, 1 }.Distinct())
-                foreach (var formation in new[] { count, BattleFormation.Capacity }.Distinct())
-                {
-                    runs++;
-                    var friendly = skill.Effect is SkillEffect.Buff or SkillEffect.Cleanse or SkillEffect.Heal or SkillEffect.RestoreSp or SkillEffect.Revive;
-                    var crowded = BattleLayout.Crowded(formation, formation);
-                    var positions = Enumerable.Range(0, count).Select(i => BattleLayout.Home(
-                        BattleUnit.Create(i + 1, "target", team: friendly ? team : 1 - team, slot: formation - count + i), formation, crowded)).ToArray();
-                    if (skill.PresentationId == 10007 && positions.Length == 2)
-                    {
-                        var column = formation == 2 ? 0 : BattleFormation.Columns - 1;
-                        for (var i = 0; i < 2; i++)
+                    foreach (var count in new[] { skill.TargetCount, 1 }.Distinct())
+                        foreach (var formation in new[] { count, BattleFormation.Capacity }.Distinct())
                         {
-                            var rowIndex = formation == 2 ? i : 1 - i;
-                            var slot = rowIndex * BattleFormation.Columns + column;
-                            positions[i] = BattleLayout.Home(BattleUnit.Create(10 + i, "target", team: 1 - team, slot: slot), BattleFormation.Capacity, true);
-                        }
-                    }
-                    if (skill.PresentationId == 10005 && positions.Length == 3)
-                        (positions[0], positions[1]) = (positions[1], positions[0]);
-                    var notifications = 0;
-                    var home = BattleLayout.Home(BattleUnit.Create(1, "caster", team: team), formation, crowded);
-                    var caster = motion.Destination(new Vector2(1, 0.32f).Normalized() * (team == 0 ? 1 : -1), positions[0]) ?? home;
-                    var impact = fx.Play(skill, caster, positions, team, motion.Pose == BattlePose.Strike, profiles.StrikeSeconds,
-                        () => notifications++, home, BattleFormation.Cell(formation - count).Row);
-                    var events = fx.Snapshot();
-                    string[] key = [row.Id.ToString(), skill.PresentationId.ToString(), team.ToString(), count.ToString(), formation.ToString(), fx.LastSource, Ms(impact)];
-                    if (fx.ActivePlayback != $"Skill{row.Id}" || fx.ResolvedPlayback != $"Skill{skill.PresentationId}")
-                        throw new InvalidOperationException($"{row.Id}: dispatched {fx.ActivePlayback} for visual {skill.PresentationId}");
-                    routes.StoreCsvLine([..key, fx.ActiveBehavior, fx.ActiveStyle, motion.Pose.ToString(), fx.ActivePlayback]);
-                    details.StoreCsvLine([..key, "cast", "0", "", "", "", "", "", "", "", ""]);
-                    foreach (var e in events)
-                    {
-                        var targetIndex = Array.IndexOf(positions, e.Anchor);
-                        var anchor = e.Anchor == caster ? (targetIndex < 0 ? "caster" : $"caster+target{targetIndex}")
-                            : targetIndex >= 0 ? $"target{targetIndex}" : "field";
-                        details.StoreCsvLine([..key, "strip", Ms(e.Start), e.Sprite.ToString(), e.Mode.ToString(),
-                            e.First.ToString(), e.Last.ToString(), e.Frames.ToString(), e.IntervalMs.ToString(), Ms(e.End), anchor]);
-                    }
-                    foreach (var cue in fx.Audio.Scheduled)
-                        details.StoreCsvLine([..key, "audio", Ms(cue.At), cue.File, "", "", "", "", "", "", ""]);
-                    if (events.Length == 0) trace.StoreCsvLine([.. key, "", "", "", "", "", "", "", ""]);
-                    foreach (var e in events.OrderBy(e => e.Start))
-                        trace.StoreCsvLine([.. key, Ms(e.Start), Ms(e.End), e.Sprite.ToString(), e.Mode.ToString(), e.First.ToString(), e.Last.ToString(),
-                            e.Anchor.X.ToString("F2", CultureInfo.InvariantCulture), e.Anchor.Y.ToString("F2", CultureInfo.InvariantCulture)]);
-                    try
-                    {
-                        if (fx.LastSource == "unresolved" && skill.PresentationId is not (20006 or 20007 or 20008 or 20020 or 20030 or 20031 or 20032 or 20046 or 23023))
-                            throw new InvalidOperationException($"{row.Id}: missing client effect");
-                        if (!fx.IsPlaying() || notifications != 0 || !double.IsFinite(impact) || impact <= 0 || impact > 15)
-                            throw new InvalidOperationException($"{row.Id}: invalid impact {impact}");
-                        Validate(skill.PresentationId, team, caster, positions, fx.ActorScale, impact, events);
-                        if (skill.PresentationId is >= 10000 and <= 10034)
-                            EarthPlaybackChecks.Validate(skill.PresentationId, team, positions, impact, events, fx);
-                        if (skill.PresentationId >= 11000)
-                            ElementPlaybackChecks.Validate(skill.PresentationId, team, positions.Length, impact, events, fx);
-                        var audio = fx.Audio.Scheduled;
-                        if (skill.PresentationId is 12002 or 12004 or 12005 or 12006 or 12007)
-                        {
-                            var burst = skill.PresentationId switch { 12002 => 10055, 12004 => 10096, 12006 => 10000, 12007 => 10104, _ => 10098 };
-                            var soundFile = skill.PresentationId == 12006 ? "WB0010.wav" : "WB0011.wav";
-                            if (audio.Any(c => !c.File.Equals(soundFile, StringComparison.OrdinalIgnoreCase)) ||
-                                !audio.Select(c => Ms(c.At)).SequenceEqual(events.Where(e => e.Sprite == burst).Select(e => Ms(e.Start))))
-                                throw new InvalidOperationException($"{row.Id}: fire impact sounds out of sync");
-                            if (skill.PresentationId is not (12004 or 12007) && caster != home)
-                                throw new InvalidOperationException($"{row.Id}: skill must approach from home");
-                        }
-                        if (skill.PresentationId == 12022)
-                        {
-                            var opening = events.Single(e => e.Sprite == 10291 && e.Mode == 2);
-                            var flight = events.Single(e => e.Sprite == 10291 && e.Mode == 4);
-                            var bite = events.Single(e => e.Sprite == 10292);
-                            if (events.Length != 3 || opening.Anchor != home || Math.Abs(opening.Start) > 0.0001 ||
-                                Math.Abs(opening.End - 0.1) > 0.0001 || Math.Abs(flight.Start - opening.End) > 0.0001 ||
-                                Math.Abs(flight.End - impact) > 0.0001 || Math.Abs(bite.Start - impact) > 0.0001 ||
-                                bite.Anchor != positions[0] || flight.Anchor != positions[0] ||
-                                ((flight.From - opening.To) * fx.ActorScale - new Vector2(30, -30)).Length() > 0.01 ||
-                                audio.Count != 1 || Math.Abs(audio[0].At - 0.1) > 0.0001 ||
-                                !audio[0].File.Equals("WA0065.wav", StringComparison.OrdinalIgnoreCase))
-                                throw new InvalidOperationException("Fire dragon lost its launch, trajectory, bite or sound");
-                        }
-                        if (skill.PresentationId is 10006 or 10021 or 11005 or 12015)
-                        {
-                            var sword = skill.PresentationId == 10021;
-                            var through = skill.PresentationId == 12015;
-                            var file = sword ? "WB0003.WAV" : "WB0011.wav";
-                            if (audio.Count != (sword || through ? 2 : 1) || audio.Any(c => !c.File.Equals(file, StringComparison.OrdinalIgnoreCase)) ||
-                                Math.Abs(audio[0].At - impact) > 0.0001 || (audio.Count == 2 &&
-                                Math.Abs(audio[1].At - impact - (sword ? 0.16 : 300 / 360.0)) > 0.0001))
-                                throw new InvalidOperationException("Incorrect leap or landing sound");
-                        }
-                        if (skill.PresentationId == 13024 && (audio.Count != 4 || audio[0].At != 0 ||
-                            !audio[0].File.Equals("WB0015.wav", StringComparison.OrdinalIgnoreCase) ||
-                            audio.Skip(1).Where((cue, i) => Math.Abs(cue.At - impact - 0.5 * i) > 0.0001 ||
-                                !cue.File.Equals("WB0002.wav", StringComparison.OrdinalIgnoreCase)).Any()))
-                            throw new InvalidOperationException("Shadow combo: wrong release or repeated sound");
-                        if (skill.PresentationId == 12012 && events.Where(e => e.Sprite == 10133).Any(e =>
-                            !audio.Any(cue => Math.Abs(cue.At - e.Start) < 0.001)))
-                            throw new InvalidOperationException("Rabid: burst missing impact audio");
-                        if (skill.PresentationId is 13027 or 20011 or 20012)
-                        {
-                            var (release, sound, hitSound) = skill.PresentationId switch
+                            runs++;
+                            var friendly = skill.Effect is SkillEffect.Buff or SkillEffect.Cleanse or SkillEffect.Heal or SkillEffect.RestoreSp or SkillEffect.Revive;
+                            var crowded = BattleLayout.Crowded(formation, formation);
+                            var positions = Enumerable.Range(0, count).Select(i => BattleLayout.Home(
+                                BattleUnit.Create(i + 1, "target", team: friendly ? team : 1 - team, slot: formation - count + i), formation, crowded)).ToArray();
+                            if (skill.PresentationId == 10007 && positions.Length == 2)
                             {
-                                13027 => (0.6, "WA0059.wav", "WB0012.wav"),
-                                20011 => (0.0, "WB0008.wav", "WB0006.wav"),
-                                _ => (0.0, "WB0018.wav", "WB0011.wav")
-                            };
-                            var arrivals = events.Where(e => e.Mode is 3 or 4).Select(e => e.End).ToArray();
-                            if (audio.Count < 2 || Math.Abs(audio[0].At - release) > 0.0001 || Math.Abs(audio[1].At - impact) > 0.001 ||
-                                !audio[0].File.Equals(sound, StringComparison.OrdinalIgnoreCase) ||
-                                arrivals.Any(t => !audio.Skip(1).Any(c => Math.Abs(c.At - t) < 0.001)) ||
-                                audio.Skip(1).Any(c => !c.File.Equals(hitSound, StringComparison.OrdinalIgnoreCase) ||
-                                    !arrivals.Any(t => Math.Abs(t - c.At) < 0.0001)))
-                                throw new InvalidOperationException($"{row.Id}: launch and arrival sound mismatch");
-                        }
-                        if (skill.PresentationId == 13006)
-                        {
-                            var gust = events.Single(e => e.Sprite == 10093);
-                            var rise = Vector2.Up * 100 / fx.ActorScale;
-                            if (!(gust.Anchor - rise).IsEqualApprox(positions[0]) || !(gust.To - gust.From).IsEqualApprox(rise) ||
-                                Math.Abs(impact - gust.Start - 0.010) > 0.00001 || Math.Abs(gust.End - gust.Start - 0.625) > 0.00001)
-                                throw new InvalidOperationException("Gale: wrong origin, vertical movement or hit timer");
-                        }
-                        var timer = skill.PresentationId switch
-                        {
-                            12025 => (10290, 0.6), 22005 => (10825, 1.0),
-                            22007 => (10821, 0.8), 23007 => (10847, 0.8), _ => (0, 0.0)
-                        };
-                        if (timer.Item1 != 0 && (impact != timer.Item2 || positions.Any(p => !events.Any(e =>
-                                e.Sprite == timer.Item1 && e.Anchor == p && Math.Abs(e.Start - impact) < 0.00001))))
-                            throw new InvalidOperationException($"{row.Id}: incorrect target timer");
-                        if (skill.PresentationId == 13002 && (audio.Count != 1 || audio[0].At >= impact ||
-                            !audio[0].File.Equals("WA0059.WAV", StringComparison.OrdinalIgnoreCase)))
-                            throw new InvalidOperationException("Whirlwind: expected launch audio only");
-                        if (skill.PresentationId == 21024)
-                        {
-                            var strikes = events.Where(e => e.Sprite == 10000).ToArray();
-                            if (audio.Count != 3 || strikes.Length != 3 || audio.Any(c => c.At >= impact ||
-                                !c.File.Equals("WB0005.WAV", StringComparison.OrdinalIgnoreCase)) ||
-                                strikes.Where((s, i) => Math.Abs(s.Start - audio[i].At) > 0.00001).Any() ||
-                                events.Any(e => e.Sprite == (team == 0 ? 10756 : 10754)))
-                                throw new InvalidOperationException("Cold Gorgeous: incorrect facing or strike audio");
-                        }
-                        if (skill.PresentationId == 12013)
-                        {
-                            foreach (var target in positions)
-                            {
-                                var layers = events.Where(e => e.Sprite == 10108 && e.Anchor == target).ToArray();
-                                if (layers.Length != 3 || layers.Any(e => Math.Abs(e.Start - 1) > 0.00001) ||
-                                    layers.Select(e => Math.Round(e.End - e.Start, 2)).Distinct().Count() != 3)
-                                    throw new InvalidOperationException("Three Fire: lost a concurrent layer");
-                            }
-                        }
-                        if (skill.PresentationId is 12003 or 13001 or 13004 or 13006 or 22001 or 23001 &&
-                            (audio.Count != 2 || audio[1].At != impact || audio[0].At >= impact ||
-                            !events.Any(e => e.Mode is 3 or 4 && Math.Abs(e.Start - audio[0].At) < 0.00001)))
-                            throw new InvalidOperationException($"{row.Id}: projectile and sound out of sync");
-                        if (skill.PresentationId == 10005) CheckCart(fx, caster, team, events);
-                        else if (skill.PresentationId == 10013) CheckHorses(fx, team);
-                        else
-                        {
-                            if (skill.PresentationId is 12004 or 12007)
-                            {
-                                fx._Process(0.81);
-                                var cellSize = skill.PresentationId == 12007 ? 250 : 90;
-                                var ball = fx.GetChildren().OfType<Sprite2D>().SingleOrDefault(s =>
-                                    s.Visible && !s.IsQueuedForDeletion() && s.Texture?.GetSize() == new Vector2(8, 3) * cellSize);
-                                if (ball == null || ball.GetRect().Size != Vector2.One * cellSize)
-                                    throw new InvalidOperationException("Fireball must occupy one square atlas cell");
-                                for (var step = 0; step < 3; step++)
+                                var column = formation == 2 ? 0 : BattleFormation.Columns - 1;
+                                for (var i = 0; i < 2; i++)
                                 {
-                                    var before = ball.Position;
-                                    var cell = ball.FrameCoords;
-                                    fx._Process(1.0 / 30);
-                                    var delta = ball.Position - before;
-                                    var facing = Vector2.Up.Rotated(cell.X * Mathf.Pi / 4);
-                                    if (cell.Y != step || delta != Vector2.Zero && facing.Dot(delta.Normalized()) < 0.9238f)
-                                        throw new InvalidOperationException("Fireball frame does not follow its direction or phase");
+                                    var rowIndex = formation == 2 ? i : 1 - i;
+                                    var slot = rowIndex * BattleFormation.Columns + column;
+                                    positions[i] = BattleLayout.Home(BattleUnit.Create(10 + i, "target", team: 1 - team, slot: slot), BattleFormation.Capacity, true);
                                 }
-                                fx._Process(impact - 0.91 - 0.00001);
                             }
-                            else fx._Process(impact - 0.00001);
-                            if (notifications != 0) throw new InvalidOperationException($"{row.Id}: premature impact");
-                            fx._Process(0.00002);
-                            if (skill.PresentationId is 10023 or 10032)
+                            if (skill.PresentationId == 10005 && positions.Length == 3)
+                                (positions[0], positions[1]) = (positions[1], positions[0]);
+                            var notifications = 0;
+                            var home = BattleLayout.Home(BattleUnit.Create(1, "caster", team: team), formation, crowded);
+                            var caster = motion.Destination(new Vector2(1, 0.32f).Normalized() * (team == 0 ? 1 : -1), positions[0]) ?? home;
+                            var impact = fx.Play(skill, caster, positions, team, motion.Pose == BattlePose.Strike, profiles.StrikeSeconds,
+                                () => notifications++, home, BattleFormation.Cell(formation - count).Row);
+                            var events = fx.Snapshot();
+                            string[] key = [row.Id.ToString(), skill.PresentationId.ToString(), team.ToString(), count.ToString(), formation.ToString(), fx.LastSource, Ms(impact)];
+                            if (fx.ActivePlayback != $"Skill{row.Id}" || fx.ResolvedPlayback != $"Skill{skill.PresentationId}")
+                                throw new InvalidOperationException($"{row.Id}: dispatched {fx.ActivePlayback} for visual {skill.PresentationId}");
+                            routes.StoreCsvLine([.. key, fx.ActiveBehavior, fx.ActiveStyle, motion.Pose.ToString(), fx.ActivePlayback]);
+                            details.StoreCsvLine([.. key, "cast", "0", "", "", "", "", "", "", "", ""]);
+                            foreach (var e in events)
                             {
-                                var elephants = fx.GetChildren().OfType<Sprite2D>().Where(s => s.Name.ToString().StartsWith("Elephant")).ToArray();
-                                var war = skill.PresentationId == 10032;
-                                if (elephants.Length != (war ? 17 : 9) || elephants.Count(s => s.Visible && s.Texture != null) < (war ? 16 : 9))
-                                    throw new InvalidOperationException($"{row.Id}: missing elephant model at crossing");
+                                var targetIndex = Array.IndexOf(positions, e.Anchor);
+                                var anchor = e.Anchor == caster ? (targetIndex < 0 ? "caster" : $"caster+target{targetIndex}")
+                                    : targetIndex >= 0 ? $"target{targetIndex}" : "field";
+                                details.StoreCsvLine([..key, "strip", Ms(e.Start), e.Sprite.ToString(), e.Mode.ToString(),
+                            e.First.ToString(), e.Last.ToString(), e.Frames.ToString(), e.IntervalMs.ToString(), Ms(e.End), anchor]);
                             }
-                            if (notifications != 1) throw new InvalidOperationException($"{row.Id}: missed impact");
-                            if (skill.PresentationId is 12015 or 12022 && fx.GetNodeOrNull<Sprite2D>("ThroughShadow") is not { Visible: true, Texture: not null })
-                                throw new InvalidOperationException("Missing Shadow2 under lifted target");
-                        }
-                    }
-                    catch (InvalidOperationException error) { failures.Add($"formation={formation} {error.Message}"); }
-                    for (int frame = 0; fx.IsPlaying() && frame < 600; frame++) fx._Process(1.0 / 30);
-                    if (fx.IsPlaying()) throw new InvalidOperationException($"{row.Id}: playback timeout");
-                    if (notifications != 1) throw new InvalidOperationException($"{row.Id}: impact count {notifications}");
-                    var cues = fx.Audio.Scheduled;
-                    if ((skill.PresentationId == 11002 ? cues.Count != 0 : cues.Count == 0) || fx.Audio.Played != cues.Count)
-                        failures.Add($"{row.Id} audio: played {fx.Audio.Played}/{cues.Count}");
-                    if (skill.PresentationId == 12021 && (cues.Count != 3 || cues.Any(c =>
-                        !c.File.Equals("WB0002.wav", StringComparison.OrdinalIgnoreCase)) ||
-                        !cues.Select(c => Ms(c.At)).SequenceEqual(events.Where(e => e.Sprite is 10113 or 10114).Select(e => Ms(e.Start)))))
-                        failures.Add($"{row.Id}: expected one sword sound per slash");
-                    if (skill.PresentationId == 12009 && (cues.Count != 2 || cues.Any(c =>
-                        !c.File.Equals("WB0002.wav", StringComparison.OrdinalIgnoreCase)) ||
-                        !cues.Select(c => Ms(c.At)).SequenceEqual(events.Where(e => e.Sprite == 10133).Select(e => Ms(e.Start)))))
-                        failures.Add($"{row.Id}: expected a hit sound on each fly-fire burst");
-                    if (skill.PresentationId is 10005 or 10013 && (cues.Count != 2 || cues[0].At >= impact ||
-                        !cues[0].File.Equals(skill.PresentationId == 10005 ? "WB0018.wav" : "WA0061.wav", StringComparison.OrdinalIgnoreCase) ||
-                        cues[1].At != impact || !cues[1].File.Equals("WB0011.wav", StringComparison.OrdinalIgnoreCase)))
-                        failures.Add($"{row.Id}: wrong release or impact audio");
-                    if (fx.HasNode("ArmyHorse0")) throw new InvalidOperationException("horse left after charge");
-                    if (fx.HasNode("Elephant0")) throw new InvalidOperationException("elephant left after charge");
-                    if (skill.PresentationId == 10005 && fx.GetNode<Sprite2D>("ThrowStoneCart") is not { Visible: false, Texture: null })
-                        throw new InvalidOperationException("Cart left on field after dust");
-                    if (team != 0 || count != skill.TargetCount || formation != count) continue;
-                    counts[fx.LastSource] = counts.GetValueOrDefault(fx.LastSource) + 1;
-                    report.StoreCsvLine([row.Id.ToString(), row.Name, usage, string.Join("+", skill.Effects.Select(e => e.Kind)),
+                            foreach (var cue in fx.Audio.Scheduled)
+                                details.StoreCsvLine([.. key, "audio", Ms(cue.At), cue.File, "", "", "", "", "", "", ""]);
+                            if (events.Length == 0) trace.StoreCsvLine([.. key, "", "", "", "", "", "", "", ""]);
+                            foreach (var e in events.OrderBy(e => e.Start))
+                                trace.StoreCsvLine([.. key, Ms(e.Start), Ms(e.End), e.Sprite.ToString(), e.Mode.ToString(), e.First.ToString(), e.Last.ToString(),
+                            e.Anchor.X.ToString("F2", CultureInfo.InvariantCulture), e.Anchor.Y.ToString("F2", CultureInfo.InvariantCulture)]);
+                            try
+                            {
+                                if (fx.LastSource == "unresolved" && skill.PresentationId is not (20006 or 20007 or 20008 or 20020 or 20030 or 20031 or 20032 or 20046 or 23023))
+                                    throw new InvalidOperationException($"{row.Id}: missing client effect");
+                                if (!fx.IsPlaying() || notifications != 0 || !double.IsFinite(impact) || impact <= 0 || impact > 15)
+                                    throw new InvalidOperationException($"{row.Id}: invalid impact {impact}");
+                                Validate(skill.PresentationId, team, caster, positions, fx.ActorScale, impact, events);
+                                if (skill.PresentationId is >= 10000 and <= 10034)
+                                    EarthPlaybackChecks.Validate(skill.PresentationId, team, positions, impact, events, fx);
+                                if (skill.PresentationId >= 11000)
+                                    ElementPlaybackChecks.Validate(skill.PresentationId, team, positions.Length, impact, events, fx);
+                                var audio = fx.Audio.Scheduled;
+                                if (skill.PresentationId is 12002 or 12004 or 12005 or 12006 or 12007)
+                                {
+                                    var burst = skill.PresentationId switch { 12002 => 10055, 12004 => 10096, 12006 => 10000, 12007 => 10104, _ => 10098 };
+                                    var soundFile = skill.PresentationId == 12006 ? "WB0010.wav" : "WB0011.wav";
+                                    if (audio.Any(c => !c.File.Equals(soundFile, StringComparison.OrdinalIgnoreCase)) ||
+                                        !audio.Select(c => Ms(c.At)).SequenceEqual(events.Where(e => e.Sprite == burst).Select(e => Ms(e.Start))))
+                                        throw new InvalidOperationException($"{row.Id}: fire impact sounds out of sync");
+                                    if (skill.PresentationId is not (12004 or 12007) && caster != home)
+                                        throw new InvalidOperationException($"{row.Id}: skill must approach from home");
+                                }
+                                if (skill.PresentationId == 12022)
+                                {
+                                    var opening = events.Single(e => e.Sprite == 10291 && e.Mode == 2);
+                                    var flight = events.Single(e => e.Sprite == 10291 && e.Mode == 4);
+                                    var bite = events.Single(e => e.Sprite == 10292);
+                                    if (events.Length != 3 || opening.Anchor != home || Math.Abs(opening.Start) > 0.0001 ||
+                                        Math.Abs(opening.End - 0.1) > 0.0001 || Math.Abs(flight.Start - opening.End) > 0.0001 ||
+                                        Math.Abs(flight.End - impact) > 0.0001 || Math.Abs(bite.Start - impact) > 0.0001 ||
+                                        bite.Anchor != positions[0] || flight.Anchor != positions[0] ||
+                                        ((flight.From - opening.To) * fx.ActorScale - new Vector2(30, -30)).Length() > 0.01 ||
+                                        audio.Count != 1 || Math.Abs(audio[0].At - 0.1) > 0.0001 ||
+                                        !audio[0].File.Equals("WA0065.wav", StringComparison.OrdinalIgnoreCase))
+                                        throw new InvalidOperationException("Fire dragon lost its launch, trajectory, bite or sound");
+                                }
+                                if (skill.PresentationId is 10006 or 10021 or 11005 or 12015)
+                                {
+                                    var sword = skill.PresentationId == 10021;
+                                    var through = skill.PresentationId == 12015;
+                                    var file = sword ? "WB0003.WAV" : "WB0011.wav";
+                                    if (audio.Count != (sword || through ? 2 : 1) || audio.Any(c => !c.File.Equals(file, StringComparison.OrdinalIgnoreCase)) ||
+                                        Math.Abs(audio[0].At - impact) > 0.0001 || (audio.Count == 2 &&
+                                        Math.Abs(audio[1].At - impact - (sword ? 0.16 : 300 / 360.0)) > 0.0001))
+                                        throw new InvalidOperationException("Incorrect leap or landing sound");
+                                }
+                                if (skill.PresentationId == 13024 && (audio.Count != 4 || audio[0].At != 0 ||
+                                    !audio[0].File.Equals("WB0015.wav", StringComparison.OrdinalIgnoreCase) ||
+                                    audio.Skip(1).Where((cue, i) => Math.Abs(cue.At - impact - 0.5 * i) > 0.0001 ||
+                                        !cue.File.Equals("WB0002.wav", StringComparison.OrdinalIgnoreCase)).Any()))
+                                    throw new InvalidOperationException("Shadow combo: wrong release or repeated sound");
+                                if (skill.PresentationId == 12012 && events.Where(e => e.Sprite == 10133).Any(e =>
+                                    !audio.Any(cue => Math.Abs(cue.At - e.Start) < 0.001)))
+                                    throw new InvalidOperationException("Rabid: burst missing impact audio");
+                                if (skill.PresentationId is 13027 or 20011 or 20012)
+                                {
+                                    var (release, sound, hitSound) = skill.PresentationId switch
+                                    {
+                                        13027 => (0.6, "WA0059.wav", "WB0012.wav"),
+                                        20011 => (0.0, "WB0008.wav", "WB0006.wav"),
+                                        _ => (0.0, "WB0018.wav", "WB0011.wav")
+                                    };
+                                    var arrivals = events.Where(e => e.Mode is 3 or 4).Select(e => e.End).ToArray();
+                                    if (audio.Count < 2 || Math.Abs(audio[0].At - release) > 0.0001 || Math.Abs(audio[1].At - impact) > 0.001 ||
+                                        !audio[0].File.Equals(sound, StringComparison.OrdinalIgnoreCase) ||
+                                        arrivals.Any(t => !audio.Skip(1).Any(c => Math.Abs(c.At - t) < 0.001)) ||
+                                        audio.Skip(1).Any(c => !c.File.Equals(hitSound, StringComparison.OrdinalIgnoreCase) ||
+                                            !arrivals.Any(t => Math.Abs(t - c.At) < 0.0001)))
+                                        throw new InvalidOperationException($"{row.Id}: launch and arrival sound mismatch");
+                                }
+                                if (skill.PresentationId == 13006)
+                                {
+                                    var gust = events.Single(e => e.Sprite == 10093);
+                                    var rise = Vector2.Up * 100 / fx.ActorScale;
+                                    if (!(gust.Anchor - rise).IsEqualApprox(positions[0]) || !(gust.To - gust.From).IsEqualApprox(rise) ||
+                                        Math.Abs(impact - gust.Start - 0.010) > 0.00001 || Math.Abs(gust.End - gust.Start - 0.625) > 0.00001)
+                                        throw new InvalidOperationException("Gale: wrong origin, vertical movement or hit timer");
+                                }
+                                var timer = skill.PresentationId switch
+                                {
+                                    12025 => (10290, 0.6),
+                                    22005 => (10825, 1.0),
+                                    22007 => (10821, 0.8),
+                                    23007 => (10847, 0.8),
+                                    _ => (0, 0.0)
+                                };
+                                if (timer.Item1 != 0 && (impact != timer.Item2 || positions.Any(p => !events.Any(e =>
+                                        e.Sprite == timer.Item1 && e.Anchor == p && Math.Abs(e.Start - impact) < 0.00001))))
+                                    throw new InvalidOperationException($"{row.Id}: incorrect target timer");
+                                if (skill.PresentationId == 13002 && (audio.Count != 1 || audio[0].At >= impact ||
+                                    !audio[0].File.Equals("WA0059.WAV", StringComparison.OrdinalIgnoreCase)))
+                                    throw new InvalidOperationException("Whirlwind: expected launch audio only");
+                                if (skill.PresentationId == 21024)
+                                {
+                                    var strikes = events.Where(e => e.Sprite == 10000).ToArray();
+                                    if (audio.Count != 3 || strikes.Length != 3 || audio.Any(c => c.At >= impact ||
+                                        !c.File.Equals("WB0005.WAV", StringComparison.OrdinalIgnoreCase)) ||
+                                        strikes.Where((s, i) => Math.Abs(s.Start - audio[i].At) > 0.00001).Any() ||
+                                        events.Any(e => e.Sprite == (team == 0 ? 10756 : 10754)))
+                                        throw new InvalidOperationException("Cold Gorgeous: incorrect facing or strike audio");
+                                }
+                                if (skill.PresentationId == 12013)
+                                {
+                                    foreach (var target in positions)
+                                    {
+                                        var layers = events.Where(e => e.Sprite == 10108 && e.Anchor == target).ToArray();
+                                        if (layers.Length != 3 || layers.Any(e => Math.Abs(e.Start - 1) > 0.00001) ||
+                                            layers.Select(e => Math.Round(e.End - e.Start, 2)).Distinct().Count() != 3)
+                                            throw new InvalidOperationException("Three Fire: lost a concurrent layer");
+                                    }
+                                }
+                                if (skill.PresentationId is 12003 or 13001 or 13004 or 13006 or 22001 or 23001 &&
+                                    (audio.Count != 2 || audio[1].At != impact || audio[0].At >= impact ||
+                                    !events.Any(e => e.Mode is 3 or 4 && Math.Abs(e.Start - audio[0].At) < 0.00001)))
+                                    throw new InvalidOperationException($"{row.Id}: projectile and sound out of sync");
+                                if (skill.PresentationId == 10005) CheckCart(fx, caster, team, events);
+                                else if (skill.PresentationId == 10013) CheckHorses(fx, team);
+                                else
+                                {
+                                    if (skill.PresentationId is 12004 or 12007)
+                                    {
+                                        fx._Process(0.81);
+                                        var cellSize = skill.PresentationId == 12007 ? 250 : 90;
+                                        var ball = fx.GetChildren().OfType<Sprite2D>().SingleOrDefault(s =>
+                                            s.Visible && !s.IsQueuedForDeletion() && s.Texture?.GetSize() == new Vector2(8, 3) * cellSize);
+                                        if (ball == null || ball.GetRect().Size != Vector2.One * cellSize)
+                                            throw new InvalidOperationException("Fireball must occupy one square atlas cell");
+                                        for (var step = 0; step < 3; step++)
+                                        {
+                                            var before = ball.Position;
+                                            var cell = ball.FrameCoords;
+                                            fx._Process(1.0 / 30);
+                                            var delta = ball.Position - before;
+                                            var facing = Vector2.Up.Rotated(cell.X * Mathf.Pi / 4);
+                                            if (cell.Y != step || delta != Vector2.Zero && facing.Dot(delta.Normalized()) < 0.9238f)
+                                                throw new InvalidOperationException("Fireball frame does not follow its direction or phase");
+                                        }
+                                        fx._Process(impact - 0.91 - 0.00001);
+                                    }
+                                    else fx._Process(impact - 0.00001);
+                                    if (notifications != 0) throw new InvalidOperationException($"{row.Id}: premature impact");
+                                    fx._Process(0.00002);
+                                    if (skill.PresentationId is 10023 or 10032)
+                                    {
+                                        var elephants = fx.GetChildren().OfType<Sprite2D>().Where(s => s.Name.ToString().StartsWith("Elephant")).ToArray();
+                                        var war = skill.PresentationId == 10032;
+                                        if (elephants.Length != (war ? 17 : 9) || elephants.Count(s => s.Visible && s.Texture != null) < (war ? 16 : 9))
+                                            throw new InvalidOperationException($"{row.Id}: missing elephant model at crossing");
+                                    }
+                                    if (notifications != 1) throw new InvalidOperationException($"{row.Id}: missed impact");
+                                    if (skill.PresentationId is 12015 or 12022 && fx.GetNodeOrNull<Sprite2D>("ThroughShadow") is not { Visible: true, Texture: not null })
+                                        throw new InvalidOperationException("Missing Shadow2 under lifted target");
+                                }
+                            }
+                            catch (InvalidOperationException error) { failures.Add($"formation={formation} {error.Message}"); }
+                            for (int frame = 0; fx.IsPlaying() && frame < 600; frame++) fx._Process(1.0 / 30);
+                            if (fx.IsPlaying()) throw new InvalidOperationException($"{row.Id}: playback timeout");
+                            if (notifications != 1) throw new InvalidOperationException($"{row.Id}: impact count {notifications}");
+                            var cues = fx.Audio.Scheduled;
+                            if ((skill.PresentationId == 11002 ? cues.Count != 0 : cues.Count == 0) || fx.Audio.Played != cues.Count)
+                                failures.Add($"{row.Id} audio: played {fx.Audio.Played}/{cues.Count}");
+                            if (skill.PresentationId == 12021 && (cues.Count != 3 || cues.Any(c =>
+                                !c.File.Equals("WB0002.wav", StringComparison.OrdinalIgnoreCase)) ||
+                                !cues.Select(c => Ms(c.At)).SequenceEqual(events.Where(e => e.Sprite is 10113 or 10114).Select(e => Ms(e.Start)))))
+                                failures.Add($"{row.Id}: expected one sword sound per slash");
+                            if (skill.PresentationId == 12009 && (cues.Count != 2 || cues.Any(c =>
+                                !c.File.Equals("WB0002.wav", StringComparison.OrdinalIgnoreCase)) ||
+                                !cues.Select(c => Ms(c.At)).SequenceEqual(events.Where(e => e.Sprite == 10133).Select(e => Ms(e.Start)))))
+                                failures.Add($"{row.Id}: expected a hit sound on each fly-fire burst");
+                            if (skill.PresentationId is 10005 or 10013 && (cues.Count != 2 || cues[0].At >= impact ||
+                                !cues[0].File.Equals(skill.PresentationId == 10005 ? "WB0018.wav" : "WA0061.wav", StringComparison.OrdinalIgnoreCase) ||
+                                cues[1].At != impact || !cues[1].File.Equals("WB0011.wav", StringComparison.OrdinalIgnoreCase)))
+                                failures.Add($"{row.Id}: wrong release or impact audio");
+                            if (fx.HasNode("ArmyHorse0")) throw new InvalidOperationException("horse left after charge");
+                            if (fx.HasNode("Elephant0")) throw new InvalidOperationException("elephant left after charge");
+                            if (skill.PresentationId == 10005 && fx.GetNode<Sprite2D>("ThrowStoneCart") is not { Visible: false, Texture: null })
+                                throw new InvalidOperationException("Cart left on field after dust");
+                            if (team != 0 || count != skill.TargetCount || formation != count) continue;
+                            counts[fx.LastSource] = counts.GetValueOrDefault(fx.LastSource) + 1;
+                            report.StoreCsvLine([row.Id.ToString(), row.Name, usage, string.Join("+", skill.Effects.Select(e => e.Kind)),
                         skill.TargetCount.ToString(), motion.Pose.ToString(), fx.LastSource, fx.LastVisualId.ToString(), impact.ToString("F3", CultureInfo.InvariantCulture)]);
-                }
+                        }
             }
             GD.Print($"Playback checks: {runs} scenarios, {failures.Count} failures");
             if (failures.Count > 0) throw new InvalidOperationException(string.Join("\n", failures));

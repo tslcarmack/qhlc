@@ -33,6 +33,13 @@ replaces: null
 
 `global.json` 仅使用 `rollForward: latestFeature`，不锁定具体 SDK 补丁号；需 **.NET 8** 或更高 feature  band。
 
+## 独立工作区复测
+
+本地素材不随 Git 检出。在新工作区执行测试前，将当前进程的 `NTS_ASSETS_ROOT` 指向已有素材的仓库根目录（包含 `assets/data/Item.Dat`），不要复制原始归档到 Git。用本次变更编号运行检查，不沿用示例审批。
+
+- C# 源码由 `.gitattributes` 和 `.editorconfig` 统一为 LF。旧工作区可能保留 CRLF；先核对未提交差异，再对确有需要的文件执行 `dotnet format whitespace qhlc.sln --include <路径>`，不要重置工作区。
+- 治理依赖升级后执行 `dotnet restore qhlc.sln --force-evaluate` 和 `dotnet list tools/Qhlc.Governance package --vulnerable --include-transitive`。确认还原及审计成功后，设置 `QHLC_ACTIVE_CHG` 再运行 `./scripts/check_all.ps1`。依赖检查不能替代产品变更的人工验收。
+
 ## 示例变更 CHG-0002（已收录）
 
 本仓库包含完整示例：**存档快照 playerId 不可为空**。

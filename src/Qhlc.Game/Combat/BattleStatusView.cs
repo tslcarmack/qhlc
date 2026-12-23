@@ -13,7 +13,9 @@ internal partial class BattleStatusView : Node2D
     // 叠加在人物前方，降低亮度以保留风圈内的身体轮廓。
     private readonly Sprite2D _whirlwind = new()
     {
-        Name = "Whirlwind", Visible = false, TextureFilter = TextureFilterEnum.Nearest,
+        Name = "Whirlwind",
+        Visible = false,
+        TextureFilter = TextureFilterEnum.Nearest,
         SelfModulate = new Color(1, 1, 1, 0.55f),
     };
     private readonly double _windFrameSeconds;
@@ -34,8 +36,14 @@ internal partial class BattleStatusView : Node2D
         {
             // L10249：70x44，六帧，每帧 150 毫秒。挂在身体下，跟随受击、击退和归位。
             var actor = GetParent<BattleActorView>();
-            _stars = new Sprite2D { Name = "DizzyStars", Texture = _fx.NamedTexture("L10249.bmp"),
-                Vframes = 6, TextureFilter = TextureFilterEnum.Nearest, ZIndex = 2 };
+            _stars = new Sprite2D
+            {
+                Name = "DizzyStars",
+                Texture = _fx.NamedTexture("L10249.bmp"),
+                Vframes = 6,
+                TextureFilter = TextureFilterEnum.Nearest,
+                ZIndex = 2
+            };
             actor.SkillMotion.AddChild(_stars);
         }
         _stars.Visible = true;
