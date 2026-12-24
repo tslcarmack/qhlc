@@ -17,7 +17,7 @@ public static class NtsJma
     private const int SeqSlots = 79;
 
     /// <summary>
-    /// Default action stack: parts 0–5 + weapon (tsdocs §03.4 §5.3 verified composite).
+    /// Default action stack: parts 0–5 + equipped weapon (tsdocs §03.4 §5.3 verified composite).
     /// Parts 6–8 (<c>b</c>/<c>k</c>/<c>bh</c>/<c>bc</c>) are optional appearance replacements
     /// with static slot-0 frames only — never auto-stack them into walk/stand synthesis.
     /// </summary>
@@ -77,6 +77,26 @@ public static class NtsJma
         return true;
     }
 
+    /// <summary>按相同动作槽和帧号叠加原生武器。无武器帧时保留完整身体，不借用其他型号。</summary>
+    public static bool TryReadArmedNpcFrame(string assetsRoot, int modelId, int weaponId, int sequence,
+        int frameIndex, out NpcFrame frame)
+    {
+        if (!TryReadNpcFrame(assetsRoot, modelId, sequence, frameIndex, out frame)) return false;
+        if (weaponId <= 0) return true;
+        var body = frame.Raster;
+        var layers = new List<LayerDraw>(2) { new(frame.OffsetX, frame.OffsetY, body.Width, body.Height, body.Rgba) };
+        TryAddLayer(NtsPaths.JmaDirectory(assetsRoot), (weaponId / 1000).ToString("D3"), "w",
+            weaponId, sequence, frameIndex, layers);
+        if (layers.Count == 1) return true;
+
+        // 身体与武器都使用归档原点，合成区域取并集以免裁掉长兵器。
+        var x = layers.Min(l => l.Ox);
+        var y = layers.Min(l => l.Oy);
+        var canvas = new SeqCanvas(x, y, layers.Max(l => l.Ox + l.Width) - x, layers.Max(l => l.Oy + l.Height) - y);
+        if (TryComposite(layers, canvas, out var raster)) frame = new(raster, x, y);
+        return true;
+    }
+
     /// <summary>
     /// 在 001 族全部归档中解析 <paramref name="modelId"/> 对应块，返回指定 <paramref name="sequence"/> 槽的有效帧数（大于 0 才为 true）。
     /// <see cref="TryReadNpcSequence"/>、<see cref="NpcHasBattleSlots"/> 及 Core 测试依赖本方法探测槽是否可用。
@@ -132,7 +152,7 @@ public static class NtsJma
     }
 
     /// <summary>
-    /// Synthesize one composited frame for a whitelist block (e.g. 002:2000, parts 0–5 + weapon).
+    /// Synthesize one composited frame for a whitelist block (e.g. 002:2000, parts 0–5, unarmed).
     /// Canvas is the union of the whole sequence (§05.1) so frame size/origin stay stable.
     /// </summary>
     public static bool TrySynthesizeFrame(
@@ -212,8 +232,6 @@ public static class NtsJma
                 TryAddLayer(jmaDir, weaponPrefix, "w", weaponBlockId, seq, frameIndex, layers);
             }
         }
-        else
-            TryAddLayer(jmaDir, familyPrefix, "w", blockId, seq, frameIndex, layers);
 
         if (layers.Count == 0)
             return false;
@@ -275,8 +293,6 @@ public static class NtsJma
                     max = Math.Max(max, wn);
             }
         }
-        else if (TryGetLayerFrameCount(jmaDir, familyPrefix, "w", blockId, seq, out var wn))
-            max = Math.Max(max, wn);
 
         if (max <= 0)
             return false;
@@ -401,8 +417,6 @@ public static class NtsJma
                 ExpandLayer(weaponPrefix, "w", weaponBlockId);
             }
         }
-        else
-            ExpandLayer(familyPrefix, "w", blockId);
 
         if (!any)
         {

@@ -29,12 +29,13 @@ public partial class WorldHudController : CanvasLayer
     internal Func<int, NpcCharacter>? Officer { get; set; }
     internal Action<int>? Duel { get; set; }
     internal QuestInteraction? Quests { get; set; }
+    internal event Action? CancelWalk;
     internal QuestPanel? QuestPanel => _campaign?.Quests;
 
     public bool SuppressesMapPathing =>
         (_status is { Visible: true }) || (_equip is { Visible: true }) || _campaign?.Growth.Visible == true
         || _campaign?.Bag.Visible == true || _campaign?.Skills.Visible == true || _campaign?.Officers.Visible == true
-        || QuestPanel?.Visible == true;
+        || QuestPanel?.Visible == true || _campaign?.Town.Visible == true;
 
     public override void _Ready()
     {
@@ -69,7 +70,8 @@ public partial class WorldHudController : CanvasLayer
 
             if (key.Keycode == Key.Escape)
             {
-                CloseTop();
+                if (!SuppressesMapPathing) CancelWalk?.Invoke();
+                else CloseTop();
                 GetViewport().SetInputAsHandled();
             }
         }
@@ -94,6 +96,7 @@ public partial class WorldHudController : CanvasLayer
 
     private void CloseTop()
     {
+        if (_campaign?.Town.Visible == true) { _campaign.Town.Back(); return; }
         if (QuestPanel?.Visible == true) { QuestPanel.Close(); return; }
         if (_campaign?.Officers.Visible == true) { _campaign.Officers.Close(); return; }
         if (_campaign?.Skills.Visible == true) { _campaign.Skills.Cancel(); return; }
@@ -165,7 +168,7 @@ public partial class WorldHudController : CanvasLayer
 
         try
         {
-            return ItemTable.Load(AssetsRoot);
+            return NtsTemplates.For(AssetsRoot).Items;
         }
         catch (Exception ex)
         {

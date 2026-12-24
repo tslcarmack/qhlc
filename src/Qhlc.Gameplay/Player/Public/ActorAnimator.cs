@@ -221,7 +221,7 @@ public sealed class ActorAnimator
             return false;
         if (!NtsJma.TryGetNpcSeqFrameCount(assetsRoot, _npcBlockId, sequence, out var count) || count <= 0)
             return false;
-        if (!NtsJma.TryReadNpcFrame(assetsRoot, _npcBlockId, sequence, _animFrame % count, out var frame))
+        if (!NtsJma.TryReadArmedNpcFrame(assetsRoot, _npcBlockId, _weaponBlockId, sequence, _animFrame % count, out var frame))
             return false;
 
         raster = frame.Raster;

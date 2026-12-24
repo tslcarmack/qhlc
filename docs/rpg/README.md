@@ -15,6 +15,8 @@ P04 复测用 `./scripts/rpg_p04.ps1 -Godot <Godot.NET控制台程序路径>`，
 
 P05 复测用 `./scripts/rpg_p05.ps1 -Godot <Godot.NET控制台程序路径>`，包含 P01 至 P04，随后分两条路线各运行三个进程。双图、任务奖励与验收步骤见 [P05](P05.md)。
 
+P06 复测用 `./scripts/rpg_p06.ps1 -Godot <Godot.NET控制台程序路径>`，串行包含前五阶段。四方委托、军需通行与买卖住宿验收见 [P06](P06.md)。
+
 ## 过程管控
 
 | 时点 | 责任 | 操作与留下的证据 |

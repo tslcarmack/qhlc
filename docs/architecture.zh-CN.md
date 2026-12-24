@@ -25,30 +25,43 @@ Godot 4.7 编辑器按 project.godot 所在目录查找同名程序集的工程�
 - 持久化：GameMain 在建角、战后、确认加点、换装及手动存档时写入 [CampaignSave](../src/Qhlc.Gameplay/Save/Public/CampaignSave.cs)。[CampaignStore](../src/Qhlc.Gameplay/Save/Public/CampaignStore.cs) 负责文件替换与恢复；读入后按装备目录重建属性，再由 GameSession 校验地图和脚底坐标。战斗过程和草稿不存盘。
 - 制作交接见 [阶段计划](rpg/README.md) 和 [P01 验收](rpg/P01.md)。开发断点是仓库里的任务证据，与玩家存档分开管理。
 
+## 原表与章节差异
+
+- [NtsTemplates](../src/Qhlc.Core/Nts/Tables/NtsTemplates.cs) 按启动时选定的资源根延迟读取 Item.Dat、Npc.Dat、Skill.Dat、Scene.Dat、WeapBody.Dat，默认目录供章节与界面共享。替换 DAT 后重启，修改嵌入的 JSON 后重新构建。原表解析只保留记录字段，不推导剧情身份、价格或掉率。
+- [Medicine](../src/Qhlc.Gameplay/Inventory/Public/Medicine.cs) 和 [CompanionProfile](../src/Qhlc.Gameplay/Player/Public/CompanionProfile.cs) 以章节声明的编号筛选模板，保留 Template 供原值查询。缺失或重复编号、额外数值字段会阻止目录加载。只有加入清单的条目才对存档有效；不得复用已发行的编号。
+- DisplayName 只用于本地化。不支持 Overrides。按原生系别和等级选取角色，不改能力或技能。章节内容、玩家背包和名册分开，存档不保存模板副本。
+
 ## 行囊与战斗物资
 
-- [P02](rpg/P02.md) 使用 [药品表](../assets/data/inventory/medicines.json) 配置药效。物品 Id 对应 Item.Dat，不是图标号。[ItemIcons](../src/Qhlc.Game/Ui/ItemIcons.cs) 统一按表中图组和图标号加载 BMg，地图行囊与武备共享缓存。新物品不单绘图标。
+- [P02](rpg/P02.md) 使用 [章节配置的 Medicines](../assets/data/progression/chapter.json) 控制开放范围和初始数量。原表类别 18、行为 0 的普通药按两组效果码分别读取 HP 和 SP，属性原值减 100。物品 Id 对应 Item.Dat，不是图标号。[ItemIcons](../src/Qhlc.Game/Ui/ItemIcons.cs) 按 +24 图号从 BMg 目录索引加载，+93 是限制位，地图行囊与武备共享缓存。新物品不单绘图标。
 - [BagPanel](../src/Qhlc.Game/Ui/BagPanel.cs) 预览由 Medicine 和 EquipSwap 提供。GameSession 只在新建时发放初始药品；CampaignSave 读取一版旧档时补给，二版只还原现存数量。
 - 战斗模块通过 Inventory.Public 读取和扣减同一背包。Battle.Medicines 只预览；确认后在 ExecuteAction 结算，BattleHit 回传实际增量。战斗中不落盘，Complete 后和角色一起保存。演练不挂剧情库存。
 
 ## 特技成长
 
-- [P03](rpg/P03.md) 的 [图谱](../assets/data/progression/skills.json) 放在 Player 的成长数据目录。SkillTree 在加载时验证入口、位置与逐层依赖，SkillBook 检查全套前置、点数和出战上限。HeroGrowth 只接受本人的合法配置；跨系资格来自已结识武将，与出战状态无关。
+- [P03](rpg/P03.md) 的 [图谱](../assets/data/progression/skills.json) 只声明编号、位置与槽数。SkillTree 取 Skill.Dat 的 +26 属性、+40..42 点数和上限、+43/+48 前置；元气为二选一。跨系只加倍初学点数。在加载时验证入口、位置与逐层依赖，SkillBook 检查全套前置、点数和出战上限。HeroGrowth 只接受本人的合法配置；跨系资格来自已结识武将，与出战状态无关。
 - [特技谱](../src/Qhlc.Game/Ui/SkillPanel.cs) 为每次打开创建独立草稿。[SkillBranch](../src/Qhlc.Game/Ui/SkillBranch.cs) 只绘制路线和节点。确认后写剧情档，取消不落盘。一至二版旧档回读默认只有本命一阶，不追扣技能点。
-- BattleEncounter 读取个人出战顺序，BattleUnitMapper 带入开战时的阶数。手选、自动、预览和结算统一使用 BattleUnit.SpCost，不改共享的 SkillRecord、伤害或播放时序。演练继续使用原表。
+- BattleEncounter 读取个人出战顺序，手选、自动、预览和结算均由 BattleUnit.SpCost 读取 +24，阶数不减气力。
+- [等级目录](../src/Qhlc.Gameplay/Combat/Skills/SkillLevelCatalog.cs) 读取[等级表](../assets/data/combat/skill_levels.json)。BattleUnit 入战复制阶数，BattleSkill.For(actor) 派生只读指令。菜单、自动决策、预览、结算和表现均走此入口。基础编号用于消耗与研习；召唤形态或本轮随机结果只用于表现。回合结束减时长，拦截成功才消耗次数，两者任一耗尽即解除。等级规则不新增存档字段。
 
 ## 武将与布阵
 
-- [武将表](../assets/data/progression/companions.json) 的键为 NPC 编号，不是整图模型号或战斗 UID。GameSession 按 Npc.Dat 取 ModelId，CompanionProfile.Create 生成独立角色，使用配置的本作数值。剧情武将走 001 整图，主角用分层。
+- [章节配置的 Companions](../assets/data/progression/chapter.json) 的键为 NPC 编号，不是整图模型号或战斗 UID。Npc.Dat 提供整图模型、基础能力、+61 系别和三格基础技能。章节指定招募路线、小传，主角达到原等级后才可招募。禁止捕捉的模板不可用于单挑招降；配招必须在当前系技能树内。CompanionProfile.Create 生成独立角色。剧情武将走 001 整图，按 +35/+36 查 WeapBody.Dat，用同槽同帧武器在归档原点合成，缺帧保留身体。主角分层按 Item.Dat +28/+30 选武器，不按配色推算。
 - [CompanionRoster](../src/Qhlc.Gameplay/Player/Public/CompanionRoster.cs) 归 HeroGrowth 持有，先恢复已结识与出战阵序，再执行 SkillBook 的资格检查。名册是永久记录；地图窗口里只有阵序是可撤销的草稿。
 - [武将录](../src/Qhlc.Game/Ui/CompanionPanel.cs) 通过 WorldHudController 发起单挑，GameMain 只挂载目标。BattleEncounter 核实一对一和准入，Battle.DuelChoice 为当前主角提供留手或招降，Complete 用 NPC 编号一次性入册。普通讨伐时 GameSession.Assemble 按出战顺序构造队伍，战斗副本才计同系羁绊，伙伴每场以初始血气参战。
 - [P04](rpg/P04.md) 用四版存档。前三版旧档恢复空名册，未知版本不读备份降级。演练队伍不接入邀约、单挑或羁绊。
 
 ## 地图与任务
 
-- [P05](rpg/P05.md) 将剧情区域和演练分开。[区域表](../assets/data/quests/regions.json) 记录场景编号、事件坐标与往返出口。GameMain.Travel 使用原存档快照建立独立 GameSession，核实地图和写盘后换场；原队伍不会被目标地图出生点覆盖。
+- [P05](rpg/P05.md) 将剧情区域和演练分开。[区域表](../assets/data/quests/regions.json) 记录开放地图、人物、服务归属与条件选路。[EveArchive](../src/Qhlc.Core/Nts/EveArchive.cs) 按目录解析地图事件；[CampaignRoads](../src/Qhlc.Gameplay/World/Public/CampaignRoads.cs) 将事件绑定到可走格，保留单向关系。路标按本图和事件目的键取 Scene.Dat 名称，缺名才用目的地区域名。WorldMapController 在移入新路口时请求换场，GameSession 用出发快照的脚底复核唯一出口，校验对图落点可走且不与出口重叠。GameMain.Travel 使用原存档快照建立独立 GameSession，核实地图和写盘后换场；原队伍不会被目标地图出生点覆盖。
 - [QuestJournal](../src/Qhlc.Gameplay/Quest/Public/QuestJournal.cs) 按[委托表](../assets/data/quests/beacon.json)推导目标与奖励。Quest 依赖 World 与 Inventory；Dialogue 依赖 Quest，不引用存档或战斗。[QuestDialogue](../src/Qhlc.Gameplay/Dialogue/Public/QuestDialogue.cs) 只生成选项；实际操作再次校验。战果经 GameMain 返回，保留单挑标记直到判定结束。
-- [QuestMarkers](../src/Qhlc.Game/World/QuestMarkers.cs) 挂载地图人物与宝箱，[QuestPanel](../src/Qhlc.Game/Ui/QuestPanel.cs) 共享行记、对话和确认遮罩。QuestInteraction 将请求交给 GameSession，不直接改库存。Save 依赖 Quest 的公开记录；五版 Beacon 包含阶段、稳定路线编号和开箱事实，持久化失败撤销本次奖励。
+- [QuestMarkers](../src/Qhlc.Game/World/QuestMarkers.cs) 挂载人物、路标与宝箱，点击经 PlayerPathDriver 寻路，抵达后复查距离；[QuestPanel](../src/Qhlc.Game/Ui/QuestPanel.cs) 共享行记、对话和确认遮罩。QuestInteraction 将请求交给 GameSession，不直接改库存。Save 依赖 Quest 的公开记录；五版 Beacon 包含阶段、稳定路线编号和开箱事实，持久化失败撤销本次奖励。
+
+## 势力与经济
+
+- [P06](rpg/P06.md) 的势力归属和本命独立。HeroGrowth 持有 [FactionOffice](../src/Qhlc.Gameplay/Player/Public/FactionOffice.cs)，按[四方表](../assets/data/progression/factions.json)推导声望、归属和通行印。GameSession.RecordBattle 并行通知烽火与势力履历，不让单挑推进任何讨伐。API-0002 六版保留履历事实，一至五版中立进入。
+- [TownPanel](../src/Qhlc.Game/Ui/TownPanel.cs) 只接续对应使者或店主的近身对话，不跨服务切换。FactionBoard 与 MarketStall 分别呈现军令与市场。GameSession.CreateAccount 将当前区域、角色、库存和写盘回调绑定给 TownAccount，换图重新装配。
+- [市价表](../assets/data/inventory/market.json) 由 Inventory 的 MarketCatalog 加载，只开放清单中的药品。买卖基价只取 Item.Dat 的 +84、+88，校验禁售位和价格后才应用势力规则。Player 的 [TownMarket](../src/Qhlc.Gameplay/Player/Public/TownMarket.cs) 在预览和成交两次核对条件。[TownAccount](../src/Qhlc.Gameplay/Player/Public/TownAccount.cs) 先校验余额，再按订单增减物资或补满血气；写盘失败撤销本次改动。军令与市井共用该入口，未增工程或模块依赖。
 
 ## 按问题找文件
 

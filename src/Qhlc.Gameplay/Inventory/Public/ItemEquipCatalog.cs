@@ -9,24 +9,25 @@ public sealed class ItemEquipCatalog : IEquipCatalog
 {
     private readonly Dictionary<int, EquipmentItem> _byId;
 
-    public ItemEquipCatalog(IReadOnlyList<ItemRecord> rows)
-        : this(rows, weapBody: null)
-    {
-    }
+    private readonly Dictionary<int, int> _npcWeapons = [];
 
-    public ItemEquipCatalog(IReadOnlyList<ItemRecord> rows, WeapBodyTable? weapBody)
+    /// <summary>由启动入口传入同一资源目录的三张表。仅测试物品时可省略 NPC 外观。</summary>
+    public ItemEquipCatalog(IReadOnlyList<ItemRecord> rows, WeapBodyTable? weapBody = null,
+        IEnumerable<NpcRecord>? npcs = null)
     {
+        if (weapBody != null && npcs != null)
+            foreach (var npc in npcs)
+                _npcWeapons.Add(npc.Id, ItemAppearance.NpcWeapon(npc, weapBody));
+
         var list = new List<EquipmentItem>();
         foreach (var r in rows)
         {
             if (!TryMapSlot(r.EquipSlot, out var slot))
                 continue;
             var (atk, def, hp) = MapEffects(r);
-            var weaponBlockId = weapBody is null
-                ? 0
-                : ItemAppearance.ResolveWeaponBlock(r.Pack7, weapBody);
+            var weaponBlockId = ItemAppearance.PlayerWeapon(r, alternate: false);
             list.Add(new EquipmentItem(
-                r.Id, r.Name, slot, weaponBlockId, r.Pack7, r.Pack8, atk, def, hp));
+                r.Id, r.Name, slot, weaponBlockId, r.Pack7, r.Pack8, atk, def, hp, ItemAppearance.PlayerWeapon(r, alternate: true)));
         }
 
         _byId = list.ToDictionary(i => i.Id);
@@ -37,6 +38,9 @@ public sealed class ItemEquipCatalog : IEquipCatalog
 
     public bool TryGet(int itemId, out EquipmentItem item) =>
         _byId.TryGetValue(itemId, out item!);
+
+    /// <summary>按 NPC 表编号而非模型编号查询其原生武器。</summary>
+    public int NpcWeaponBlock(int npcId) => _npcWeapons.GetValueOrDefault(npcId);
 
     public EquipmentItem? DefaultWeaponForNpc(int npcId) => null;
 

@@ -87,18 +87,17 @@ public abstract class Character
     /// <summary>将穿戴信息转换为合成人物帧需要的外观资源编号，并带上当前 <see cref="NpcBlockId"/>。</summary>
     public AppearanceLayers GetAppearanceLayers()
     {
-        var weaponBlockId = 0;
+        var weaponBlockId = NpcBlockId > 0 ? _catalog.NpcWeaponBlock(Id) : 0;
         if (Loadout.TryGet(EquipmentSlot.Weapon, out var wid)
-            && _catalog.TryGet(wid, out var w) && w.WeaponBlockId > 0)
-            weaponBlockId = w.WeaponBlockId;
+            && _catalog.TryGet(wid, out var w))
+            weaponBlockId = BodyBlockId / 1000 == 3 ? w.AlternateWeaponBlockId : w.WeaponBlockId;
         return new AppearanceLayers(BodyBlockId, weaponBlockId, EmptyPartOverrides, NpcBlockId);
     }
 
     public AppearanceBlocks GetAppearanceBlocks()
     {
         var layers = GetAppearanceLayers();
-        var weapon = layers.WeaponBlockId > 0 ? layers.WeaponBlockId : BodyBlockId;
-        return new AppearanceBlocks(layers.BodyBlockId, weapon);
+        return new AppearanceBlocks(layers.BodyBlockId, layers.WeaponBlockId);
     }
 
     public virtual void TickBehavior(double dt) { }

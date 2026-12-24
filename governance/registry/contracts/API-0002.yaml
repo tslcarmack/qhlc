@@ -1,14 +1,22 @@
 id: API-0002
 title: 剧情单存档格式
 owner_module: MOD-SAVE
-version: 5.0.0
+version: 6.0.0
 consumers:
   - MOD-UI
 schema:
   type: object
   required: [Version, AreaId, Name, Element, Level, Experience, Coins, Spent, Hp, Sp, X, Y, Equipment, Bag]
   properties:
-    Version: { type: integer, enum: [1, 2, 3, 4, 5] }
+    Version: { type: integer, enum: [1, 2, 3, 4, 5, 6] }
+    Factions:
+      type: object
+      required: [Allegiance, Active, Ready, Completed]
+      properties:
+        Allegiance: { type: integer, minimum: 0, maximum: 4 }
+        Active: { type: integer, minimum: 0, maximum: 4 }
+        Ready: { type: boolean }
+        Completed: { type: array, uniqueItems: true, items: { type: integer, minimum: 1, maximum: 4 } }
     Beacon:
       type: object
       required: [Stage, RouteId, ChestOpened]
@@ -44,3 +52,5 @@ schema:
       then: { required: [Companions, Deployed] }
     - if: { properties: { Version: { minimum: 5 } } }
       then: { required: [Beacon] }
+    - if: { properties: { Version: { minimum: 6 } } }
+      then: { required: [Factions] }

@@ -15,6 +15,8 @@ internal sealed class BattleTargeting(IReadOnlyList<BattleUnit> units)
     public List<BattleUnit> SkillTargets(BattleUnit actor, BattleAction action, BattleSkill skill)
     {
         var pool = Candidates(actor, skill);
+        if (skill.Profile.SummonId.HasValue)
+            return SummonTargets(action, pool, skill.TargetCount);
         if (skill.PresentationId is not (10005 or 10007 or 10024)) return RequestedTargets(action, pool, skill.TargetCount);
 
         // Area skills keep the chosen unit first, including when targeting the back row.
@@ -35,6 +37,25 @@ internal sealed class BattleTargeting(IReadOnlyList<BattleUnit> units)
             if (neighbour < 0 || neighbour >= BattleFormation.Columns) continue;
             var unit = pool.FirstOrDefault(u => u.Team == primary.Team && BattleFormation.Cell(u.Slot) == (row, neighbour));
             if (unit != null) selected.Add(unit);
+        }
+        return selected;
+    }
+
+    /// <summary>召唤从主目标所在格扩展。三人同排，四人加对排同列，六人加对排左右，全体不受边界影响。</summary>
+    private static List<BattleUnit> SummonTargets(BattleAction action, List<BattleUnit> pool, int count)
+    {
+        if (count == BattleFormation.Capacity) return RequestedTargets(action, pool, count);
+        var selected = RequestedTargets(action, pool, 1);
+        if (selected.Count == 0) return selected;
+        var primary = selected[0];
+        var (row, column) = BattleFormation.Cell(primary.Slot);
+        foreach (var unit in pool)
+        {
+            if (unit.Team != primary.Team || unit == primary) continue;
+            var (r, col) = BattleFormation.Cell(unit.Slot);
+            var distance = Math.Abs(col - column);
+            if (distance <= 1 && (row == r || count == 6 || count == 4 && distance == 0))
+                selected.Add(unit);
         }
         return selected;
     }

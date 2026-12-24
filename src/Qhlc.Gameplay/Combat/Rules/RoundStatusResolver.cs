@@ -15,7 +15,7 @@ internal sealed class RoundStatusResolver(IReadOnlyList<BattleUnit> units)
             {
                 var damageRate = BattleStatus.DamageRate(status.Key);
                 if (damageRate <= 0) continue;
-                var damage = Math.Max(1, (int)Math.Round(unit.MaxHp * damageRate));
+                var damage = unit.StatusProfile(status.Key).Tick ?? Math.Max(1, (int)Math.Round(unit.MaxHp * damageRate));
                 var context = new EffectContext(unit, unit, default, units, rng, hits);
                 context.Deal(unit, damage, kind: HitKind.Periodic, label: BattleStatus.Name(status.Key));
                 if (!unit.IsAlive || unit.Statuses.Count == 0) break;

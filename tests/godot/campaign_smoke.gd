@@ -13,7 +13,10 @@ func _initialize() -> void:
 		if arg.begins_with("--probe="):
 			hero_name += arg.trim_prefix("--probe=")
 	_run.call_deferred()
-	create_timer(65).timeout.connect(func(): _fail("timeout"))
+	create_timer(_scenario_timeout()).timeout.connect(func(): _fail("timeout"))
+
+func _scenario_timeout() -> float:
+	return 65
 
 func _fail(reason: String) -> void:
 	push_error("Campaign smoke: " + reason)
@@ -240,6 +243,19 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	_verify_resume()
+
+# 用真实讨伐达到原表的研习或招募门槛，不改存档或直接赋予点数。
+func _train_until(level: int) -> void:
+	for attempt in 30:
+		if _find("Identity").text.ends_with("等级 " + str(level)):
+			return
+		_click("Challenge")
+		await process_frame
+		await process_frame
+		while not _find("Identity"):
+			_command("自動戰鬥")
+			await process_frame
+	_fail("training stalled at " + _find("Identity").text)
 
 func _verify_resume() -> void:
 	if not _find("Identity") or not hero_name in _find("Identity").text or not "等级 2" in _find("Identity").text:

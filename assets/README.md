@@ -9,14 +9,17 @@
 | `assets/images/ui/ink/` | 汉阙原画、纹章、按钮笔触、材质、边角及同名 .import | JadeUi.Art 通过 Godot 纹理加载；tools/ink/paint.py 离线制版 |
 | `assets/images/<模块>/` | 新增角色、地图、物品等独立图片，应按实际用途建子目录 | Game 对应视图；不要在场景目录旁放图片 |
 | `assets/data/combat/skill_rules.json` | 技能规则 | Gameplay 编译时嵌入，SkillCatalog 读取 |
+| `assets/data/combat/skill_levels.json` | 技能阶数、状态参数和召唤分段 | Gameplay 编译时嵌入，SkillLevelCatalog 读取 |
 | `assets/data/combat/` 其余 JSON | battle_profiles 配招与表现、client_fx 特效索引、summon_sequences 召唤序列、battle_audio 音效映射、battle_feedback_audio 反馈覆盖 | Game 通过 res://assets/data/combat/ 读取。生成表和手工覆盖分开 |
 | `assets/data/progression/hero.json` | 四系初始特技、升级与加点 | Gameplay 嵌入，GrowthRules 读取 |
-| `assets/data/progression/companions.json` | 武将招募、系别、基础属性、配招和小传，Id 对应 Npc.Dat | Gameplay 嵌入，CompanionProfile 校验；形象使用 Npc.Dat 的 ModelId 读取 001 整图 |
-| `assets/data/progression/skills.json` | 剧情技能编号、分支位置、前置阶数、成本与配招上限 | Gameplay 嵌入，SkillTree 校验；名称、说明和基础气力仍取 Skill.Dat |
+| `assets/data/progression/factions.json` | 四方势力、委托地点、物资、声望、酬金、军营折价 | Gameplay 嵌入，FactionRules 对照 Medicine 与 MarketCatalog 校验 |
+| `assets/data/inventory/market.json` | 上架清单、交易数量上限和住宿费用；买卖基价只取原表 | Gameplay 嵌入，MarketCatalog 读取；物品走 ItemIcons，店主由区域表指定 |
+| `assets/data/progression/chapter.json` | Companions 记录武将招募、小传；Medicines 记录药品 InitialCount。按原表 Id 开放，DisplayName 仅本地化，不允许覆盖模板 | Gameplay 嵌入一次，CompanionProfile 和 Medicine 分别继承 Npc.Dat 与 Item.Dat；已发行编号不可复用 |
+| `assets/data/progression/skills.json` | 剧情技能编号、分支位置与配招上限 | Gameplay 嵌入，SkillTree 校验；名称、说明、属性、气力、前置、点数及上限均取 Skill.Dat |
 | `assets/data/encounters/opening.json` | 初战遭遇配置 | Gameplay 嵌入，OpeningEncounter 读取 |
-| `assets/data/quests/` | regions.json 存区域、出口与场景坐标；beacon.json 存烽火委托分支、对话与药品奖励 | Gameplay 嵌入；CampaignRegion 和 QuestDefinition 加载，人物编号取 Npc.Dat，坐标为脚底像素 |
-| `assets/data/inventory/medicines.json` | 剧情药品，Id 对应 Item.Dat，恢复值与初始数量为剧情配置 | Gameplay 嵌入，Medicine 读取；已发行编号不可复用 |
-| `assets/pic/item*.BMg` 或 `assets/pic/item/*.BMg` | 药品、装备等物品原图，只读本地归档 | 物品编号 → Item.Dat 的 IconGroup、IconId → 对应归档内的 IconId.bmp。复用 ItemIcons，缺图保留名称，不单绘或导出 PNG |
+| `assets/data/eve.Emg` | 原始地图事件包，按目录名取图，按脚本中的换图指令关联目标键 | EveArchive 解析；CampaignRoads 筛选开放图，触发区和目标为一基格，路标为像素，见 [P06](../docs/rpg/P06.md) |
+| `assets/data/quests/` | regions.json 存开放地图、人物、服务归属、条件目标键和宝箱；beacon.json 存委托分支、对话与药品奖励 | Gameplay 嵌入；CampaignRegion 和 QuestDefinition 加载，人物编号取 Npc.Dat，X/Y 为脚底像素，不定义换图坐标 |
+| `assets/pic/item*.BMg` 或 `assets/pic/item/*.BMg` | 药品、装备等物品原图，只读本地归档 | 物品编号 → Item.Dat 的 +24 IconId → 按归档目录查找 IconId.bmp；+93 是限制位。复用 ItemIcons，缺图保留名称，不单绘或导出 PNG |
 | `assets/data/<模块>/` | 未来物品、任务、对话等表，例如 inventory、quests、dialogue | 纯 C# 模块优先沿用嵌入资源，不引入 Godot |
 
 ## 边界与版本管理

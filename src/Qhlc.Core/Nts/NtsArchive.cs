@@ -86,6 +86,9 @@ public sealed class NtsArchive
         return true;
     }
 
+    /// <summary>供同程序集的专用解析器遍历有效目录，无需读取条目内容。</summary>
+    internal IEnumerable<string> EntryNames => _entries.Keys;
+
     public bool ContainsEntry(string entryName) =>
         !string.IsNullOrEmpty(entryName) && _entries.ContainsKey(entryName);
 }

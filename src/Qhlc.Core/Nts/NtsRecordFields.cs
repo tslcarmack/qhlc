@@ -33,6 +33,7 @@ internal static class NtsRecordFields
     // Skill.Dat (descramble.json)
     public const uint SkillU8Key = 0xFD;
     public const uint SkillU16Key = 0x6EA0;
+    public const uint SkillU32Key = 0x0BDEDEBF;
     public const int SkillBias = 4;
 
     // Item.Dat (descramble.json)

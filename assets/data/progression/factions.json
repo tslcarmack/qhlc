@@ -1,0 +1,13 @@
+{
+  "Town": 10851, "Camp": 10965, "PassRank": 30, "OathRank": 10,
+  "Houses": [
+    { "Id": "Wei", "Name": "魏", "Title": "截断粮道", "Story": "曹军的粮车困在雪岭。赶在日落前清掉守在隘口的流寇，别让军粮落入贼手。",
+      "Area": 10965, "Item": 0, "Count": 0, "Pay": 22, "Rank": 20, "DiscountItem": 27007, "Discount": 3 },
+    { "Id": "Shu", "Name": "蜀", "Title": "仁心济民", "Story": "涿郡义舍里住满了伤民。刘备托你送来两包金创药，好让医者撑过今夜。",
+      "Area": 10851, "Item": 27007, "Count": 2, "Pay": 24, "Rank": 20, "DiscountItem": 27007, "Discount": 4 },
+    { "Id": "Wu", "Name": "吴", "Title": "雪岭行舟", "Story": "江东的斥候冻倒在卢龙口。将灵泉药水带到关外，助他们恢复气力，赶回渡口。",
+      "Area": 10965, "Item": 27034, "Count": 1, "Pay": 19, "Rank": 20, "DiscountItem": 27034, "Discount": 3 },
+    { "Id": "Qun", "Name": "群雄", "Title": "乡勇夜巡", "Story": "夜里有人摸进涿郡偷马。乡勇约你留城巡防，截住这伙流寇，护住乡亲们的生计。",
+      "Area": 10851, "Item": 0, "Count": 0, "Pay": 16, "Rank": 20, "DiscountItem": 27034, "Discount": 2 }
+  ]
+}

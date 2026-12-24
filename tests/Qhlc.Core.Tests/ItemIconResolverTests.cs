@@ -14,8 +14,8 @@ public class ItemIconResolverTests
     {
         var root = NtsPaths.ResolveAssetsRoot();
         Assert.True(ItemTable.TryGet(ItemTable.Load(root), id, out var row));
-        Assert.Equal((0, expected), (row.IconGroup, row.IconId));
-        Assert.True(ItemIconResolver.TryDecode(root, row.IconGroup, row.IconId, out var raster));
+        Assert.Equal(expected, row.IconId);
+        Assert.True(new ItemIconResolver(root).TryDecode(row.IconId, out var raster));
         Assert.NotEmpty(raster.Rgba);
     }
 
@@ -32,7 +32,7 @@ public class ItemIconResolverTests
             var source = new[] { "item.BMg", "item/item.BMg", "item/0.BMg" }
                 .Select(path => Path.Combine(pic, path)).First(File.Exists);
             File.Copy(source, Path.Combine(folder.FullName, "0.BMg"));
-            Assert.True(ItemIconResolver.TryDecode(temp.FullName, 0, 1314, out var icon));
+            Assert.True(new ItemIconResolver(temp.FullName).TryDecode(1314, out var icon));
             Assert.NotEmpty(icon.Rgba);
         }
         finally { temp.Delete(true); }
@@ -43,7 +43,7 @@ public class ItemIconResolverTests
     public void ShortKnife_IconDecodesNonEmpty()
     {
         var root = NtsPaths.ResolveAssetsRoot();
-        Assert.True(ItemIconResolver.TryDecode(root, iconGroup: 0, iconId: 1013, out var raster));
+        Assert.True(new ItemIconResolver(root).TryDecode(1013, out var raster));
         Assert.True(raster.Width > 0 && raster.Height > 0);
     }
 
@@ -52,6 +52,6 @@ public class ItemIconResolverTests
     public void MissingIcon_ReturnsFalse()
     {
         var root = NtsPaths.ResolveAssetsRoot();
-        Assert.False(ItemIconResolver.TryDecode(root, 0, iconId: 999999, out _));
+        Assert.False(new ItemIconResolver(root).TryDecode(999999, out _));
     }
 }

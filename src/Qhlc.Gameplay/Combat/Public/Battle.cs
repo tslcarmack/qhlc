@@ -219,7 +219,7 @@ public sealed class Battle
         {
             if (action.SkillId is not { } id || !actor.Skills.Contains(id) || !_skills.TryGetValue(id, out var skill))
                 return Record(action, $"{actor.Name} 無法使用此特技。", []);
-            return UseSkill(actor, action, skill, rng);
+            return UseSkill(actor, action, skill.For(actor), rng);
         }
 
         var target = _targeting.MeleeTarget(actor, action);
@@ -240,7 +240,7 @@ public sealed class Battle
             || action.Kind != BattleActionKind.Skill || action.SkillId is not { } id
             || !actor.Skills.Contains(id) || !_skills.TryGetValue(id, out var skill) || actor.Sp < actor.SpCost(skill))
             return [];
-        return _targeting.SkillTargets(actor, action, skill);
+        return _targeting.SkillTargets(actor, action, skill.For(actor));
     }
 
     /// <summary>每次施法只扣一次 SP；逐目标应用效果，被拦截时终止该目标后续效果。</summary>
@@ -258,7 +258,7 @@ public sealed class Battle
         var hits = new List<BattleHit>();
         foreach (var target in targets)
         {
-            var context = new EffectContext(actor, target, row, _units, rng, hits);
+            var context = new EffectContext(actor, target, row, _units, rng, hits) { Profile = skill.Profile };
             foreach (var effect in skill.Effects)
             {
                 if (!actor.IsAlive) break;

@@ -7,7 +7,7 @@ public static class BattleUnitMapper
 {
     /// <summary>映射独立战斗属性，羁绊只作用于本场攻击与知力。</summary>
     public static BattleUnit From(Character character, int team, int slot, bool leader,
-        IReadOnlyList<int>? skills = null, int bond = 0)
+        IReadOnlyList<int>? skills = null, int bond = 0, int rehearsalLevel = 1)
     {
         ArgumentNullException.ThrowIfNull(character);
 
@@ -29,8 +29,9 @@ public static class BattleUnitMapper
             Agi = s.Agi,
             Element = s.Element,
             Leader = leader,
+            SkillRanks = (character as PlayerCharacter)?.Growth?.SkillRanks ?? (rehearsalLevel > 1
+                ? skills?.Distinct().ToDictionary(id => id, _ => rehearsalLevel) : null),
             Skills = skills ?? Array.Empty<int>(),
-            SkillRanks = (character as PlayerCharacter)?.Growth?.SkillRanks,
         };
     }
 

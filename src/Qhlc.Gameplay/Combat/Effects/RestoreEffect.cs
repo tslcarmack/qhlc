@@ -15,7 +15,7 @@ internal sealed class RestoreEffect(SkillEffect kind) : ISkillEffect
 
     public void Apply(EffectContext c)
     {
-        if (kind == SkillEffect.Revive) c.Revive(c.Target);
+        if (kind == SkillEffect.Revive) c.Revive(c.Target, c.Profile.Revive);
         else if (kind == SkillEffect.RestoreSp) c.ChangeSp(c.Target, c.Power());
         else c.Heal(c.Target, c.Power(1.4));
     }

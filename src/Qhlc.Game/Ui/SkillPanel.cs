@@ -30,7 +30,7 @@ internal sealed class SkillPanel
     {
         _hero = hero;
         _save = save;
-        _rows = SkillTable.Load(assetsRoot).ToDictionary(r => r.Id);
+        _rows = NtsTemplates.For(assetsRoot).Skills.ToDictionary(r => r.Id);
         _veil = Veil(parent);
         _sheet = Sheet(_veil, "SkillPanel", new(744, 548));
         _sheet.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center, Control.LayoutPresetMode.KeepSize);
@@ -170,15 +170,15 @@ internal sealed class SkillPanel
         // 原表说明较短；较长的招式分成均衡两行，避免单字悬在行尾。
         _detail.Text = row.Description.Length > 12
             ? row.Description.Insert((row.Description.Length + 1) / 2, "\n") : row.Description;
-        int cost = Tree.SpCost(row.Mp, rank);
-        _info.Text = $"{rank} / {Tree.MaxRank} 阶   气力 {cost}";
+        int cost = row.Mp;
+        _info.Text = $"{rank} / {node.MaxRank} 阶   气力 {cost}";
         var requirement = node.Requires.Count == 0 ? "入门" :
-            string.Join("、", node.Requires.Select(p => _rows[p].Name)) + " " + node.RequiredRank + "阶";
+            string.Join(node.AnyParent ? "或" : "、", node.Requires.Select(p => _rows[p].Name));
         var next = rank switch
         {
             0 => "初研 · 一阶",
-            _ when rank == Tree.MaxRank => "已至化境",
-            _ => $"下阶气力  {cost} → {Tree.SpCost(row.Mp, rank + 1)}"
+            _ when rank == node.MaxRank => "已至化境",
+            _ => $"下阶所需  {node.RankUpPoints} 点"
         };
         _condition.Text = $"前置  {requirement}\n{next}\n{(equipped ? "已出战" : rank == 0 ? "尚未研习" : "未出战")}";
         var block = _draft.Check(id);
@@ -190,7 +190,7 @@ internal sealed class SkillPanel
             _ when !equipped && rank > 0 && slots.Count == Tree.Slots => "配招已满，先卸下一招",
             _ => ""
         };
-        _study.Text = block == StudyBlock.Maximum ? "已满阶" : $"{(rank == 0 ? "研习" : "进阶")} · {Tree.Cost(_hero.Element, id)} 点";
+        _study.Text = block == StudyBlock.Maximum ? "已满阶" : $"{(rank == 0 ? "研习" : "进阶")} · {node.Cost(_hero.Element, rank)} 点";
         _study.Disabled = block != StudyBlock.None;
         _equip.Text = equipped ? slots.Count == 1 ? "至少保留一招" : "卸下此招" : "加入出战";
         _equip.Disabled = rank == 0 || (equipped ? slots.Count == 1 : slots.Count == Tree.Slots);

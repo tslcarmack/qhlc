@@ -36,10 +36,10 @@ public static class ContentResolver
         LastResolveWarning = null;
 
         var sceneImages = IndexMapSceneJpegs(assetsRoot);
-        var npcs = NpcTable.Load(assetsRoot);
-        var scenes = SceneTable.Load(assetsRoot);
+        var npcs = NtsTemplates.For(assetsRoot).Npcs;
+        var scenes = NtsTemplates.For(assetsRoot).Scenes;
 
-        foreach (var scene in scenes)
+        foreach (var scene in scenes.DistinctBy(r => r.AreaId))
         {
             if (!TryValidateMap(assetsRoot, scene.AreaId, sceneImages, out var walkable))
                 continue;
@@ -54,7 +54,7 @@ public static class ContentResolver
 
             return new ResolvedContent(
                 scene.AreaId,
-                scene.Name,
+                $"{scene.AreaId}.map",
                 allies,
                 enemies,
                 blocks,
@@ -251,7 +251,7 @@ public static class ContentResolver
             npcBlocks.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}->{kv.Value:D4}"));
 
         Console.WriteLine(
-            $"ContentResolver: Scene={scene.Name} AreaId={scene.AreaId} allies=[{allyText}] enemies=[{enemyText}] blocks=[{blockText}] npcBlocks=[{npcBlockText}]");
+            $"ContentResolver: Map={scene.AreaId}.map AreaId={scene.AreaId} allies=[{allyText}] enemies=[{enemyText}] blocks=[{blockText}] npcBlocks=[{npcBlockText}]");
 
         if (LastResolveWarning is not null)
             Console.WriteLine(LastResolveWarning);

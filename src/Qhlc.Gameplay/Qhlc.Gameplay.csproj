@@ -5,13 +5,15 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="..\..\assets\data\inventory\market.json" LogicalName="Qhlc.Inventory.market.json" />
+    <EmbeddedResource Include="..\..\assets\data\progression\factions.json" LogicalName="Qhlc.Player.factions.json" />
     <EmbeddedResource Include="..\..\assets\data\quests\regions.json" LogicalName="Qhlc.World.regions.json" />
     <EmbeddedResource Include="..\..\assets\data\quests\beacon.json" LogicalName="Qhlc.Quest.beacon.json" />
-    <EmbeddedResource Include="..\..\assets\data\progression\companions.json" LogicalName="Qhlc.Player.companions.json" />
+    <EmbeddedResource Include="..\..\assets\data\progression\chapter.json" LogicalName="Qhlc.chapter.json" />
     <EmbeddedResource Include="..\..\assets\data\progression\skills.json" LogicalName="Qhlc.Player.skills.json" />
-    <EmbeddedResource Include="..\..\assets\data\inventory\medicines.json" LogicalName="Qhlc.Inventory.medicines.json" />
     <ProjectReference Include="..\Qhlc.Core\Qhlc.Core.csproj" />
     <EmbeddedResource Include="..\..\assets\data\combat\skill_rules.json" LogicalName="Qhlc.Combat.skill_rules.json" />
+    <EmbeddedResource Include="..\..\assets\data\combat\skill_levels.json" LogicalName="Qhlc.Combat.skill_levels.json" />
     <EmbeddedResource Include="..\..\assets\data\progression\hero.json" LogicalName="Qhlc.Player.hero.json" />
     <EmbeddedResource Include="..\..\assets\data\encounters\opening.json" LogicalName="Qhlc.World.opening.json" />
   </ItemGroup>

@@ -16,14 +16,14 @@ public sealed class CompanionTests
     private readonly StubEquipCatalog _catalog = new();
     private static string Assets => NtsPaths.ResolveAssetsRoot();
 
-    private PlayerCharacter Hero(int level = 3) =>
+    private PlayerCharacter Hero(int level = 9) =>
         new(1, "云岫", 2000, new HeroGrowth(HeroElement.Fire, level), _catalog);
 
     private NpcCharacter Officer(int id) =>
-        CompanionProfile.All[id].Create(NpcTable.Load(Assets).Single(n => n.Id == id), _catalog);
+        CompanionProfile.All[id].Create(_catalog);
 
     private BattleEncounter Duel(PlayerCharacter hero) =>
-        new(new(hero, []), [Officer(12011)], SkillTable.Load(Assets), [[]], [[]], duelId: 12011);
+        new(new(hero, []), [Officer(12049)], SkillTable.Load(Assets), [[]], [[]], duelId: 12049);
 
     [Fact]
     public void OfficersHaveUsableModelsAndActiveSkills()
@@ -80,7 +80,7 @@ public sealed class CompanionTests
         var xp = hero.Growth.Experience;
         fight.Complete();
         Assert.Equal(xp, hero.Growth.Experience);
-        Assert.Equal(12011, Assert.Single(roster.Known));
+        Assert.Equal(12049, Assert.Single(roster.Known));
         Assert.Throws<InvalidOperationException>(() => Duel(hero));
     }
 
@@ -105,23 +105,25 @@ public sealed class CompanionTests
         var hero = Hero();
         var growth = hero.Growth!;
         var roster = growth.Companions;
-        Assert.False(Hero(1).Growth!.Companions.Recruit(12039, RecruitRoute.Invite));
-        Assert.False(roster.Recruit(12011, RecruitRoute.Invite));
+        Assert.False(Hero(5).Growth!.Companions.Recruit(14096, RecruitRoute.Invite));
+        Assert.True(Hero(6).Growth!.Companions.Recruit(14096, RecruitRoute.Invite));
+        Assert.False(Hero(8).Growth!.Companions.Eligible(12049, RecruitRoute.Duel));
+        Assert.False(roster.Recruit(12049, RecruitRoute.Invite));
         Assert.Equal(StudyBlock.Element, growth.PlanSkills().Check(11001));
-        Assert.True(roster.Recruit(12039, RecruitRoute.Invite));
-        Assert.False(roster.Recruit(12039, RecruitRoute.Invite));
+        Assert.True(roster.Recruit(14096, RecruitRoute.Invite));
+        Assert.False(roster.Recruit(14096, RecruitRoute.Invite));
         var draft = growth.PlanSkills();
         Assert.True(draft.Study(11001));
         growth.CommitSkills(draft);
-        Assert.True(roster.TryDeploy([12039]));
+        Assert.True(roster.TryDeploy([14096]));
         Assert.True(roster.TryDeploy([]));
         var save = CampaignSave.Capture(2, hero, new());
         var restored = save.Restore(1, 2000, _catalog).Hero.Growth!;
         Assert.Equal(1, restored.SkillRanks[11001]);
-        Assert.Equal(0, restored.SkillPoints);
+        Assert.Equal(6, restored.SkillPoints);
         Assert.Empty(restored.Companions.Deployed);
         foreach (var invalid in new[] { save with { Companions = null }, save with { Companions = [] },
-            save with { Companions = [12039, 12039] }, save with { Deployed = [12011] },
+            save with { Companions = [14096, 14096] }, save with { Deployed = [12049] },
             save with { Companions = [999999] }, save with { Deployed = null } })
             Assert.Throws<InvalidDataException>(() => invalid.Restore(1, 2000, _catalog));
     }
@@ -133,11 +135,11 @@ public sealed class CompanionTests
         var roster = hero.Growth!.Companions;
         foreach (var profile in CompanionProfile.All.Values)
             Assert.True(roster.Recruit(profile.Id, profile.Route));
-        int[] lineup = [12016, 12039, 12011, 10005];
+        int[] lineup = [14106, 14096, 12049, 14105];
         Assert.True(roster.TryDeploy(lineup));
-        Assert.False(roster.TryDeploy([12039, 10011]));
-        Assert.False(roster.TryDeploy([12011, 12011]));
-        Assert.False(roster.TryDeploy([.. lineup, 10011]));
+        Assert.False(roster.TryDeploy([14096, 14123]));
+        Assert.False(roster.TryDeploy([12049, 12049]));
+        Assert.False(roster.TryDeploy([.. lineup, 14123]));
         Assert.False(roster.TryDeploy([999999]));
         Assert.Equal(lineup, roster.Deployed);
         var save = CampaignSave.Capture(2, hero, new());
@@ -145,7 +147,7 @@ public sealed class CompanionTests
         Assert.Equal(lineup, restored.Growth!.Companions.Deployed);
         var party = new Party(restored, lineup.Select(Officer).ToArray());
         var rows = SkillTable.Load(Assets);
-        var fight = new BattleEncounter(party, [Officer(10011)], rows, [[]], [[]]);
+        var fight = new BattleEncounter(party, [Officer(14123)], rows, [[]], [[]]);
         var allies = fight.Battle.Units.Where(u => u.Team == 0).ToArray();
         Assert.Equal(5, allies.Length);
         Assert.Equal(restored.EffectiveStats().Atk + CompanionRoster.BondBonus, allies[0].Atk);
@@ -159,9 +161,9 @@ public sealed class CompanionTests
             Assert.Equal(profile.Intellect + bonus, allies[slot].Intel);
             Assert.Equal(slot, allies[slot].Slot);
         }
-        Assert.True(restored.Growth.Companions.TryDeploy([10011]));
-        Assert.Throws<InvalidOperationException>(() => new BattleEncounter(party, [Officer(12011)], rows, [[]], [[]]));
-        var unbonded = new BattleEncounter(new(restored, [Officer(10011)]), [Officer(12011)], rows, [[]], [[]]);
+        Assert.True(restored.Growth.Companions.TryDeploy([14123]));
+        Assert.Throws<InvalidOperationException>(() => new BattleEncounter(party, [Officer(12049)], rows, [[]], [[]]));
+        var unbonded = new BattleEncounter(new(restored, [Officer(14123)]), [Officer(12049)], rows, [[]], [[]]);
         Assert.Equal(restored.EffectiveStats().Atk, unbonded.Battle.Units[0].Atk);
     }
 

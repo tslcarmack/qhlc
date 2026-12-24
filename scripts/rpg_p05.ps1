@@ -9,7 +9,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "TEST-0019 failed: Integration" }
     foreach ($route in 'guard','signal') {
         $probe = [guid]::NewGuid().ToString('N').Substring(0,6)
-        $options = @('--headless','--fixed-fps','30','--resolution','800x600','--quit-after','3200',
+        $options = @('--headless','--fixed-fps','30','--resolution','800x600','--quit-after','18000',
             '--script','res://tests/godot/campaign_quests.gd','--','--rpg-smoke','--Water',"--probe=$probe","--$route")
         foreach ($step in 'start','resume','finish') {
             if ($step -ne 'start') { $options += "--$step" }

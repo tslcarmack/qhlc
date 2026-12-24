@@ -7,60 +7,53 @@ public static class ItemTable
 {
     public const int RecordSize = 370;
 
+    /// <summary>读取 Item.Dat 的非零编号模板，跳过版本记录；不在这里应用章节覆盖。</summary>
     public static IReadOnlyList<ItemRecord> Load(string assetsRoot)
     {
-        var path = Path.Combine(NtsPaths.DataDirectory(assetsRoot), "Item.Dat");
-        var file = NtsTableFile.Open(path, RecordSize);
-        var list = new List<ItemRecord>();
+        var file = NtsTableFile.Open(Path.Combine(NtsPaths.DataDirectory(assetsRoot), "Item.Dat"), RecordSize);
+        var list = new List<ItemRecord>(file.Rows.Count);
+        var ids = new HashSet<int>();
         foreach (var rec in file.EnumerateDataRows())
         {
-            if (rec.Length < RecordSize)
-                continue;
+            int U8(int offset) => (int)NtsRecordFields.ReadScrambled(rec, offset, 1, NtsRecordFields.ItemU8Key, NtsRecordFields.ItemBias);
+            int U16(int offset) => (int)NtsRecordFields.ReadScrambled(rec, offset, 2, NtsRecordFields.ItemU16Key, NtsRecordFields.ItemBias);
+            int U32(int offset) => (int)NtsRecordFields.ReadScrambled(rec, offset, 4, NtsRecordFields.ItemU32Key, NtsRecordFields.ItemBias);
 
-            var id = (int)NtsRecordFields.ReadScrambled(
-                rec, 22, 2, NtsRecordFields.ItemU16Key, NtsRecordFields.ItemBias);
-            if (id == 0)
-                continue;
-
-            var name = NtsText.DecodeItemName(rec);
-            var category = (int)NtsRecordFields.ReadScrambled(
-                rec, 21, 1, NtsRecordFields.ItemU8Key, NtsRecordFields.ItemBias);
-            var equipSlot = (int)NtsRecordFields.ReadScrambled(
-                rec, 48, 1, NtsRecordFields.ItemU8Key, NtsRecordFields.ItemBias);
-            var e1c = (int)NtsRecordFields.ReadScrambled(
-                rec, 32, 2, NtsRecordFields.ItemU16Key, NtsRecordFields.ItemBias);
-            var e2c = (int)NtsRecordFields.ReadScrambled(
-                rec, 34, 2, NtsRecordFields.ItemU16Key, NtsRecordFields.ItemBias);
-            var e1v = (int)NtsRecordFields.ReadScrambled(
-                rec, 38, 4, NtsRecordFields.ItemU32Key, NtsRecordFields.ItemBias);
-            var e2v = (int)NtsRecordFields.ReadScrambled(
-                rec, 42, 4, NtsRecordFields.ItemU32Key, NtsRecordFields.ItemBias);
-            var iconGroup = (int)NtsRecordFields.ReadScrambled(
-                rec, 93, 1, NtsRecordFields.ItemU8Key, NtsRecordFields.ItemBias);
-            var iconId = (int)NtsRecordFields.ReadScrambled(
-                rec, 24, 2, NtsRecordFields.ItemU16Key, NtsRecordFields.ItemBias);
-            var pack1 = (int)NtsRecordFields.ReadScrambled(
-                rec, 50, 4, NtsRecordFields.ItemU32Key, NtsRecordFields.ItemBias);
-            var pack2 = (int)NtsRecordFields.ReadScrambled(
-                rec, 54, 4, NtsRecordFields.ItemU32Key, NtsRecordFields.ItemBias);
-            var pack3 = (int)NtsRecordFields.ReadScrambled(
-                rec, 58, 4, NtsRecordFields.ItemU32Key, NtsRecordFields.ItemBias);
-            var pack4 = (int)NtsRecordFields.ReadScrambled(
-                rec, 62, 4, NtsRecordFields.ItemU32Key, NtsRecordFields.ItemBias);
-            var pack5 = (int)NtsRecordFields.ReadScrambled(
-                rec, 66, 4, NtsRecordFields.ItemU32Key, NtsRecordFields.ItemBias);
-            var pack6 = (int)NtsRecordFields.ReadScrambled(
-                rec, 70, 4, NtsRecordFields.ItemU32Key, NtsRecordFields.ItemBias);
-            var pack7 = (int)NtsRecordFields.ReadScrambled(
-                rec, 74, 4, NtsRecordFields.ItemU32Key, NtsRecordFields.ItemBias);
-            var pack8 = (int)NtsRecordFields.ReadScrambled(
-                rec, 78, 4, NtsRecordFields.ItemU32Key, NtsRecordFields.ItemBias);
-            list.Add(new ItemRecord(
-                id, name, category, equipSlot, e1c, e1v, e2c, e2v, iconGroup, iconId,
-                pack1, pack2, pack3, pack4, pack5, pack6, pack7, pack8));
+            var id = U16(22);
+            if (id == 0) continue;
+            if (!ids.Add(id)) throw new InvalidDataException($"Item.Dat 编号重复：{id}");
+            list.Add(new ItemRecord(id, NtsText.DecodeItemName(rec), U8(21), U8(48),
+                U16(32), U32(38), U16(34), U32(42), U8(93), U16(24),
+                U32(50), U32(54), U32(58), U32(62), U32(66), U32(70), U32(74), U32(78))
+            {
+                AlternateIconId = U16(26),
+                AppearanceA = U16(28),
+                AppearanceB = U16(30),
+                Effect1Limit = U8(36),
+                Effect2Limit = U8(37),
+                MaterialType = U8(46),
+                MaterialValue = U8(47),
+                UseAction = U8(49),
+                SynthesisBlock = U8(82) == 1,
+                MinLevel = U8(83),
+                BuyPrice = U32(84),
+                SellPrice = U32(88),
+                SexRestriction = U8(92),
+                ParamA = U32(94),
+                Element = U8(98),
+                ParamB = U32(99),
+                SkillOrParam = U16(103),
+                MinRebirth = U8(105),
+                BattlePointCost = U16(106),
+                ShipSizeBit = U8(108),
+                ContextRef = U16(109),
+                ExtraFlags = U8(111),
+                SetId = U16(112),
+                MiasmaParam = U8(114),
+                Description = NtsText.DecodeItemDescription(rec),
+            });
         }
-
-        return list;
+        return list.AsReadOnly();
     }
 
     public static bool TryGet(IReadOnlyList<ItemRecord> rows, int id, out ItemRecord row)

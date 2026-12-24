@@ -7,15 +7,16 @@ public class ItemPackUtilTests
 {
     [Fact]
     [Trait("TraceId", "TEST-0009")]
-    public void ShortKnives_Pack7_MapsDistinctModels()
+    public void SameWeaponShapeCanHaveDifferentColors()
     {
-        Assert.True(ItemPackUtil.TryWeaponMatrixCoords(533444444, out var r1, out var c1));
-        Assert.True(ItemPackUtil.TryWeaponMatrixCoords(551444444, out var r2, out var c2));
-        Assert.Equal((5, 3), (r1, c1));
-        Assert.Equal((5, 5), (r2, c2));
-        var wb = WeapBodyTable.Load(NtsPaths.ResolveAssetsRoot());
-        Assert.Equal(1039, wb.GetModel(r1, c1));
-        Assert.Equal(1009, wb.GetModel(r2, c2));
-        Assert.NotEqual(1039, 1009);
+        var items = NtsTemplates.Default.Items;
+        var knife = items.Single(r => r.Id == 10002);
+        var yellow = items.Single(r => r.Id == 10003);
+        Assert.False(ItemPackUtil.IsEmpty(knife.Pack7));
+        Assert.NotEqual(knife.Pack7, yellow.Pack7);
+        Assert.Equal(2000, ItemAppearance.PlayerWeapon(knife, false));
+        Assert.Equal(2000, ItemAppearance.PlayerWeapon(yellow, false));
+        Assert.Equal(3000, ItemAppearance.PlayerWeapon(yellow, true));
+        Assert.Equal(0, ItemAppearance.PlayerWeapon(knife with { AppearanceA = 1000 }, false));
     }
 }

@@ -10,7 +10,8 @@ internal static class EarthReactionChecks
         foreach (var team in new[] { 0, 1 })
         {
             var rockyIds = new[] { 10016, 10017, 10018, 10019 };
-            var caster = BattleUnit.Create(3, "caster", 1 - team, agi: 100, maxSp: 5000, skills: rockyIds);
+            var caster = BattleUnit.Create(3, "caster", 1 - team, agi: 100, maxSp: 5000, skills: rockyIds,
+                skillRanks: new Dictionary<int, int> { [10016] = 10 });
             var rocky = new Battle([caster], [BattleUnit.Create(1, "front", team, 1, hp: 1000),
                 BattleUnit.Create(2, "back", team, 8, hp: 1000)], rockyIds.Select(id => battle.Skills[id].Row).ToArray());
             BattleActorView Actor(BattleUnit unit)
@@ -31,7 +32,11 @@ internal static class EarthReactionChecks
                 var hits = 0;
                 var isRocky = rockyIds.Contains(id);
                 if (isRocky) rocky.BeginInteractiveRound();
-                var hit = fx.Play(battle.Skills[id], -front.Home, views.Select(v => v.Home).ToArray(), 1 - team, false,
+                // 两人分居不同排且不相邻，基础岩怪需满阶才能同时命中。
+                var skill = isRocky ? rocky.Skills[id].For(rocky.Units[0]) : battle.Skills[id];
+                if (isRocky && rocky.PreviewSkillTargets(new(3, BattleActionKind.Skill, id, [1])).Count != views.Length)
+                    throw new InvalidOperationException($"岩怪预览与受击人数不符 {id}");
+                var hit = fx.Play(skill, -front.Home, views.Select(v => v.Home).ToArray(), 1 - team, false,
                     0.2, () =>
                     {
                         hits++;
@@ -90,7 +95,8 @@ internal static class EarthReactionChecks
                     }
                     Check(frames.Count == 6, "stars stopped after recovery");
                     var rng = new Random(0);
-                    for (var round = 1; round <= BattleStatus.Duration(BattleStatus.Stun); round++)
+                    var turns = id == 10016 ? 5 : BattleStatus.Duration(BattleStatus.Stun);
+                    for (var round = 1; round <= turns; round++)
                     {
                         if (round > 1) rocky.BeginInteractiveRound();
                         while (rocky.CurrentActor is { } actor)

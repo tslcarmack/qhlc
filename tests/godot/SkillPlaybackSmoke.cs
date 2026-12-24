@@ -569,6 +569,30 @@ public partial class SkillPlaybackSmoke : Node
         if (cart.Texture != last) throw new InvalidOperationException("Cart did not hold last pose");
     }
 
+    /// <summary>按原始指令启动四系各档召唤，验证实际分派、音效队列和单次结算。</summary>
+    private static void CheckSummonLevels(BattleFxPlayer fx, Battle battle, BattleProfiles profiles)
+    {
+        foreach (var id in new[] { 10016, 11016, 12016, 13015 })
+        {
+            for (var stage = 0; stage < 4; stage++)
+            {
+                var actor = BattleUnit.Create(1, "caster", skillRanks: new Dictionary<int, int> { [id] = 1 + 3 * stage });
+                var skill = battle.Skills[id].For(actor);
+                var positions = Enumerable.Range(0, skill.TargetCount)
+                    .Select(i => new Vector2(-150 + 50 * (i / 5), -100 + 40 * (i % 5))).ToArray();
+                var hits = 0;
+                fx.Play(skill, new Vector2(145, 61), positions, 0, false, profiles.StrikeSeconds, () => hits++);
+                if (fx.ActivePlayback != $"Skill{id}" || fx.ResolvedPlayback != $"Skill{id + stage}" ||
+                    fx.LastVisualId != id + stage || fx.Audio.Scheduled.Count == 0)
+                    throw new InvalidOperationException($"召唤形态或音效错误 {id}:{stage}");
+                for (var frame = 0; fx.IsPlaying() && frame < 400; frame++) fx._Process(1.0 / 30);
+                if (fx.IsPlaying() || hits != 1 || fx.Audio.Played != fx.Audio.Scheduled.Count)
+                    throw new InvalidOperationException($"召唤结算错误 {id}:{stage}");
+            }
+        }
+        GD.Print("summon levels: 16 PASS");
+    }
+
     private static void CheckRandomSelection(BattleFxPlayer fx, Battle battle, BattleProfiles profiles)
     {
         var row = battle.Skills[12035].Row;
@@ -699,6 +723,9 @@ public partial class SkillPlaybackSmoke : Node
             CheckFountain(root, fx, battle.Skills[11005]);
             EarthReactionChecks.Run(this, root, fx, battle);
             CheckRandomSelection(fx, battle, profiles);
+            CheckSummonLevels(fx, battle, profiles);
+            using var levels = Godot.FileAccess.Open("res://.godot/skill-levels.csv", Godot.FileAccess.ModeFlags.Write);
+            levels.StoreCsvLine(["id", "name", "level", "maxLevel", "visualId", "targets", "sp", "turns", "charges", "chanceOverride", "localPower", "levelSource"]);
             using var strips = Godot.FileAccess.Open("res://.godot/skill-strips.csv", Godot.FileAccess.ModeFlags.Write);
             strips.StoreCsvLine(["id", "name", "visualId", "sprite", "frames", "frameSource", "intervalMs", "pixelsPerMs", "call"]);
             using var report = Godot.FileAccess.Open("res://.godot/skill-coverage.csv", Godot.FileAccess.ModeFlags.Write);
@@ -719,6 +746,17 @@ public partial class SkillPlaybackSmoke : Node
                 {
                     report.StoreCsvLine([row.Id.ToString(), row.Name, usage, "", "", "", "not-cast", "", ""]);
                     continue;
+                }
+                for (var level = 1; level <= Math.Max(1, row.MaxLevel); level++)
+                {
+                    var actor = BattleUnit.Create(1, "caster", skillRanks: new Dictionary<int, int> { [row.Id] = level });
+                    var resolved = skill.For(actor);
+                    levels.StoreCsvLine([row.Id.ToString(), row.Name, resolved.Level.ToString(), row.MaxLevel.ToString(),
+                        resolved.PresentationId.ToString(), resolved.TargetCount.ToString(), actor.SpCost(resolved).ToString(),
+                        resolved.StatusTurns?.ToString() ?? "", resolved.StatusCharges?.ToString() ?? "",
+                        resolved.StatusProbability?.ToString("F2", System.Globalization.CultureInfo.InvariantCulture) ?? "",
+                        resolved.PowerMultiplier?.ToString("F2", System.Globalization.CultureInfo.InvariantCulture) ?? "",
+                        resolved.LevelSource]);
                 }
                 var motion = profiles.Motion(skill.PresentationId);
                 foreach (var stage in fx.StagesFor(skill.PresentationId))

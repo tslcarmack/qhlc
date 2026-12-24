@@ -27,7 +27,12 @@ public partial class WorldMapController : Node2D
     internal Func<int, NpcCharacter>? Officer { get; set; }
     internal Action<int>? Duel { get; set; }
     internal QuestInteraction? Quests { get; set; }
-    private ActorView? _speaker;
+    private QuestMarkers? _markers;
+    // 只有主动点击的目标可以在抵达后打开窗口；路口则按脚底入区自动触发。
+    private (MapPoint Point, Action Open)? _pending;
+    private RoadGate? _insideGate;
+    // 只有在本图空地按下的鼠标才允许连续寻路，换场和关窗不继承按住状态。
+    private MouseButton _walkingButton;
 
     // 地图的业务状态，生命周期可以跨越多次场景重建。
     private WorldSession? _session;
@@ -48,8 +53,8 @@ public partial class WorldMapController : Node2D
     private readonly List<Node2D> _enemyRoots = new();
     /// <summary>与 <see cref="WorldSession.MapNpcs"/> 按下标对齐的敌人视图，每帧 Tick 站立循环。</summary>
     private readonly List<ActorView> _enemyViews = new();
-    // 防止换场前的后续帧重复请求战斗。
-    private bool _battleTriggered;
+    // 防止延迟转场前重复过境或请求战斗。
+    private bool _leavingMap;
 
     private ActorView? _playerView;
     private readonly PlayerPathDriver _pathDriver = new();
@@ -100,19 +105,23 @@ public partial class WorldMapController : Node2D
             Duel = Duel,
             Challenge = () =>
             {
-                _battleTriggered = true;
+                _leavingMap = true;
                 _session!.MarkEncounterConsumed();
                 GetParent<GameMain>().EnterBattle();
             },
         };
         AddChild(_hud);
         if (Quests != null)
-            _speaker = QuestMarkers.Mount(_sortedRoot!, AssetsRoot, Quests, _hud.QuestPanel!);
+        {
+            _insideGate = Quests.GateAt(Quests.Foot);
+            _hud.CancelWalk += CancelWalk;
+            _markers = new(_sortedRoot!, AssetsRoot, Quests, _hud.QuestPanel!, Approach);
+        }
     }
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (_session is null || _battleTriggered)
+        if (_session is null || _leavingMap)
             return;
 
         if (@event is InputEventMouseButton { Pressed: true } mb
@@ -120,7 +129,8 @@ public partial class WorldMapController : Node2D
         {
             if (!ShouldBlockMapPathing())
             {
-                ForwardMoveTargetFromMouse();
+                MoveTo(GetCanvasTransform().AffineInverse() * mb.Position);
+                _walkingButton = mb.ButtonIndex;
                 GetViewport().SetInputAsHandled();
             }
         }
@@ -129,29 +139,60 @@ public partial class WorldMapController : Node2D
     // 推进地图移动和人物显示，检测是否应切入战斗。
     public override void _Process(double delta)
     {
-        if (_session is null || _playerView is null || _battleTriggered)
+        if (_session is null || _playerView is null || _leavingMap)
             return;
 
         if (_hud?.SuppressesMapPathing == true)
         {
-            _pathDriver.ClearPath();
+            CancelWalk();
             return;
         }
-        if ((Input.IsMouseButtonPressed(MouseButton.Left) || Input.IsMouseButtonPressed(MouseButton.Right))
-            && !ShouldBlockMapPathing())
-            ForwardMoveTargetFromMouse();
+        if (_walkingButton != MouseButton.None)
+        {
+            if (!Input.IsMouseButtonPressed(_walkingButton)) _walkingButton = MouseButton.None;
+            else if (!ShouldBlockMapPathing()) MoveTo(GetGlobalMousePosition());
+        }
 
-        _pathDriver.TickMove(delta, _session);
+        var moved = _pathDriver.TickMove(delta, _session);
+        if (Quests != null && moved)
+        {
+            var foot = Quests.Foot;
+            _hud!.QuestPanel!.UpdateDirection(foot);
+            var entered = Quests.GateAt(foot);
+            var cross = entered != null && entered != _insideGate;
+            _insideGate = entered;
+            if (cross)
+            {
+                CancelWalk();
+                try
+                {
+                    Quests.Travel();
+                    _leavingMap = true;
+                }
+                catch (Exception ex)
+                {
+                    GD.PrintErr($"Travel: {ex}");
+                    _hud.QuestPanel.TravelFailed();
+                }
+                return;
+            }
+            if (_pending is { } pending && pending.Point.InReach(foot))
+            {
+                CancelWalk();
+                pending.Open();
+            }
+        }
+        else if (!moved) _pending = null;
         _playerView.Tick(delta, _session.Player);
-        if (_speaker != null) _speaker.Tick(delta, Quests!.Speaker);
+        _markers?.Tick(delta);
         for (var i = 0; i < _enemyViews.Count && i < _session.MapNpcs.Count; i++)
             _enemyViews[i].Tick(delta, _session.MapNpcs[i]);
         _playerView.SyncCamera(_camera!, _session.Player);
 
-        if (!_session.TryEncounter())
+        if (_hud?.SuppressesMapPathing == true || !_session.TryEncounter())
             return;
 
-        _battleTriggered = true;
+        _leavingMap = true;
         _pathDriver.ClearPath();
         _session.MarkEncounterConsumed();
         GetParent<GameMain>()?.EnterBattle();
@@ -165,12 +206,32 @@ public partial class WorldMapController : Node2D
         return _hud is not null && _hud.SuppressesMapPathing;
     }
 
-    private void ForwardMoveTargetFromMouse()
+    private void MoveTo(Vector2 world)
     {
-        if (_session is null)
-            return;
+        if (_pending != null) CancelWalk();
+        _pathDriver.TrySetTargetFromWorldPosition(_session!, world);
+    }
 
-        _pathDriver.TrySetTargetFromWorldPosition(_session, GetGlobalMousePosition());
+    private void CancelWalk()
+    {
+        _pending = null;
+        _walkingButton = MouseButton.None;
+        _pathDriver.ClearPath();
+        _session!.Player.Behavior = BehaviorState.Idle;
+    }
+
+    /// <summary>先取消旧目标，再决定就地对话或寻路。路标只设终点，不直接发起换场。</summary>
+    private void Approach(MapPoint point, Action? open)
+    {
+        if (_leavingMap || _hud!.SuppressesMapPathing) return;
+        CancelWalk();
+        if (open != null && point.InReach(Quests!.Foot))
+        {
+            open();
+            return;
+        }
+        if (_pathDriver.TrySetTargetFromPixel(_session!, point.X, point.Y) && open != null)
+            _pending = (point, open);
     }
 
     /// <summary>按区域创建或恢复业务会话，再建立地面、场景物件和角色。</summary>

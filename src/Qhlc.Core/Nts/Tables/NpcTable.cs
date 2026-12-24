@@ -7,44 +7,60 @@ public static class NpcTable
 {
     public const int RecordSize = 97;
 
+    /// <summary>读取 Npc.Dat 的非零编号模板，跳过版本记录；不在这里应用章节覆盖。</summary>
     public static IReadOnlyList<NpcRecord> Load(string assetsRoot)
     {
-        var path = Path.Combine(NtsPaths.DataDirectory(assetsRoot), "Npc.Dat");
-        var file = NtsTableFile.Open(path, RecordSize);
-        var list = new List<NpcRecord>();
+        var file = NtsTableFile.Open(Path.Combine(NtsPaths.DataDirectory(assetsRoot), "Npc.Dat"), RecordSize);
+        var list = new List<NpcRecord>(file.Rows.Count);
+        var ids = new HashSet<int>();
         foreach (var rec in file.EnumerateDataRows())
         {
-            if (rec.Length < 97)
-                continue;
+            int U8(int offset) => (int)NtsRecordFields.ReadScrambled(rec, offset, 1, NtsRecordFields.NpcU8Key, NtsRecordFields.NpcBias);
+            int U16(int offset) => (int)NtsRecordFields.ReadScrambled(rec, offset, 2, NtsRecordFields.NpcU16Key, NtsRecordFields.NpcBias);
+            int U32(int offset) => (int)NtsRecordFields.ReadScrambled(rec, offset, 4, NtsRecordFields.NpcU32Key, NtsRecordFields.NpcBias);
 
+            var id = U16(12);
+            if (id == 0) continue;
+            if (!ids.Add(id)) throw new InvalidDataException($"Npc.Dat 编号重复：{id}");
             var name = NtsText.DecodeNpcName(rec);
-            if (string.IsNullOrEmpty(name))
-                continue;
-
-            var id = (int)NtsRecordFields.ReadScrambled(
-                rec, 12, 2, NtsRecordFields.NpcU16Key, NtsRecordFields.NpcBias);
-            var modelId = (int)NtsRecordFields.ReadScrambled(
-                rec, 14, 2, NtsRecordFields.NpcU16Key, NtsRecordFields.NpcBias);
-            var level = (int)NtsRecordFields.ReadScrambled(
-                rec, 37, 1, NtsRecordFields.NpcU8Key, NtsRecordFields.NpcBias);
-            var hp = (int)NtsRecordFields.ReadScrambled(
-                rec, 38, 4, NtsRecordFields.NpcU32Key, NtsRecordFields.NpcBias);
-            var sp = (int)NtsRecordFields.ReadScrambled(
-                rec, 42, 4, NtsRecordFields.NpcU32Key, NtsRecordFields.NpcBias);
-            var atk = (int)NtsRecordFields.ReadScrambled(
-                rec, 52, 2, NtsRecordFields.NpcU16Key, NtsRecordFields.NpcBias);
-            var def = (int)NtsRecordFields.ReadScrambled(
-                rec, 54, 2, NtsRecordFields.NpcU16Key, NtsRecordFields.NpcBias);
-            var intel = (int)NtsRecordFields.ReadScrambled(
-                rec, 50, 2, NtsRecordFields.NpcU16Key, NtsRecordFields.NpcBias);
-            var agi = (int)NtsRecordFields.ReadScrambled(
-                rec, 56, 2, NtsRecordFields.NpcU16Key, NtsRecordFields.NpcBias);
-            var faction = (int)NtsRecordFields.ReadScrambled(
-                rec, 58, 1, NtsRecordFields.NpcU8Key, NtsRecordFields.NpcBias);
-
-            list.Add(new NpcRecord(id, name, modelId, level, hp, sp, atk, def, intel, agi, faction));
+            if (string.IsNullOrEmpty(name)) continue;
+            list.Add(new NpcRecord(id, name, U16(14), U8(37), U32(38), U32(42),
+                U16(52), U16(54), U16(50), U16(56), U8(58))
+            {
+                Kind = U8(11),
+                ModelAux = U16(16),
+                Look1 = U32(18),
+                Look2 = U32(22),
+                Look3 = U32(26),
+                Look4 = U32(30),
+                NoCapture = U8(34) == 1,
+                WeaponRow = U8(35),
+                WeaponColumn = U8(36),
+                Constitution = U16(46),
+                Energy = U16(48),
+                FactionValue = U16(59),
+                Element = U8(61),
+                Skill1 = U16(62),
+                Skill2 = U16(64),
+                Skill3 = U16(66),
+                ItemRef1 = U16(68),
+                ItemRef2 = U16(70),
+                ItemRef3 = U16(72),
+                ItemRef4 = U16(74),
+                ItemRef5 = U16(76),
+                ItemRef6 = U16(78),
+                TroopRankCandidate = U8(80),
+                ExtraSkillA = U16(81),
+                RebirthStage = U8(83),
+                ItemRefCandidate = U16(84),
+                ExtraSkillB = U16(86),
+                ExtraSkillBLevel = U8(88),
+                MountClass = U16(89),
+                CanEnhance = U16(91) == 1,
+                ExtraSkillC = U16(93),
+                ObjectFlag = U16(95),
+            });
         }
-
-        return list;
+        return list.AsReadOnly();
     }
 }

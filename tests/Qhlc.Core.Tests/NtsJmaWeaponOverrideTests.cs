@@ -29,7 +29,7 @@ public class NtsJmaWeaponOverrideTests
 
     [Fact]
     [Trait("TraceId", "TEST-0009")]
-    public void ShortKnives_RemappedBlocks_DifferOnWalkSeq()
+    public void DistinctArchiveBlocksDifferOnWalkSeq()
     {
         var root = NtsPaths.ResolveAssetsRoot();
         if (!AssetsReady(root, out _))
@@ -58,10 +58,26 @@ public class NtsJmaWeaponOverrideTests
         anim.InvalidateAppearanceCache();
         Assert.True(anim.TryGetFrame(root, hero, out var afterKnife, out _, out _));
         Assert.False(RgbaSequenceEqual(before.Rgba, afterKnife.Rgba));
-        Assert.True(hero.TryEquip(10003, out _));
+        Assert.True(hero.TryEquip(10001, out _));
         anim.InvalidateAppearanceCache();
-        Assert.True(anim.TryGetFrame(root, hero, out var afterYellow, out _, out _));
-        Assert.False(RgbaSequenceEqual(afterKnife.Rgba, afterYellow.Rgba));
+        Assert.True(anim.TryGetFrame(root, hero, out var afterHoe, out _, out _));
+        Assert.False(RgbaSequenceEqual(afterKnife.Rgba, afterHoe.Rgba));
+    }
+
+    /// <summary>原表武器叠加要真正改变战斗像素，零槽仍原样返回身体。</summary>
+    [Fact]
+    [Trait("TraceId", "TEST-0020")]
+    public void NativeNpcWeaponsDrawOnlyWhenTheSlotExists()
+    {
+        var root = NtsPaths.ResolveAssetsRoot();
+        var officer = CompanionProfile.All[14096];
+        var model = officer.Template.ModelId;
+        var weapon = ItemAppearance.NpcWeapon(officer.Template, NtsTemplates.Default.Weapons);
+        Assert.True(NtsJma.TryReadNpcFrame(root, model, 16, 0, out var body));
+        Assert.True(NtsJma.TryReadArmedNpcFrame(root, model, 0, 16, 0, out var unarmed));
+        Assert.Equal(body.Raster.Rgba, unarmed.Raster.Rgba);
+        Assert.True(NtsJma.TryReadArmedNpcFrame(root, model, weapon, 16, 0, out var armed));
+        Assert.False(RgbaSequenceEqual(armed.Raster.Rgba, body.Raster.Rgba));
     }
 
     private static bool RgbaHasVisiblePixel(byte[] rgba)

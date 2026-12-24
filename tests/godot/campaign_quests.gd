@@ -1,17 +1,8 @@
-extends "res://tests/godot/campaign_smoke.gd"
+extends "res://tests/godot/campaign_walk.gd"
 
 # 三次独立进程：接取与开箱、跨图恢复与交付、结局重读。只读隔离槽检查库存守恒。
 func _saved() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("user://test/rpg-smoke.json"))
-
-func _travel(area: String) -> bool:
-	_click("RegionExit")
-	await process_frame
-	await process_frame
-	if not _find("AreaName") or _find("AreaName").text != area:
-		_fail("travel to " + area)
-		return false
-	return true
 
 func _verify_resume() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -22,10 +13,10 @@ func _verify_resume() -> void:
 		return
 	var save := _saved()
 	if "--finish" in args:
-		if save.Beacon.Stage != 3 or save.Beacon.RouteId != route or not save.Beacon.ChestOpened or save.AreaId != 10851:
+		if save.Beacon.Stage != 3 or save.Beacon.RouteId != route or not save.Beacon.ChestOpened or save.AreaId != 12003:
 			_fail("completed state")
 			return
-		_click("TalkNpc")
+		await _approach("TalkNpc")
 		if _find("QuestFirst").visible or not ("玉佩" if guard else "古台") in _find("QuestLine").text:
 			_fail("duplicate reward or wrong ending")
 			return
@@ -35,7 +26,7 @@ func _verify_resume() -> void:
 		_key(KEY_ESCAPE)
 		if not _focused("OpenJournal") or not await _travel("卢龙口"):
 			return
-		_click("InspectChest")
+		await _approach("InspectChest")
 		if _find("QuestFirst").visible or _saved().Bag != save.Bag:
 			_fail("duplicate chest")
 			return
@@ -46,7 +37,8 @@ func _verify_resume() -> void:
 		if _find("AreaName").text != "卢龙口" or save.Beacon.RouteId != route or not save.Beacon.ChestOpened or save.Beacon.Stage != 1:
 			_fail("field restore")
 			return
-		_click("TalkNpc")
+		await _walk(Vector2(470, 2850))
+		await _approach("TalkNpc")
 		await _capture("quest-field-talk")
 		if guard:
 			if _find("QuestFirst").visible:
@@ -64,14 +56,14 @@ func _verify_resume() -> void:
 		if _saved().Beacon.Stage != 2 or not "复命" in _find("QuestObjective").text:
 			_fail("not ready")
 			return
-		if not await _travel("涿郡"):
+		if not await _travel("涿郡广场"):
 			return
-		_click("TalkNpc")
+		await _approach("TalkNpc")
 		_key(KEY_ESCAPE)
 		if _saved().Beacon.Stage != 2:
 			_fail("report cancelled")
 			return
-		_click("TalkNpc")
+		await _approach("TalkNpc")
 		_click("QuestFirst")
 		await _capture("quest-end")
 		var end := _saved()
@@ -84,7 +76,20 @@ func _verify_resume() -> void:
 		return
 
 	await _capture("quest-home")
+	_click("OpenJournal")
+	if _find("QuestFirst").visible or _find("QuestSecond").visible:
+		_fail("journal not read-only")
+		return
+	_key(KEY_ESCAPE)
 	_click("TalkNpc")
+	await process_frame
+	_key(KEY_ESCAPE)
+	var stop := _feet()
+	await create_timer(1.2).timeout
+	if _feet() != stop or _find("QuestVeil").visible:
+		_fail("cancel walk")
+		return
+	await _approach("TalkNpc")
 	if not _focused("CloseQuest") or not _find("Challenge").disabled:
 		_fail("modal dialogue")
 		return
@@ -98,7 +103,7 @@ func _verify_resume() -> void:
 	if not _focused("TalkNpc") or _saved().Beacon.Stage != 0:
 		_fail("cancel quest")
 		return
-	_click("TalkNpc")
+	await _approach("TalkNpc")
 	_click("QuestFirst" if guard else "QuestSecond")
 	await _capture("quest-accept")
 	_click("QuestFirst")
@@ -106,13 +111,13 @@ func _verify_resume() -> void:
 		_fail("route")
 		return
 	await _capture("quest-field")
-	_click("InspectChest")
+	await _approach("InspectChest")
 	await _capture("quest-chest")
 	_key(KEY_ESCAPE)
 	if _saved().Beacon.ChestOpened or not _focused("InspectChest"):
 		_fail("cancel chest")
 		return
-	_click("InspectChest")
+	await _approach("InspectChest")
 	_click("QuestFirst")
 	if not _saved().Beacon.ChestOpened or _saved().Bag["27007"] != 7:
 		_fail("chest count")

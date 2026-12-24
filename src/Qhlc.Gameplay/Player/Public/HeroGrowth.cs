@@ -25,6 +25,14 @@ public sealed class HeroGrowth
     public int Experience { get; private set; }
     public int NextLevelXp => Level == Rules.LevelCap ? 0 : Rules.Next(Level);
     public int Coins { get; private set; }
+    public FactionOffice Factions { get; }
+
+    /// <summary>仅供城镇账户结算与失败回滚，拒绝欠款和整数溢出。</summary>
+    internal void ChangeCoins(int delta)
+    {
+        if ((long)Coins + delta is < 0 or > int.MaxValue) throw new InvalidOperationException("铜钱不足或超过上限");
+        Coins += delta;
+    }
     public StatPoints Spent { get; private set; }
     public int FreePoints => (Level - 1) * Rules.PointsPerLevel - (int)Spent.Total;
     private int SkillBudget => (Level - 1) * Rules.SkillPointsPerLevel;
@@ -38,7 +46,7 @@ public sealed class HeroGrowth
     /// <summary>新建或还原合法进度；拒绝非法系别、超支以及跨级的未结算经验。</summary>
     public HeroGrowth(HeroElement element, int level = 1, int experience = 0, int coins = 0, StatPoints spent = default,
         IReadOnlyDictionary<int, int>? ranks = null, IReadOnlyList<int>? loadout = null,
-        IReadOnlyList<int>? companions = null, IReadOnlyList<int>? deployed = null)
+        IReadOnlyList<int>? companions = null, IReadOnlyList<int>? deployed = null, FactionProgress? factions = null)
     {
         Element = element;
         Level = level;
@@ -49,6 +57,7 @@ public sealed class HeroGrowth
             !spent.Includes(default) || spent.Total > (level - 1) * Rules.PointsPerLevel ||
             experience < 0 || experience >= Math.Max(1, NextLevelXp))
             throw new InvalidDataException("角色成长数据不合法");
+        Factions = new(factions ?? FactionProgress.New);
         Companions = new(this, companions ?? [], deployed ?? []);
         _skills = new(Element, SkillBudget, KnownElements, ranks, loadout);
     }

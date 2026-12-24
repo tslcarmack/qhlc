@@ -135,9 +135,8 @@ public partial class GameMain : Node2D
 
         try
         {
-            var items = ItemTable.Load(AssetsRoot);
-            var weapBody = WeapBodyTable.Load(AssetsRoot);
-            EquipCatalog = new ItemEquipCatalog(items, weapBody);
+            var templates = NtsTemplates.For(AssetsRoot);
+            EquipCatalog = new ItemEquipCatalog(templates.Items, templates.Weapons, templates.Npcs);
             PlayerInventory = StarterInventory.Create(EquipCatalog);
         }
         catch (Exception ex)
@@ -206,7 +205,7 @@ public partial class GameMain : Node2D
     {
         if (_campaign != origin || _stashedWorldSession != null || _state != SliceGameState.WorldRoam) return;
         var next = new GameSession(AssetsRoot, ResolvedContent!, EquipCatalog, origin.World.Player.Name,
-            origin.World.Player.Growth!.Element, origin.Snapshot(), origin.Region.Exit);
+            origin.World.Player.Growth!.Element, origin.Snapshot(), origin);
         _store.Write(next.Snapshot());
         _campaign = next;
         _notice = $"已抵达{next.Region.Name}";

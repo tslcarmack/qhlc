@@ -24,6 +24,7 @@ internal sealed class CampaignHud
     internal SkillPanel Skills { get; }
     internal CompanionPanel Officers { get; }
     internal QuestPanel Quests { get; }
+    internal TownPanel Town { get; }
     private readonly Label _skillPoints;
 
     internal CampaignHud(CanvasLayer parent, PlayerCharacter hero, string assetsRoot, Func<(bool, string)> save,
@@ -56,13 +57,16 @@ internal sealed class CampaignHud
         root.AddChild(_commands);
         _commands.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight, Control.LayoutPresetMode.KeepSize);
         Motif(_commands, "brush", -40, 0, 694, 120, "0b191bf5");
-        _notice = Text(root, notice, 0, 0, 295, 16, Gold, centered: true);
+        _notice = Text(root, notice, 0, 0, 222, 16, Gold, centered: true);
         _notice.AddThemeStyleboxOverride("normal", Brush("091719f0"));
         _notice.Name = "Notice";
-        _notice.Size = new(295, 40);
+        _notice.Size = new(222, 40);
         _notice.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomLeft, Control.LayoutPresetMode.KeepSize);
-        _notice.Position += new Vector2(4, -104);
-        Quests = new QuestPanel(root, quests, assetsRoot, icons, text => _notice.Text = text, () => SetModal(busy()));
+        _notice.Position += new Vector2(4, -4);
+        _notice.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _notice.MouseFilter = Control.MouseFilterEnum.Ignore;
+        Town = new TownPanel(root, quests, assetsRoot, icons, Refresh, () => SetModal(busy()));
+        Quests = new QuestPanel(root, quests, assetsRoot, icons, text => _notice.Text = text, () => SetModal(busy()), Town.Open);
         Growth = new GrowthPanel(root, hero, assetsRoot, () => Save(), () => SetModal(busy()));
         Bag = new BagPanel(root, hero, inventory, catalog, icons, Save, changed, () => SetModal(busy()));
         Skills = new SkillPanel(root, hero.Growth, assetsRoot, Save, () => SetModal(busy()));
@@ -124,7 +128,8 @@ internal sealed class CampaignHud
     internal void SetModal(bool busy)
     {
         if (busy)
-            _returnFocus = Quests.Visible ? Quests.ReturnFocus : _commands.GetNode<Button>(Growth.Visible ? "OpenGrowth" : Bag.Visible ? "OpenBag" :
+            _returnFocus = Town.Visible || Quests.Visible ? Quests.ReturnFocus :
+                _commands.GetNode<Button>(Growth.Visible ? "OpenGrowth" : Bag.Visible ? "OpenBag" :
                 Skills.Visible ? "OpenSkills" : Officers.Visible ? "OpenOfficers" : "OpenEquip");
         _summary.Visible = _commands.Visible = _notice.Visible = !busy;
         Quests.SetMapVisible(!busy);

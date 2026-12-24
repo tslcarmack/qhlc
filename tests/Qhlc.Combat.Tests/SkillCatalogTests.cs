@@ -7,7 +7,25 @@ namespace Qhlc.Combat.Tests;
 
 public class SkillCatalogTests
 {
+    /// <summary>回魔类别不能对自己使用；名字含“全”不等于原表全体范围。</summary>
+    [Theory]
+    [InlineData(11006)]
+    [InlineData(11009)]
+    [InlineData(11029)]
+    [Trait("TraceId", "TEST-0020")]
+    public void RestoreSpUsesOriginalCategoryAndScope(int id)
+    {
+        var skills = BattleSkill.Supported(NtsTemplates.Default.Skills).ToDictionary(s => s.Row.Id);
+        var actor = BattleUnit.Create(1, "caster", sp: 10);
+        Assert.False(skills[id].CanTarget(actor, actor));
+        Assert.True(skills[id].CanTarget(actor, BattleUnit.Create(2, "ally", sp: 10)));
+        Assert.Equal(1, skills[id].TargetCount);
+        Assert.Equal(1, skills[11010].TargetCount);
+        Assert.Equal(BattleFormation.Capacity, skills[10012].TargetCount);
+    }
+
     [Fact]
+    [Trait("TraceId", "TEST-0020")]
     public void All_offline_casts_preview_and_resolve_on_real_rows()
     {
         var root = NtsPaths.ResolveAssetsRoot();
@@ -17,9 +35,13 @@ public class SkillCatalogTests
         Assert.DoesNotContain(rows, r => SkillCatalog.Default.Usage(r) == SkillUse.Unknown);
         var available = rows.Where(r => SkillCatalog.Default.Usage(r) is SkillUse.Active or SkillUse.Random).ToArray();
         Assert.Equal(299, available.Length);
-        foreach (var row in available)
+        Assert.Equal(2040, available.Sum(row => Math.Max(1, row.MaxLevel)));
+        // 按原表上限遍历主动与随机指令，每个等级使用独立战场。
+        foreach (var (row, level) in available.SelectMany(row =>
+            Enumerable.Range(1, Math.Max(1, row.MaxLevel)).Select(level => (row, level))))
         {
-            var caster = BattleUnit.Create(1, "caster", agi: 100, maxSp: 500, skills: [row.Id]);
+            var caster = BattleUnit.Create(1, "caster", agi: 100, maxSp: 500, skills: [row.Id],
+                skillRanks: new Dictionary<int, int> { [row.Id] = level });
             var ally = BattleUnit.Create(2, "ally", slot: 1, sp: 1);
             ally.Hp = 30;
             foreach (int status in new[] { BattleStatus.Frozen, BattleStatus.Sleep, BattleStatus.Poison, BattleStatus.Confusion })
@@ -32,7 +54,12 @@ public class SkillCatalogTests
             var battle = new Battle([caster, ally, fallen], [enemy], rows, selection: new Random(13));
             battle.BeginInteractiveRound();
             var cast = new BattleAction(1, BattleActionKind.Skill, row.Id);
+            var resolved = battle.Skills[row.Id].For(battle.Units[0]);
+            Assert.Equal(level, resolved.Level);
+            Assert.Contains(resolved.PresentationId, battle.Skills.Keys);
             var preview = battle.PreviewSkillTargets(cast);
+            Assert.Equal(preview, battle.PreviewSkillTargets(cast));
+            Assert.InRange(preview.Count, 1, resolved.TargetCount);
             Assert.True(preview.Count > 0, $"No targets for {row.Id}");
             Assert.Equal(500, battle.Units[0].Sp);
             var step = battle.ExecuteAction(cast, new Random(1));

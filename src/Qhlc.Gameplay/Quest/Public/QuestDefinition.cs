@@ -18,7 +18,8 @@ public sealed record QuestDefinition(string Title, int Home, int Field, string O
         var options = new JsonSerializerOptions { Converters = { new JsonStringEnumConverter() } };
         var q = JsonSerializer.Deserialize<QuestDefinition>(stream, options);
         if (q == null || q.Routes is not { Count: 2 } || q.Routes.DistinctBy(r => r.Id).Count() != q.Routes.Count ||
-            CampaignRegion.Get(q.Home).Exit != q.Field || CampaignRegion.Get(q.Field).Chest == null ||
+            q.Home == q.Field || !CampaignRegion.Get(q.Home).Residents.Any(r => r.Role == ResidentRole.Story) ||
+            !CampaignRegion.Get(q.Field).Residents.Any(r => r.Role == ResidentRole.Story) || CampaignRegion.Get(q.Field).Chest == null ||
             q.ChestReward is not { Valid: true } || q.Routes.Any(r => !Enum.IsDefined(r.Goal) ||
                 r.Reward is not { Valid: true } || new[] { r.Id, r.Choice, r.Task, r.Dispatch, r.FieldLine,
                     r.Report, r.Ending, q.Title, q.Offer, q.Waiting }.Any(string.IsNullOrWhiteSpace)))

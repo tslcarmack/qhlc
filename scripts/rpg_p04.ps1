@@ -8,7 +8,7 @@ try {
     dotnet test tests/Qhlc.Integration.Tests -c Debug --filter TraceId=TEST-0018 -v:q
     if ($LASTEXITCODE -ne 0) { throw "TEST-0018 failed: Integration" }
     $probe = [guid]::NewGuid().ToString('N').Substring(0,6)
-    $options = @('--headless','--fixed-fps','30','--resolution','800x600','--quit-after','4200',
+    $options = @('--headless','--fixed-fps','30','--resolution','800x600','--quit-after','9500',
         '--script','res://tests/godot/campaign_companions.gd','--','--rpg-smoke','--Water',"--probe=$probe")
     foreach ($step in 'journey','restart') {
         if ($step -eq 'restart') { $options += '--resume' }

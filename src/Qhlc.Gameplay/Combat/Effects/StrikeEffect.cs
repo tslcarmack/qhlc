@@ -26,7 +26,8 @@ internal sealed class StrikeEffect(bool drain = false) : ISkillEffect
         }
         var dodge = target.Passives.Any(p => p.Blocks(c, target))
             || target.Statuses.ContainsKey(BattleStatus.Hidden) || target.Statuses.ContainsKey(BattleStatus.Clone)
-            || target.Statuses.ContainsKey(BattleStatus.Dodge) && random.NextDouble() < 0.5;
+            || target.Statuses.ContainsKey(BattleStatus.Dodge) &&
+                random.NextDouble() < (target.StatusProfile(BattleStatus.Dodge).Dodge ?? 0.5);
         if (dodge)
         {
             c.Intercepted = true;
@@ -38,10 +39,12 @@ internal sealed class StrikeEffect(bool drain = false) : ISkillEffect
         var magic = row.Kind is 1 or 2 or 3 or 4 or 18 or 19 && actor.Intel >= actor.Atk;
         var (damage, crit) = magic ? ReferenceFormula.Magical(actor, target, row.P32, random.NextDouble)
             : ReferenceFormula.Physical(actor, target, row.P32, random.NextDouble);
+        damage = (int)Math.Round(damage * c.Profile.Power);
         foreach (var passive in target.Passives) damage = passive.Incoming(damage, magic);
         if (target.Statuses.ContainsKey(BattleStatus.Mirror))
         {
-            // A reflected hit is terminal: it cannot bounce between mirrors.
+            // 结算一次反弹即截断后续段，最后一次反弹也不能再次反射。
+            target.ConsumeCharge(BattleStatus.Mirror);
             c.Intercepted = true;
             c.Deal(actor, damage, crit, HitKind.Reflect, "反彈", target.Uid);
             return;

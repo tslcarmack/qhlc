@@ -1,0 +1,13 @@
+{
+  "Companions": [
+    { "Id": 14096, "Route": "Invite", "Story": "荀采避乱至涿郡，熟识沿河小径。愿随你同行，为乡人寻一条归路。" },
+    { "Id": 12049, "Route": "Duel", "Story": "甘夫人护送乡民北行。她要先试过你的身手，才肯把后路托付给你。" },
+    { "Id": 14105, "Route": "Duel", "Story": "宋仁在乡里招募义勇。若能在切磋中胜他一筹，他便与你并肩作战。" },
+    { "Id": 14106, "Route": "Duel", "Story": "宋勇常在城外探路，身法轻快。能在校场拦下他的人，才值得他追随。" },
+    { "Id": 14123, "DisplayName": "刘元起", "Route": "Duel", "Story": "刘元起素来周济乡邻。行军在外，他想亲自考校你的临阵本事。" }
+  ],
+  "Medicines": [
+    { "Id": 27007, "DisplayName": "金创药", "InitialCount": 5 },
+    { "Id": 27034, "DisplayName": "灵泉药水", "InitialCount": 3 }
+  ]
+}

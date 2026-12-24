@@ -22,7 +22,11 @@ internal sealed class SkillBranch
         parent.AddChild(_root);
         var nodes = SkillTree.Default.Nodes;
         var branch = nodes.Values.Where(n => n.Element == element).ToArray();
-        static Vector2 Center(SkillNode node) => new(213 + (node.Column - 3) * 53, 24 + node.Row * 60);
+        // 地系的真实前置在同一层分出五招，按分支列数收窄间距。
+        var columns = Math.Max(6, branch.Max(n => n.Column));
+        var pitch = columns == 8 ? 43 : 53;
+        var width = pitch * 2 - 6;
+        Vector2 Center(SkillNode node) => new(213 + (node.Column - columns / 2) * pitch, 24 + node.Row * 60);
         foreach (var node in branch)
             foreach (var id in node.Requires)
             {
@@ -39,12 +43,12 @@ internal sealed class SkillBranch
         foreach (var node in branch)
         {
             var at = Center(node);
-            var button = JadeUi.Action(_root, $"Art{node.Id}", "", (int)at.X - 50, (int)at.Y - 21, 100,
-                () => select(node.Id), Ink, 42, 16);
+            var button = JadeUi.Action(_root, $"Art{node.Id}", "", (int)at.X - width / 2, (int)at.Y - 21, width,
+                () => select(node.Id), Ink, 42, width < 100 ? 14 : 16);
             button.TooltipText = rows[node.Id].Description;
             // 小型回纹标记节点两端，悬停时仍保留当前选中招式的朱色。
             Motif(button, "corner", 0, 0, 13, 13, Gold);
-            var end = Motif(button, "corner", 87, 29, 13, 13, Gold);
+            var end = Motif(button, "corner", width - 13, 29, 13, 13, Gold);
             end.FlipH = end.FlipV = true;
             button.AddThemeStyleboxOverride("pressed", Box(Red, Gold));
             button.AddThemeStyleboxOverride("focus", Box("00000000", Ivory));
@@ -70,9 +74,10 @@ internal sealed class SkillBranch
             button.AddThemeStyleboxOverride("normal", Box(active ? Red : rank > 0 ? "24443e" : "102022",
                 active ? Gold : ready || rank > 0 ? _color : "52605d"));
             if (book.Equipped.Contains(id)) button.Text = "·" + button.Text;
+            button.AddThemeFontSizeOverride("font_size", button.Size.X < 100 || button.Text.Length >= 8 ? 13 : 16);
         }
         foreach (var (parent, child, line) in _edges)
-            line.DefaultColor = new Color(ranks.GetValueOrDefault(parent) >= SkillTree.Default.Nodes[child].RequiredRank
+            line.DefaultColor = new Color(ranks.ContainsKey(parent)
                 ? _color : child == selected ? Gold : "52605d");
     }
 

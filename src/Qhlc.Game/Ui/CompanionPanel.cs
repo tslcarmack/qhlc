@@ -33,7 +33,7 @@ internal sealed class CompanionPanel
         _officer = officer;
         _duel = duel;
         _save = save;
-        _skills = SkillTable.Load(assets).ToDictionary(r => r.Id, r => r.Name);
+        _skills = NtsTemplates.For(assets).Skills.ToDictionary(r => r.Id, r => r.Name);
         _veil = Veil(parent);
         var sheet = Sheet(_veil, "CompanionPanel", new(714, 510));
         sheet.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center, Control.LayoutPresetMode.KeepSize);

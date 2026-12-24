@@ -15,6 +15,11 @@ internal sealed class QuestPanel
     private readonly Label _objective, _title, _subtitle, _body, _hint;
     private readonly Button _log, _close, _first, _second;
     private readonly Control _portrait;
+    private readonly HeroFigure _figure;
+    private readonly string _assets;
+    private readonly Action<Resident> _service;
+    private readonly List<(RoadGate Gate, Label Label, string Name)> _directions = [];
+    private readonly Dictionary<int, (int East, int South)> _bearings = new();
     private readonly TextureRect _emblem;
     private readonly ItemIcons _icons;
     private Action? _primary, _secondary;
@@ -22,14 +27,16 @@ internal sealed class QuestPanel
     internal event Action<bool>? MapVisibility;
     internal Button ReturnFocus { get; private set; }
     internal bool Visible => _veil.Visible;
-    // Item.Dat 的陈旧木箱，图组和图号从表中读取。
+    // Item.Dat 的陈旧木箱，按表中图号定位归档条目。
     internal Texture2D? ChestIcon => _icons.Get(29171);
     private QuestJournal Journal => _source.Journal;
 
     internal QuestPanel(Control root, QuestInteraction source, string assets, ItemIcons icons,
-        Action<string> notice, Action visibilityChanged)
+        Action<string> notice, Action visibilityChanged, Action<Resident> service)
     {
         _source = source;
+        _assets = assets;
+        _service = service;
         _notice = notice;
         _icons = icons;
         _map = new Control { Name = "QuestMap", MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -47,7 +54,13 @@ internal sealed class QuestPanel
         road.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight, Control.LayoutPresetMode.KeepSize);
         Motif(road, "brush", -8, 4, 204, 52, "091719ed");
         Text(road, area.Name, 0, 9, 172, 29, Gold, true, true).Name = "AreaName";
-        JadeUi.Action(road, "RegionExit", "前往" + CampaignRegion.Get(area.Exit).Name, 11, 55, 150, Travel, Jade, 36, 17);
+        foreach (var gate in source.Gates)
+        {
+            var label = Text(road, "", -12, 54 + _directions.Count * 28, 182, 16, Gold, centered: true);
+            label.AddThemeStyleboxOverride("normal", Brush("091719e0"));
+            _directions.Add((gate, label, gate.Label));
+        }
+        UpdateDirection(source.Foot);
 
         _veil = Veil(root);
         _veil.Name = "QuestVeil";
@@ -56,7 +69,7 @@ internal sealed class QuestPanel
         sheet.Position -= new Vector2(0, 30);
         _portrait = new Control { Position = new(32, 37), MouseFilter = Control.MouseFilterEnum.Ignore };
         sheet.AddChild(_portrait);
-        new HeroFigure(_portrait, 0, 0, 116).Refresh(assets, source.Speaker);
+        _figure = new HeroFigure(_portrait, 0, 0, 116);
         _emblem = Motif(sheet, "scroll", 56, 58, 68, 68, Gold);
         _emblem.TextureFilter = CanvasItem.TextureFilterEnum.Nearest;
         _subtitle = Text(sheet, "", 22, 158, 136, 17, Gold, centered: true);
@@ -85,15 +98,24 @@ internal sealed class QuestPanel
 
     internal void Close() => _veil.Hide();
 
-    private void Travel()
+    /// <summary>只显示相对于玩家的道路方向，不接收输入。旧档在远处也可辨认归途。</summary>
+    internal void UpdateDirection(MapPoint foot)
     {
-        try { _source.Travel(); }
-        catch (Exception ex)
+        foreach (var (gate, label, name) in _directions)
         {
-            GD.PrintErr($"Travel: {ex}");
-            _notice("未能启程，请检查地图和存档");
+            var x = gate.Sign.X - foot.X;
+            var y = gate.Sign.Y - foot.Y;
+            var east = Math.Abs(x) * 2 < Math.Abs(y) ? 0 : Math.Sign(x);
+            var south = Math.Abs(y) * 2 < Math.Abs(x) ? 0 : Math.Sign(y);
+            if (_bearings.TryGetValue(gate.Trigger.Id, out var last) && last == (east, south)) continue;
+            _bearings[gate.Trigger.Id] = (east, south);
+            var vertical = south == 0 ? "" : south < 0 ? "北" : "南";
+            var horizontal = east == 0 ? "" : east < 0 ? "西" : "东";
+            label.Text = $"{name} · {horizontal}{vertical}道";
         }
     }
+
+    internal void TravelFailed() => _notice("未能启程，请检查地图和存档");
 
     private void Log()
     {
@@ -112,22 +134,34 @@ internal sealed class QuestPanel
     }
 
     /// <summary>每次交谈都重新读取条件，提交前可随时返回。</summary>
-    internal void Talk(Button origin)
+    internal void Talk(Button origin, Resident resident)
     {
-        var dialogue = QuestDialogue.Read(Journal, _source.Region.Id);
-        Show(origin, _source.Speaker.Name, _source.Region.Name, dialogue.Line, Journal.Objective, portrait: true);
+        if (!_source.CanTalk(resident)) return;
+        _figure.Refresh(_assets, _source.Actor(resident));
+        if (resident.Role != ResidentRole.Story)
+        {
+            Show(origin, resident.Name, _source.Region.Name, resident.Greeting, "", portrait: true);
+            Option(0, resident.Offer, () =>
+            {
+                _service(resident);
+                Close();
+            });
+            return;
+        }
+        var dialogue = QuestDialogue.Read(Journal, _source.Region.District);
+        Show(origin, resident.Name, _source.Region.Name, dialogue.Line, Journal.Objective, portrait: true);
         for (var i = 0; i < dialogue.Choices.Count; i++)
         {
             var choice = dialogue.Choices[i];
             var command = choice.Command;
-            var reward = Journal.Preview(_source.Region.Id, command)?.Reward;
+            var reward = Journal.Preview(_source.Region.District, command)?.Reward;
             if (reward != null) _hint.Text = "酬谢：" + reward.Label;
             Option(i, choice.Label, () =>
             {
                 if (command.Action == QuestAction.Accept)
                 {
                     var route = Journal.Quest.Routes.Single(r => r.Id == command.RouteId);
-                    Show(origin, _source.Speaker.Name, route.Choice, route.Dispatch,
+                    Show(origin, resident.Name, route.Choice, route.Dispatch,
                         route.Task + "    酬谢：" + route.Reward.Label, portrait: true);
                     Option(0, "接下委托", () => Submit(command));
                 }
@@ -139,6 +173,7 @@ internal sealed class QuestPanel
     /// <summary>空箱仍可查看，但不提供再次领取的入口。</summary>
     internal void Inspect(Button origin)
     {
+        if (_source.Region.Chest?.InReach(_source.Foot) != true) return;
         var reward = Journal.Quest.ChestReward;
         var empty = Journal.Progress.ChestOpened;
         Show(origin, "陈旧的木箱", _source.Region.Name, empty ? "箱底只剩几片干草。" : "木盖上刻着一个小小的「医」字。里面的药包仍然干燥。",
@@ -175,7 +210,7 @@ internal sealed class QuestPanel
 
     private void Submit(QuestCommand command)
     {
-        var reward = Journal.Preview(_source.Region.Id, command)?.Reward;
+        var reward = Journal.Preview(_source.Region.District, command)?.Reward;
         try { _source.Submit(command); }
         catch (Exception ex)
         {
@@ -186,7 +221,8 @@ internal sealed class QuestPanel
         _objective.Text = Journal.Objective;
         Changed?.Invoke();
         _notice(reward == null ? Journal.Objective : "获得 " + reward.Label);
-        if (command.Action == QuestAction.Report) Talk(ReturnFocus);
+        if (command.Action == QuestAction.Report)
+            Talk(ReturnFocus, _source.Region.Residents.Single(n => n.Role == ResidentRole.Story));
         else Close();
     }
 }

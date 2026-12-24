@@ -167,7 +167,8 @@ public partial class BattleFxPlayer : Node2D
         var context = new SkillContext(this, program, skill, caster, home ?? caster, targets, team, targetRow,
             contact, strikeSeconds, views ?? [], actor);
         var entry = _factory.Create(context);
-        _active = entry is RandomSkillPlayback random ? random.Resolve(_factory) : entry;
+        _active = entry is RandomSkillPlayback random ? random.Resolve(_factory)
+            : skill.PresentationId != skill.Row.Id ? _factory.CreateSkill(context, skill.PresentationId) : entry;
 #if DEBUG
         ActivePlayback = entry.GetType().Name;
         ActiveStyle = program.Style;

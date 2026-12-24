@@ -84,12 +84,14 @@ public partial class BattleController : Control
 
         try
         {
-            var skillRows = SkillTable.Load(AssetsRoot);
+            var skillRows = NtsTemplates.For(AssetsRoot).Skills;
             _profiles = BattleProfiles.Load();
             LoadBattlefield(Session.Map.Group);
             var campaign = Session.Player.Growth != null;
+            var levelOption = OS.GetCmdlineUserArgs().FirstOrDefault(arg => arg.StartsWith("--skill-level="));
+            var rehearsalLevel = int.TryParse(levelOption?["--skill-level=".Length..], out var level) ? level : 1;
             _encounter = new BattleEncounter(Company ?? Session.Party, Rival == null ? Session.MapNpcs : [Rival], skillRows,
-                _profiles.Allies, campaign ? [Array.Empty<int>()] : _profiles.Enemies, _allSkills && !campaign, Bag, Rival?.Id);
+                _profiles.Allies, campaign ? [Array.Empty<int>()] : _profiles.Enemies, _allSkills && !campaign, Bag, Rival?.Id, rehearsalLevel);
             _battle = _encounter.Battle;
             _menu = new BattleCommandMenu(_battle, _actors, commands, _turn, _hint, _allSkills && !campaign,
                 Submit, StartAuto, new ItemIcons(AssetsRoot, () => ItemTable.Load(AssetsRoot)));
@@ -240,7 +242,7 @@ public partial class BattleController : Control
             or BattleActionKind.Capture) return;
         if (action.Targets is not { Count: > 0 } ids || !_actors.TryGetValue(ids[0], out var target)) return;
         _stage = Stage.Approach;
-        var id = action.SkillId is int skillId ? _battle.Skills[skillId].PresentationId : Battle.MeleeSkillId;
+        var id = action.SkillId is int skillId ? _battle.Skills[skillId].For(actor).PresentationId : Battle.MeleeSkillId;
         _motion = _profiles.Motion(id);
         var forward = new Vector2(1, 0.32f).Normalized() * (actor.Team == 0 ? 1 : -1);
         if (_motion.Destination(forward, target.Home) is not { } destination) return;
@@ -268,7 +270,7 @@ public partial class BattleController : Control
                     var row = targets.Length == 0 ? 0 : BattleFormation.Cell(targets[0].Slot).Row;
                     _stage = Stage.Playing;
                     _delay = 0;
-                    var castTime = _fx!.Play(skill, view.Position, positions, actor.Team, pose == BattlePose.Strike,
+                    var castTime = _fx!.Play(skill.For(actor), view.Position, positions, actor.Team, pose == BattlePose.Strike,
                         _profiles.StrikeSeconds, OnSkillImpact, view.Home, row, views, view);
                     view.PlayAction(pose, castTime);
                     break;

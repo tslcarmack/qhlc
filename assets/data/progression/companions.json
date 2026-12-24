@@ -1,7 +1,0 @@
-[
-  {"Id":12039,"Name":"简雍","Element":"Water","Route":"Invite","Level":2,"Hp":88,"Sp":75,"Attack":13,"Defense":6,"Intellect":24,"Agility":14,"Skills":[11001,11007],"Story":"涿郡故人，善辩而随和。闻你剿寇有功，愿为军中谋士。"},
-  {"Id":12011,"Name":"周仓","Element":"Earth","Route":"Duel","Level":2,"Hp":132,"Sp":46,"Attack":23,"Defense":10,"Intellect":13,"Agility":11,"Skills":[10001,10005],"Story":"力能负重，重诺轻生。胜他容易，要他心服却须手下留情。"},
-  {"Id":10005,"Name":"邓茂","Element":"Fire","Route":"Duel","Level":2,"Hp":108,"Sp":58,"Attack":24,"Defense":7,"Intellect":17,"Agility":13,"Skills":[12003,12006],"Story":"黄巾军中一员猛将。长兵如火，最敬临阵不乱之人。"},
-  {"Id":12016,"Name":"廖化","Element":"Wind","Route":"Duel","Level":2,"Hp":102,"Sp":60,"Attack":19,"Defense":7,"Intellect":18,"Agility":18,"Skills":[13001,13002],"Story":"轻骑探路，来去如风。一心想寻能与他共守乡土的同袍。"},
-  {"Id":10011,"Name":"波才","Element":"Water","Route":"Duel","Level":3,"Hp":118,"Sp":78,"Attack":15,"Defense":8,"Intellect":25,"Agility":15,"Skills":[11005,11002],"Story":"熟知地势，善用水攻。久经沙场，不愿再见无谓杀戮。"}
-]

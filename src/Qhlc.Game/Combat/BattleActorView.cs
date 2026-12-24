@@ -292,13 +292,13 @@ public partial class BattleActorView : Node2D
     private void ApplyFrame()
     {
         var blockId = _usingNpcWholeImage ? _layers.NpcBlockId : _layers.BodyBlockId;
-        var weaponBlockId = _usingNpcWholeImage ? 0 : _layers.WeaponBlockId;
+        var weaponBlockId = _layers.WeaponBlockId;
         var cacheKey = (_usingNpcWholeImage, blockId, weaponBlockId, _sequence, _frame);
         if (!_cache.TryGetValue(cacheKey, out var frame))
         {
             if (_usingNpcWholeImage)
             {
-                if (!NtsJma.TryReadNpcFrame(_root, _layers.NpcBlockId, _sequence, _frame, out var npcFrame))
+                if (!NtsJma.TryReadArmedNpcFrame(_root, blockId, weaponBlockId, _sequence, _frame, out var npcFrame))
                     return;
                 using var npcImage = Image.CreateFromData(npcFrame.Raster.Width, npcFrame.Raster.Height, false, Image.Format.Rgba8, npcFrame.Raster.Rgba);
                 // DrawOffset 贴的是实体原点；战斗节点在脚底，与 002 一样把原点抬到 FootY。

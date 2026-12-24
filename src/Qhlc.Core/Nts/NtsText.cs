@@ -71,14 +71,13 @@ public static class NtsText
         return DecodeBig5Strict(nameBytes);
     }
 
-    /// <summary>Item.Dat name: bytes [1,21) reversed Big5.</summary>
-    public static string DecodeItemName(ReadOnlySpan<byte> rec370)
-    {
-        if (rec370.Length < 21)
-            return string.Empty;
+    /// <summary>物品名称按 +0 声明的字节数从名称槽右端读取。</summary>
+    public static string DecodeItemName(ReadOnlySpan<byte> rec) =>
+        rec.Length < 21 || rec[0] > 20 ? string.Empty : DecodeReversedBig5(rec.Slice(21 - rec[0], rec[0]));
 
-        return DecodeReversedBig5(rec370.Slice(1, 20));
-    }
+    /// <summary>说明长度在 +115；坏记录返回空文本，不向下一行借字节。</summary>
+    public static string DecodeItemDescription(ReadOnlySpan<byte> rec) =>
+        rec.Length < 370 || rec[115] > 254 ? string.Empty : DecodeReversedBig5(rec.Slice(370 - rec[115], rec[115]));
 
     /// <summary>Forward fixed Big5 field (Scene.Dat name +4..+23).</summary>
     public static string DecodeFixedBig5(ReadOnlySpan<byte> field)

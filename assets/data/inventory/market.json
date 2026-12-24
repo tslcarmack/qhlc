@@ -1,0 +1,8 @@
+{
+  "Lodging": 8,
+  "BatchLimit": 99,
+  "Stock": [
+    { "Item": 27007 },
+    { "Item": 27034 }
+  ]
+}

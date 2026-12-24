@@ -80,7 +80,7 @@ internal sealed class BattleCommandMenu(Battle battle, IReadOnlyDictionary<int, 
     {
         Clear();
         turn.Text = $"{actor.Name} · 特技";
-        var available = actor.Skills.Where(battle.Skills.ContainsKey).Select(id => battle.Skills[id]);
+        var available = actor.Skills.Where(battle.Skills.ContainsKey).Select(id => battle.Skills[id].For(actor));
         if (allSkills && family is null)
         {
             foreach (var kind in available.Select(s => Family(s.Row.Kind)).Distinct().Order())
@@ -99,7 +99,10 @@ internal sealed class BattleCommandMenu(Battle battle, IReadOnlyDictionary<int, 
             var button = AddButton($"{skill.Row.Name} {cost}", () => ShowTargets(actor, skill, back: () => ShowSkills(actor, family, page)));
             button.SetMeta("skill_id", skill.Row.Id);
             button.Disabled = actor.Sp < cost || battle.TargetCandidates(actor, skill).Count == 0;
-            button.TooltipText = $"{skill.Row.Id} {skill.Row.Name}  {cost} SP\n{skill.Row.Description}";
+            button.TooltipText = $"{skill.Row.Id} {skill.Row.Name}  {skill.Level} 級  {cost} SP  最多 {skill.TargetCount} 人\n{skill.Row.Description}";
+            if (skill.StatusTurns is int turns) button.TooltipText += $"\n持續 {turns} 回合";
+            if (skill.StatusCharges is int charges) button.TooltipText += $"  最多 {charges} 次";
+            if (skill.StatusProbability is double chance) button.TooltipText += $"  成功率 {chance:P0}";
         }
         if (pages > 1) AddPageButton(">", () => ShowSkills(actor, family, (page + 1) % pages));
         AddButton("返回", () => { if (family.HasValue) ShowSkills(actor); else ShowPlayer(actor); });
@@ -134,7 +137,13 @@ internal sealed class BattleCommandMenu(Battle battle, IReadOnlyDictionary<int, 
             if (i / BattleFormation.Columns == page)
             {
                 var caption = pages > 1 ? $"{target.Slot + 1} {target.Name}" : $"{target.Name}  {target.Hp}/{target.MaxHp}";
-                AddButton(caption, Pick).TooltipText = $"{target.Name}  HP {target.Hp}/{target.MaxHp}";
+                var tooltip = $"{target.Name}  HP {target.Hp}/{target.MaxHp}";
+                if (skill != null)
+                {
+                    var preview = battle.PreviewSkillTargets(new(actor.Uid, kind, skill.Row.Id, [target.Uid]));
+                    tooltip += "\n" + string.Join("、", preview.Select(u => u.Name));
+                }
+                AddButton(caption, Pick).TooltipText = tooltip;
             }
         }
         if (pages > 1) AddButton($"{page + 1}/{pages} >", () => ShowTargets(actor, skill, (page + 1) % pages, back));

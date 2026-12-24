@@ -24,7 +24,7 @@ public sealed class BattleEncounter
     /// <summary>剧情可借用地图背包。指定单挑编号时，须为主角和未结识武将一对一。</summary>
     public BattleEncounter(Party party, IEnumerable<Character> enemies, IReadOnlyList<SkillRecord> skills,
         int[][] allySkills, int[][] enemySkills, bool unlockAll = false, PlayerInventory? bag = null,
-        int? duelId = null)
+        int? duelId = null, int rehearsalLevel = 1)
     {
         var available = skills.Select(row => row.Id).ToHashSet();
         _leader = party.Leader;
@@ -68,7 +68,8 @@ public sealed class BattleEncounter
                         bonus = CompanionRoster.BondBonus;
                 }
                 else ids = team == 0 && unlocked != null ? unlocked : loadouts[slot % loadouts.Length].Where(available.Contains).ToArray();
-                var unit = BattleUnitMapper.From(character, team, slot, leader, ids, bonus);
+                var unit = BattleUnitMapper.From(character, team, slot, leader, ids, bonus,
+                    team == 0 && unlocked != null && campaign == null ? rehearsalLevel : 1);
                 _characters.Add(unit.Uid, character);
                 units.Add(unit);
             }

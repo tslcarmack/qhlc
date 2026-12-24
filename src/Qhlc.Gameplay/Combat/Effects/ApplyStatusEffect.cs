@@ -23,10 +23,20 @@ internal sealed class ApplyStatusEffect(int status, double chance = 1) : ISkillE
     public void Apply(EffectContext c)
     {
         // 仅在实际结算时逐目标判定；必定生效的状态不消耗战斗随机数。
-        if (chance < 1 && c.Random.NextDouble() >= chance) return;
-        var target = !BattleStatus.Beneficial(status) && c.Target.Statuses.ContainsKey(BattleStatus.ReflectStatus)
-            ? c.Actor : c.Target;
-        target.ApplyStatus(status, c.Row.Id, BattleStatus.Duration(status));
+        var probability = c.Profile.Chance ?? chance;
+        if (probability < 1 && c.Random.NextDouble() >= probability)
+        {
+            if (c.Profile.Chance.HasValue)
+                c.Hits.Add(new(c.Target.Uid, 0, Status: "未命中", Kind: HitKind.Block));
+            return;
+        }
+        var target = c.Target;
+        if (!BattleStatus.Beneficial(status) && target.Statuses.ContainsKey(BattleStatus.ReflectStatus))
+        {
+            target.ConsumeCharge(BattleStatus.ReflectStatus);
+            target = c.Actor;
+        }
+        target.ApplyStatus(status, c.Row.Id, c.Profile.Turns ?? BattleStatus.Duration(status), c.Profile);
         if (status == BattleStatus.Protect) target.Protector = c.Actor.Uid;
         c.Hits.Add(new(target.Uid, 0, Status: target.StatusName(status), Kind: HitKind.Applied, StatusId: status));
     }

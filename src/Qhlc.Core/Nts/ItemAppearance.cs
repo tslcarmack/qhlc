@@ -1,34 +1,19 @@
 using Qhlc.Core.Nts.Tables;
+using Qhlc.Core.Public;
 
 namespace Qhlc.Core.Nts;
 
-/// <summary>Resolves equip appearance fields from Item.Dat packs (source: partial).</summary>
+/// <summary>玩家用物品外观字段，NPC 按自身的武器行列查矩阵；两者都不从配色推导模型。</summary>
 public static class ItemAppearance
 {
-    /// <summary>Player-family <c>002w</c> block span (tsdocs §03.4).</summary>
-    public const int PlayerWeaponBlockBase = 2000;
-    public const int PlayerWeaponBlockCount = 64;
-
-    public static int ResolveWeaponBlock(int pack7, WeapBodyTable table)
+    /// <summary>Item +28/+30 分属两套角色外观，1000 表示不绘制。</summary>
+    public static int PlayerWeapon(ItemRecord item, bool alternate)
     {
-        if (!ItemPackUtil.TryWeaponMatrixCoords(pack7, out var row, out var col))
-            return 0;
-        var model = table.GetModel(row, col);
-        return MapModelForPlayerRoam(model);
+        var model = alternate ? item.AppearanceB : item.AppearanceA;
+        return item.EquipSlot == 3 && model > 1000 ? model : 0;
     }
 
-    /// <summary>
-    /// WeapBody often returns <c>001w</c> NPC models (1000..1188) that only have combat
-    /// sequences. Player roam uses walk/stand slots present on <c>002w</c> — remap into
-    /// that span so equip swaps are visible (source: partial).
-    /// </summary>
-    public static int MapModelForPlayerRoam(int weapBodyModel)
-    {
-        if (weapBodyModel <= 0)
-            return 0;
-        if (weapBodyModel >= PlayerWeaponBlockBase
-            && weapBodyModel < PlayerWeaponBlockBase + PlayerWeaponBlockCount)
-            return weapBodyModel;
-        return PlayerWeaponBlockBase + (weapBodyModel % PlayerWeaponBlockCount);
-    }
+    /// <summary>Npc +35 为行，+36 为列；包括空槽在内直接返回原始武器块号。</summary>
+    public static int NpcWeapon(NpcRecord npc, WeapBodyTable weapons) =>
+        weapons.GetModel(npc.WeaponRow, npc.WeaponColumn);
 }

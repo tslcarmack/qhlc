@@ -1,4 +1,4 @@
-using Qhlc.Player.Public;
+using Qhlc.Combat.Skills;
 
 namespace Qhlc.Combat.Public;
 
@@ -23,17 +23,35 @@ public sealed class BattleUnit
     public int Element { get; init; }
     public bool Leader { get; init; }
     public IReadOnlyList<int> Skills { get; init; } = Array.Empty<int>();
+
+    /// <summary>按技能表编号保存入战阶数，未记录阶数的单位使用一阶。</summary>
     internal IReadOnlyDictionary<int, int>? SkillRanks { get; init; }
 
-    /// <summary>按开战时的个人阶数计算实耗。未挂剧情成长的单位保留原表消耗。</summary>
-    public int SpCost(BattleSkill skill) => SkillRanks == null ? skill.Row.Mp :
-        SkillTree.Default.SpCost(skill.Row.Mp, SkillRanks.GetValueOrDefault(skill.Row.Id));
+    /// <summary>预览、自动指令与实际扣费统一使用 Skill.Dat +24，不按技能等级虚构折扣。</summary>
+    public int SpCost(BattleSkill skill) => skill.Row.Mp;
 
     public bool Defending { get; set; }
     public int FrozenTurns => Statuses.GetValueOrDefault(BattleStatus.Frozen);
     public bool CannotAct => Statuses.Keys.Any(BattleStatus.BlocksAction);
     /// <summary>状态编号到剩余回合数的映射，回合末统一递减。</summary>
     public Dictionary<int, int> Statuses { get; } = new();
+    // 回合和触发次数独立。只给有等级参数的状态保存快照，移除时同时清理。
+    private readonly Dictionary<int, SkillLevelProfile> _profiles = new();
+    private readonly Dictionary<int, int> _charges = new();
+
+    /// <summary>有次数限制的状态剩余触发数。无次数限制或已解除时返回空。</summary>
+    public int? RemainingCharges(int status) => _charges.TryGetValue(status, out var left) ? left : null;
+
+    internal SkillLevelProfile StatusProfile(int status) => _profiles.GetValueOrDefault(status, SkillLevelProfile.Base);
+
+    /// <summary>只有实际拦截后才扣次；最后一次仍生效，随即解除。</summary>
+    internal void ConsumeCharge(int status)
+    {
+        if (!_charges.TryGetValue(status, out var count)) return;
+        if (count <= 1) RemoveStatus(status);
+        else _charges[status] = count - 1;
+    }
+
     public bool HasIceWall => GuardSource == BattleStatus.IceWallSkill && Statuses.ContainsKey(BattleStatus.Guard);
     public bool HasBoundary => GuardSource == BattleStatus.BoundarySkill && Statuses.ContainsKey(BattleStatus.Guard);
     /// <summary>只有金钟罩来源的有效护盾会格挡直接攻击，同时驱动人物身上的金钟图层。</summary>
@@ -55,15 +73,20 @@ public sealed class BattleUnit
         _ => BattleStatus.Name(id),
     };
 
-    internal void ApplyStatus(int id, int skillId, int turns)
+    internal void ApplyStatus(int id, int skillId, int turns, SkillLevelProfile profile)
     {
         Statuses[id] = turns;
+        _profiles[id] = profile;
+        if (profile.Charges is int charges) _charges[id] = charges;
+        else _charges.Remove(id);
         if (id == BattleStatus.Guard) GuardSource = skillId;
     }
 
     internal void RemoveStatus(int id)
     {
         Statuses.Remove(id);
+        _profiles.Remove(id);
+        _charges.Remove(id);
         if (id == BattleStatus.Guard) GuardSource = null;
         if (id == BattleStatus.Protect) Protector = null;
     }
@@ -71,12 +94,15 @@ public sealed class BattleUnit
     internal void ClearStatuses()
     {
         Statuses.Clear();
+        _profiles.Clear();
+        _charges.Clear();
         GuardSource = null;
         Protector = null;
     }
 
     public bool IsAlive => Hp > 0;
 
+    /// <summary>创建独立单位；演练和测试可按技能编号提供阶数，进入战斗时复制。</summary>
     public static BattleUnit Create(
         int uid,
         string name,
@@ -91,7 +117,8 @@ public sealed class BattleUnit
         int sp = -1,
         bool leader = false,
         int element = 0,
-        IReadOnlyList<int>? skills = null)
+        IReadOnlyList<int>? skills = null,
+        IReadOnlyDictionary<int, int>? skillRanks = null)
     {
         var resolvedSp = sp < 0 ? maxSp : sp;
         return new BattleUnit
@@ -110,6 +137,7 @@ public sealed class BattleUnit
             Agi = agi,
             Element = element,
             Leader = leader,
+            SkillRanks = skillRanks,
             Skills = skills ?? Array.Empty<int>(),
         };
     }
@@ -134,7 +162,7 @@ public sealed class BattleUnit
             Element = Element,
             Leader = Leader,
             Skills = Skills,
-            SkillRanks = SkillRanks,
+            SkillRanks = SkillRanks == null ? null : new Dictionary<int, int>(SkillRanks),
             Passives = BattlePassive.Resolve(Skills),
             GuardSource = GuardSource,
             Protector = Protector,
@@ -142,6 +170,8 @@ public sealed class BattleUnit
         };
         foreach (var (status, turns) in Statuses)
             clone.Statuses[status] = turns;
+        foreach (var (status, profile) in _profiles) clone._profiles[status] = profile;
+        foreach (var (status, left) in _charges) clone._charges[status] = left;
         return clone;
     }
 }

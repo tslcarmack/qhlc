@@ -1,10 +1,15 @@
 extends "res://tests/godot/campaign_smoke.gd"
 
 # 复用建角、首胜与重登，再验证地图草稿及跨进程后的实际战斗配招。
+func _scenario_timeout() -> float:
+	return 150
+
 func _verify_resume() -> void:
 	if not _find("Identity") or not hero_name in _find("Identity").text:
 		_fail("skills identity")
 		return
+	if not "--resume" in OS.get_cmdline_user_args():
+		await _train_until(4)
 	_click("OpenSkills")
 	if not _focused("Art12001") or not _find("Challenge").disabled:
 		_fail("skill modal")
@@ -45,12 +50,12 @@ func _verify_resume() -> void:
 	if not _focused("OpenSkills"):
 		return
 	_click("OpenSkills")
-	if not _find("CommitArts").disabled or not "1" in _find("SkillPoints").text:
+	if not _find("CommitArts").disabled or not "3" in _find("SkillPoints").text:
 		_fail("discard")
 		return
 	_click("StudyArt")
-	if not "气力 8" in _find("ArtInfo").text:
-		_fail("upgrade discount")
+	if not "气力 9" in _find("ArtInfo").text:
+		_fail("unexpected rank discount")
 		return
 	_click("ResetArts")
 	_click("ClearArts")
@@ -89,7 +94,7 @@ func _verify_cast() -> void:
 	_click("ClearArts")
 	_click("CommitArts")
 	_click("OpenSkills")
-	if _find("ArtSlot0").text != "縱火術" or not "1" in _find("SkillPoints").text:
+	if _find("ArtSlot0").text != "縱火術" or not "3" in _find("SkillPoints").text:
 		_fail("refund")
 		return
 	print("Skills smoke: PASS restart ", hero_name)

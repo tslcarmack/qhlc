@@ -4,13 +4,13 @@ using Qhlc.Quest.Public;
 
 namespace Qhlc.Save.Public;
 
-/// <summary>五版增加烽火委托进度；早期版本按引入顺序补齐药品、特技、名册和任务。</summary>
+/// <summary>六版增加势力履历；旧档保留名册和烽火委托，从中立开始。</summary>
 public sealed record CampaignSave(int Version, int AreaId, string Name, HeroElement Element,
     int Level, int Experience, int Coins, StatPoints Spent, int Hp, int Sp, int X, int Y,
     int[] Equipment, Dictionary<int, int> Bag, Dictionary<int, int>? SkillRanks, int[]? Loadout,
-    int[]? Companions, int[]? Deployed, QuestProgress? Beacon)
+    int[]? Companions, int[]? Deployed, QuestProgress? Beacon, FactionProgress? Factions)
 {
-    public const int CurrentVersion = 5;
+    public const int CurrentVersion = 6;
 
     /// <summary>旧档独立于新字段恢复，五版缺失或路线不合法均不得重置为未接取。</summary>
     public QuestJournal RestoreJournal() => new(QuestDefinition.Beacon, Version < 5 ? QuestProgress.New
@@ -25,7 +25,8 @@ public sealed record CampaignSave(int Version, int AreaId, string Name, HeroElem
             growth.Coins, growth.Spent, stats.Hp, stats.Sp, hero.FootX, hero.FootY,
             hero.Loadout.Equipped.Values.ToArray(), bag.Entries.ToDictionary(e => e.ItemId, e => e.Count),
             new(growth.SkillRanks), growth.Loadout.ToArray(),
-            growth.Companions.Known.ToArray(), growth.Companions.Deployed.ToArray(), beacon ?? QuestProgress.New);
+            growth.Companions.Known.ToArray(), growth.Companions.Deployed.ToArray(), beacon ?? QuestProgress.New,
+            growth.Factions.Progress);
     }
 
     /// <summary>在独立对象中校验并恢复。调用方确认地图和位置后才可替换当前会话。</summary>
@@ -39,7 +40,8 @@ public sealed record CampaignSave(int Version, int AreaId, string Name, HeroElem
             throw new InvalidDataException("存档字段不完整");
         var growth = new HeroGrowth(Element, Level, Experience, Coins, Spent,
             Version >= 3 ? SkillRanks : null, Version >= 3 ? Loadout : null,
-            Version >= 4 ? Companions : null, Version >= 4 ? Deployed : null);
+            Version >= 4 ? Companions : null, Version >= 4 ? Deployed : null,
+            Version < 6 ? null : Factions ?? throw new InvalidDataException("缺少势力履历"));
         var hero = new PlayerCharacter(heroId, Name, bodyBlock, growth, catalog) { FootX = X, FootY = Y };
         foreach (var id in Equipment)
         {

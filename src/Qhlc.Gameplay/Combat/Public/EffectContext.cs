@@ -1,3 +1,4 @@
+using Qhlc.Combat.Skills;
 using Qhlc.Core.Public;
 
 namespace Qhlc.Combat.Public;
@@ -6,9 +7,11 @@ namespace Qhlc.Combat.Public;
 public sealed record EffectContext(BattleUnit Actor, BattleUnit Target, SkillRecord Row,
     IReadOnlyList<BattleUnit> Units, Random Random, List<BattleHit> Hits)
 {
+    internal SkillLevelProfile Profile { get; init; } = SkillLevelProfile.Base;
+
     /// <summary>被护主、闪避或反弹截断时，跳过原目标的后续效果。</summary>
     public bool Intercepted { get; internal set; }
-    public int Power(double scale = 1) => Math.Max(1, (int)Math.Round(Actor.Intel * ReferenceFormula.SkillCoef(Row.P32) * scale));
+    public int Power(double scale = 1) => Math.Max(1, (int)Math.Round(Actor.Intel * ReferenceFormula.SkillCoef(Row.P32) * scale * Profile.Power));
 
     /// <summary>将恢复量限制到生命上限，并按负伤害记录实际变化。</summary>
     public void Heal(BattleUnit recipient, int amount)
@@ -45,10 +48,11 @@ public sealed record EffectContext(BattleUnit Actor, BattleUnit Target, SkillRec
         foreach (var passive in recipient.Passives) passive.OnDefeat(this, recipient);
     }
 
-    public void Revive(BattleUnit recipient)
+    /// <summary>主动复活使用本次技能的比例；死亡被动独立恢复三分之一。</summary>
+    public void Revive(BattleUnit recipient, double? fraction = null)
     {
         if (recipient.IsAlive) return;
-        recipient.Hp = Math.Max(1, recipient.MaxHp / 3);
+        recipient.Hp = Math.Max(1, fraction.HasValue ? (int)(recipient.MaxHp * fraction.Value) : recipient.MaxHp / 3);
         Hits.Add(new(recipient.Uid, -recipient.Hp, Status: "復活", Kind: HitKind.Revive));
     }
 }

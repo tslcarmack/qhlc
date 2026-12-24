@@ -18,6 +18,7 @@ public sealed class PlayerPathDriver
     private int _lastGoalGx = int.MinValue;
     private int _lastGoalGy = int.MinValue;
 
+    /// <summary>主动取消、战斗和抵达交互点时清除上一次寻路目标。</summary>
     public void ClearPath()
     {
         _pathWaypoints.Clear();
@@ -26,6 +27,7 @@ public sealed class PlayerPathDriver
         _lastGoalGy = int.MinValue;
     }
 
+    /// <summary>把世界坐标限制在地图内，使用可行走网格寻路。</summary>
     public void TrySetTargetFromWorldPosition(WorldSession session, Vector2 world)
     {
         var tx = Math.Clamp((int)Math.Round(world.X), 0, Math.Max(0, session.Map.ImgW - 1));
@@ -33,23 +35,23 @@ public sealed class PlayerPathDriver
         TrySetTargetFromPixel(session, tx, ty);
     }
 
-    /// <summary>将点击位置换算为网格目标，生成可走路径。</summary>
-    public void TrySetTargetFromPixel(WorldSession session, int tx, int ty)
+    /// <summary>将点击位置换算为网格目标，生成可走路径；失败时返回 false。</summary>
+    public bool TrySetTargetFromPixel(WorldSession session, int tx, int ty)
     {
         var (goalGx, goalGy) = NtsMap.PixelToCell(tx, ty);
         if (!GridAStar.TryFindNearestWalkable(session.Map, goalGx, goalGy, out goalGx, out goalGy))
-            return;
+            return false;
 
         if (goalGx == _lastGoalGx && goalGy == _lastGoalGy && _pathWaypoints.Count > 0)
-            return;
+            return true;
 
         var (startGx, startGy) = NtsMap.PixelToCell(session.PlayerX, session.PlayerY);
         if (!session.Map.IsCellWalkable(startGx, startGy)
             && !GridAStar.TryFindNearestWalkable(session.Map, startGx, startGy, out startGx, out startGy))
-            return;
+            return false;
 
         if (!GridAStar.TryFindPath(session.Map, startGx, startGy, goalGx, goalGy, out var cells))
-            return;
+            return false;
 
         _pathWaypoints.Clear();
         foreach (var (gx, gy) in cells)
@@ -65,6 +67,7 @@ public sealed class PlayerPathDriver
 
         _lastGoalGx = goalGx;
         _lastGoalGy = goalGy;
+        return true;
     }
 
     /// <returns>True while the player is actively walking a path.</returns>

@@ -1,23 +1,83 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using Qhlc.Core.Nts.Tables;
+using Qhlc.Core.Public;
 
 namespace Qhlc.Inventory.Public;
 
-/// <summary>剧情药品表。地图和战斗使用相同的缺口裁剪、数量检查与单次扣减规则。</summary>
-public sealed record Medicine(int Id, string Name, int Hp, int Sp, int InitialCount)
+/// <summary>原表恢复药按章节清单开放。地图、战斗和商店共享同一份只读目录。</summary>
+public sealed record Medicine(int Id, string Name, int Hp, int Sp, int InitialCount, ItemRecord Template)
 {
-    /// <summary>静态目录只读，编号来自剧情表，不是技能 ID 或装备表行号。</summary>
-    public static IReadOnlyList<Medicine> All { get; } = Load();
+    private sealed record Entry(int Id, int InitialCount, string? DisplayName);
 
-    private static IReadOnlyList<Medicine> Load()
+    /// <summary>只开放章节清单中的物品，不把所有原表药品自动放入存档白名单。</summary>
+    public static IReadOnlyList<Medicine> All { get; } = LoadDefault();
+
+    private static IReadOnlyList<Medicine> LoadDefault()
     {
-        using var stream = typeof(Medicine).Assembly.GetManifestResourceStream("Qhlc.Inventory.medicines.json")
-            ?? throw new InvalidDataException("缺少药品表");
-        var items = JsonSerializer.Deserialize<Medicine[]>(stream);
-        if (items is not { Length: > 0 } || items.Any(m => m.Id <= 0 || string.IsNullOrWhiteSpace(m.Name)
-            || m.InitialCount < 0 || m.Hp < 0 || m.Sp < 0 || (m.Hp == 0 && m.Sp == 0))
-            || items.DistinctBy(m => m.Id).Count() != items.Length)
-            throw new InvalidDataException("药品编号、名称、恢复值或数量无效");
-        return Array.AsReadOnly(items);
+        using var stream = typeof(Medicine).Assembly.GetManifestResourceStream("Qhlc.chapter.json")
+            ?? throw new InvalidDataException("缺少章节配置");
+        using var chapter = JsonDocument.Parse(stream);
+        if (!chapter.RootElement.TryGetProperty("Medicines", out var entries))
+            throw new InvalidDataException("章节配置缺少 Medicines");
+        return Load(entries, NtsTemplates.Default.Items);
+    }
+
+    /// <summary>按 Item.Id 读取原表药效，章节仅指定名称和发放数量。</summary>
+    public static IReadOnlyList<Medicine> Load(Stream stream, IEnumerable<ItemRecord> templates)
+    {
+        using var entries = JsonDocument.Parse(stream);
+        return Load(entries.RootElement, templates);
+    }
+
+    // 只解析本模块的数组；内嵌章节和独立清单使用相同的字段校验。
+    private static IReadOnlyList<Medicine> Load(JsonElement entries, IEnumerable<ItemRecord> templates)
+    {
+        var rows = entries.Deserialize<Entry[]>(new JsonSerializerOptions
+        {
+            UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
+        });
+        if (rows is not { Length: > 0 } || rows.Any(r => r == null || r.Id <= 0 || r.InitialCount < 0)
+            || rows.DistinctBy(r => r.Id).Count() != rows.Length)
+            throw new InvalidDataException("药品编号或初始数量无效");
+
+        var ids = rows.Select(r => r.Id).ToHashSet();
+        var source = templates.Where(t => ids.Contains(t.Id)).ToDictionary(t => t.Id);
+        var items = new List<Medicine>();
+        foreach (var row in rows)
+        {
+            if (!source.TryGetValue(row.Id, out var item))
+                throw new InvalidDataException($"Item.Dat 缺少药品 {row.Id}");
+            var recovery = ReadRecovery(item);
+            var name = row.DisplayName ?? item.Name;
+            if (string.IsNullOrWhiteSpace(name))
+                throw new InvalidDataException($"药品 {row.Id} 名称无效");
+            items.Add(new(row.Id, name, recovery.Hp, recovery.Sp, row.InitialCount, item));
+        }
+        return items.AsReadOnly();
+    }
+
+    // 仅接纳地图和战斗均可使用的普通恢复药。专用行为及其他效果码不能按属性偏移换算。
+    private static Recovery ReadRecovery(ItemRecord item)
+    {
+        const int medicineCategory = 18, noBattle = 0x04;
+        if (item.Category != medicineCategory || item.UseAction != 0 || (item.ExtraFlags & noBattle) != 0)
+            throw new InvalidDataException($"物品 {item.Id} 不是通用恢复药");
+        int hp = 0, sp = 0;
+        Apply(item.Effect1Code, item.Effect1Value);
+        Apply(item.Effect2Code, item.Effect2Value);
+        if (hp == 0 && sp == 0) throw new InvalidDataException($"药品 {item.Id} 无恢复效果");
+        return new(hp, sp);
+
+        void Apply(int code, int value)
+        {
+            if (code == 0) return;
+            const int baseline = 100;
+            if (value <= baseline || code is not (25 or 26))
+                throw new InvalidDataException($"药品 {item.Id} 含不支持的效果 {code}:{value}");
+            if (code == 25) hp = checked(hp + (value - baseline));
+            else sp = checked(sp + (value - baseline));
+        }
     }
 
     /// <summary>仅供新旅程和一版旧档初始化；二版空背包不得补发。</summary>

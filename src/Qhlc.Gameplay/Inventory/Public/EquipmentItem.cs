@@ -10,4 +10,5 @@ public sealed record EquipmentItem(
     int Pack8,
     int AtkBonus,
     int DefBonus,
-    int HpBonus);
+    int HpBonus,
+    int AlternateWeaponBlockId = 0);

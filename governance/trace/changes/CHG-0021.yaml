@@ -1,0 +1,31 @@
+id: CHG-0021
+title: P06 势力与经济
+requirements: [REQ-0019]
+scope: [core, combat, player, quest, inventory, world, ui, save, assets, docs, scripts, tests]
+impact:
+  modules: [MOD-CORE, MOD-COMBAT, MOD-PLAYER, MOD-QUEST, MOD-INVENTORY, MOD-WORLD, MOD-UI, MOD-SAVE]
+  apis: [API-0002, CampaignSave, FactionOffice, TownMarket, CampaignRegion, EveArchive, CampaignRoads, NpcRecord, ItemRecord, ItemIconResolver, CompanionProfile, Medicine, MarketCatalog, SceneRecord, SkillRecord, WeapBodyTable, SkillTree, SkillBook, BattleSkill, BattleUnitMapper, BattleEncounter, BattleUnit, RoadGate, ItemAppearance]
+  data_migration: true
+  manual_review:
+    - description: 实测原事件路网、单向出口、步行往返及落点、近身对话与只读行记、中立委托、投效确认、军营通行、买卖、投宿、原表研习、技能等级效果和招募及重启。
+      confirmed: true
+acceptance:
+  - 战斗按施法者研习等级解析目标、表现、强度、成功率、回合与次数；逐级验证全部可施放记录，区分原表、历史参考与本地平衡。
+  - 解析 eve.Emg 事件指令与有向目标，替代双图捷径，支持中途续玩和安全落地；靠近对应人物对话接令、交易、投宿，行记只读。
+  - 分势力核算声望，通行与折扣按实际选择生效。
+  - 交易与委托拒绝重复、越界及无效条件，失败保持原账。
+  - 武将按原等级招募，能力与技能继承 Npc.Dat，药品恢复和基价继承 Item.Dat，章节不改写模板。图标按条目编号查找，限制位不参与选包。
+  - 研习前置、点数、上限与施法气力使用 Skill.Dat；出口名称按本图和目标键查 Scene.Dat；NPC 武器用 WeapBody，玩家用物品外观。
+  - 六版存档校验当前清单，旧试作伙伴不替换，用户确认旧档清理后新开旅程，演练不参与。
+verification:
+  tests: [TEST-0020]
+  checks: [architecture, contracts, doc-language]
+documentation:
+  - docs/rpg/P06.md
+  - assets/README.md
+recovery:
+  rollback: code_only
+  notes: 升级前保留五版备份，回退代码不可读取六版档。
+approvals:
+  implementer: self
+  reviewer: optional

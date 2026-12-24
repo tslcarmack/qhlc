@@ -29,7 +29,15 @@
 - [模块清单](governance/registry/modules.yaml) 定义允许的依赖与公开命名空间。Gameplay 沿用 `Qhlc.<模块>.Public`，对外只用公开接口，实现细节优先 internal。每个源文件只声明一个命名空间。同程序集内也不得绕过模块边界或形成环。
 - 新增模块或改变依赖时同步清单与相关 API 契约，只有跨程序集引用才改 ProjectReference。目录或职责变化时同步本文件和架构文档。
 
+- 新增章节药品或伙伴时，按原表 ID 在 `assets/data/progression/chapter.json` 的 `Medicines` 或 `Companions` 分区开放，只允许本地化 DisplayName、招募 Route / Story 或药品 InitialCount。严禁 Overrides；等级、系别、能力、配招和可捕捉性以 Npc.Dat 为准，需要某系时选对应原武将。药效、买卖基价从 Item.Dat 读取，库存和入队事实只进存档。
+- skills.json 只维护开放编号、图谱坐标和配招槽数。初学、进阶、上限、前置与气力取 Skill.Dat；跨系只加倍初学费用。出口名按 Scene.Dat 的当前地图号与事件目的键匹配，不以触发区号代替。NPC 武器按 +35/+36 查 WeapBody.Dat；玩家武器读取 Item.Dat +28/+30，不从配色推断或取模换号。
 - 药品、装备等物品图统一通过 `ItemIcons` 按 Item.Dat 编号读取 `assets/pic/item*.BMg` 或 `assets/pic/item/*.BMg`。不重绘物品，不另存散图，不把物品编号直接当图标号。
+
+## 势力与交易
+
+- 主角履历和投效资格由 `Player/Public/FactionOffice` 管理；委托与待遇在 `assets/data/progression/factions.json`，不改变本命。地图事件经 GameSession 转交，通用剧情任务仍归 Quest。
+- `assets/data/eve.Emg` 是跨图关系来源。Core 的 EveArchive 按触发区、事件号、换图指令、目标键解析；World 的 CampaignRoads 只开放 `assets/data/quests/regions.json` 中的地图，条件分支显式指定目标键。不要在剧情表手写出口、落点或补反向边。新增区域须验证各入口能走到对应出口、人物和宝箱，检查取消、重启与单向路的复命地点。走入路口切图，靠近对应人物对话办事，行记只读；不新增常驻传送、接令或商店按钮。
+- 市价在 `assets/data/inventory/market.json`，Inventory 的 MarketCatalog 读取；Player 的 TownMarket 重新核算价格，TownAccount 负责同步保存与失败回滚。界面只传操作、物品编号与数量，不传价格、不直接改余额。校验折后购入价高于卖价，遵守六版存档兼容与阶段测试要求。
 
 ## 类、文件和注释
 
@@ -42,7 +50,7 @@
 
 先读[技能扩展说明](docs/combat/skill-effects.zh-CN.md)，按技能编号从已有入口追到规则和表现。
 
-1. 玩法：优先在 `assets/data/combat/skill_rules.json` 组合效果。新机制实现 ISkillEffect，在 SkillCatalog 装配；目标规则归 BattleTargeting。预览不耗 SP、不改状态、不重复抽取随机结果。
+1. 玩法：优先在 `assets/data/combat/skill_rules.json` 组合效果。新机制实现 ISkillEffect，在 SkillCatalog 装配；目标规则归 BattleTargeting。等级曲线与召唤分段在 `assets/data/combat/skill_levels.json` 标注依据，用 `BattleSkill.For(actor)` 解析，不得写入共享技能。预览不耗 SP、不改状态、不重复抽取随机结果。
 2. 表现：每个可施放技能在 `src/Qhlc.Game/Combat/Skills/<分类>/Skill<编号>.cs` 有独立入口，登记到 `Playback/SkillRegistry.cs`。注释写明技能名、编号、目标和效果，注明已核实的表现与音效依据，未核实部分明确标记。
 3. 共享时间轴放 Playback，出列和归位策略放 Motion，受击、血条、飘字放 Feedback，持续状态由 BattleStatusView 显示。音效由 BattleAudio 调度，表现配置放 `assets/data/combat/`。命中回调交由 Battle 执行一次指令，表现层只消费结算结果。
 

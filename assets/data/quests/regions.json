@@ -1,5 +1,43 @@
 [
-  { "Id": 10851, "Name": "涿郡", "Exit": 10965, "Speaker": 12033, "SpeakerName": "刘备", "X": 1110, "Y": 610 },
-  { "Id": 10965, "Name": "卢龙口", "Exit": 10851, "Speaker": 12043, "SpeakerName": "关羽", "X": 1530, "Y": 1610,
-    "Chest": { "X": 1810, "Y": 1670 } }
+  {
+    "Id": 10851, "Name": "涿郡", "Start": { "X": 910, "Y": 510 },
+    "Residents": [
+      { "Role": "Story", "Id": 12033, "Name": "刘备", "Point": { "X": 1050, "Y": 490 } },
+      { "Role": "Office", "Id": 17005, "Name": "四方使者", "Point": { "X": 1190, "Y": 610 },
+        "Greeting": "四方军书都在此处。若有意效力，可先看各家所托，再决定为谁立功。", "Offer": "查看四方榜" },
+      { "Role": "Trade", "Id": 16002, "Name": "药铺掌柜", "Point": { "X": 690, "Y": 670 },
+        "Greeting": "出关路远，带些药防身吧。用不上的药，我这里也收。", "Offer": "买卖药品" },
+      { "Role": "Inn", "Id": 16018, "Name": "客栈掌柜", "Point": { "X": 810, "Y": 490 },
+        "Greeting": "客房刚刚收拾妥当。赶路累了，就在这里歇一晚吧。", "Offer": "问问房价" }
+    ]
+  },
+  {
+    "Id": 10901, "Name": "北斗星君的家", "Residents": []
+  },
+  {
+    "Id": 12003, "Name": "涿郡广场", "ServiceArea": 10851, "Residents": []
+  },
+  {
+    "Id": 12002, "Name": "涿郡街市", "Residents": []
+  },
+  {
+    "Id": 12001, "Name": "涿郡城", "Residents": []
+  },
+  {
+    "Id": 12000, "Name": "幽州", "Residents": []
+  },
+  {
+    "Id": 12421, "Name": "卢龙关", "Residents": [], "BranchKeys": { "3": 3 }
+  },
+  {
+    "Id": 10965, "Name": "卢龙口",
+    "Residents": [
+      { "Role": "Story", "Id": 12043, "Name": "关羽", "Point": { "X": 270, "Y": 2950 } },
+      { "Role": "Office", "Id": 17005, "Name": "四方使者", "Point": { "X": 410, "Y": 2890 },
+        "Greeting": "此地可交付关外军资。要领新令或是复命，还需过卢龙关回涿郡广场。", "Offer": "查看四方榜" },
+      { "Role": "Trade", "Id": 16036, "Name": "军需官", "Point": { "X": 550, "Y": 2830 },
+        "Greeting": "军中物资只供有通行印之人。请出示你的印信。", "Offer": "查验军需" }
+    ],
+    "Chest": { "X": 730, "Y": 2750 }
+  }
 ]
