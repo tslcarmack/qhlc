@@ -9,6 +9,7 @@
     <EmbeddedResource Include="..\..\assets\data\progression\factions.json" LogicalName="Qhlc.Player.factions.json" />
     <EmbeddedResource Include="..\..\assets\data\quests\regions.json" LogicalName="Qhlc.World.regions.json" />
     <EmbeddedResource Include="..\..\assets\data\quests\beacon.json" LogicalName="Qhlc.Quest.beacon.json" />
+    <EmbeddedResource Include="..\..\assets\data\quests\nameless.json" LogicalName="Qhlc.Quest.nameless.json" />
     <EmbeddedResource Include="..\..\assets\data\progression\chapter.json" LogicalName="Qhlc.chapter.json" />
     <EmbeddedResource Include="..\..\assets\data\progression\skills.json" LogicalName="Qhlc.Player.skills.json" />
     <ProjectReference Include="..\Qhlc.Core\Qhlc.Core.csproj" />

@@ -67,6 +67,7 @@ internal sealed class CampaignHud
         _notice.MouseFilter = Control.MouseFilterEnum.Ignore;
         Town = new TownPanel(root, quests, assetsRoot, icons, Refresh, () => SetModal(busy()));
         Quests = new QuestPanel(root, quests, assetsRoot, icons, text => _notice.Text = text, () => SetModal(busy()), Town.Open);
+        Quests.Changed += Refresh;
         Growth = new GrowthPanel(root, hero, assetsRoot, () => Save(), () => SetModal(busy()));
         Bag = new BagPanel(root, hero, inventory, catalog, icons, Save, changed, () => SetModal(busy()));
         Skills = new SkillPanel(root, hero.Growth, assetsRoot, Save, () => SetModal(busy()));

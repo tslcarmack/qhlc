@@ -27,6 +27,9 @@ internal sealed class QuestMarkers
             _actors.Add((view, character));
             var name = resident.Role == ResidentRole.Story ? "TalkNpc" : $"Talk{resident.Role}";
             var talk = Hotspot(actor, name, resident.Name, 114);
+            void RefreshActor() => actor.Visible = source.Present(resident);
+            panel.Changed += RefreshActor;
+            RefreshActor();
             panel.MapVisibility += visible => talk.Visible = visible;
             talk.Pressed += () => approach(resident.Point, () => panel.Talk(talk, resident));
         }

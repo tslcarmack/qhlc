@@ -17,6 +17,8 @@ P05 复测用 `./scripts/rpg_p05.ps1 -Godot <Godot.NET控制台程序路径>`，
 
 P06 复测用 `./scripts/rpg_p06.ps1 -Godot <Godot.NET控制台程序路径>`，串行包含前五阶段。四方委托、军需通行与买卖住宿验收见 [P06](P06.md)。
 
+P07 首段复测用 `./scripts/rpg_p07.ps1 -Godot <Godot.NET控制台程序路径>`，包含前六阶段，再串行实走守灯、借绳两线。七版存档与手测路径见 [P07](P07.md)。
+
 ## 过程管控
 
 | 时点 | 责任 | 操作与留下的证据 |

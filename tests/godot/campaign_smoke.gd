@@ -142,6 +142,18 @@ func _run() -> void:
 	if not _find("Identity") or not "等级 1" in _find("Identity").text:
 		_fail("creation failed")
 		return
+	if not _find("QuestVeil").visible or not "闭馆" in _find("QuestLine").text or not _find("Challenge").disabled:
+		_fail("opening did not lock the map")
+		return
+	if "--chapter" in OS.get_cmdline_user_args():
+		await _capture("opening")
+		for page in 6:
+			_click("QuestFirst")
+	else:
+		_click("CloseQuest")
+	if _find("QuestVeil").visible:
+		_fail("opening did not finish")
+		return
 	await _capture("map")
 	_key(KEY_C)
 	if not _focused("CloseGrowth") or not _find("Plus0").disabled:

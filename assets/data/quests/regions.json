@@ -15,7 +15,10 @@
     "Id": 10901, "Name": "北斗星君的家", "Residents": []
   },
   {
-    "Id": 12003, "Name": "涿郡广场", "ServiceArea": 10851, "Residents": []
+    "Id": 12003, "Name": "涿郡广场", "ServiceArea": 10851,
+    "Residents": [
+      { "Role": "Xun", "Id": 14096, "Name": "荀采", "Point": { "X": 1030, "Y": 650 } }
+    ]
   },
   {
     "Id": 12002, "Name": "涿郡街市", "Residents": []
@@ -32,6 +35,7 @@
   {
     "Id": 10965, "Name": "卢龙口",
     "Residents": [
+      { "Role": "Child", "Id": 15284, "Name": "井边小童", "Point": { "X": 690, "Y": 2870 } },
       { "Role": "Story", "Id": 12043, "Name": "关羽", "Point": { "X": 270, "Y": 2950 } },
       { "Role": "Office", "Id": 17005, "Name": "四方使者", "Point": { "X": 410, "Y": 2890 },
         "Greeting": "此地可交付关外军资。要领新令或是复命，还需过卢龙关回涿郡广场。", "Offer": "查看四方榜" },

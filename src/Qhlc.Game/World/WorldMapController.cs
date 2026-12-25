@@ -116,6 +116,7 @@ public partial class WorldMapController : Node2D
             _insideGate = Quests.GateAt(Quests.Foot);
             _hud.CancelWalk += CancelWalk;
             _markers = new(_sortedRoot!, AssetsRoot, Quests, _hud.QuestPanel!, Approach);
+            _hud.QuestPanel!.BeginOpening();
         }
     }
 

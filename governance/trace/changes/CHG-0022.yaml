@@ -1,0 +1,26 @@
+id: CHG-0022
+title: P07A 碑上无名序章与伙伴任务
+requirements: [REQ-0020]
+scope: [quest, dialogue, player, world, ui, save, combat, assets, docs, scripts, tests]
+impact:
+  modules: [MOD-QUEST, MOD-DIALOGUE, MOD-PLAYER, MOD-WORLD, MOD-UI, MOD-SAVE, MOD-COMBAT]
+  apis: [API-0002, CampaignSave, CampaignRegion, ChapterJournal, ChapterDialogue, PlayerCharacter]
+  data_migration: true
+  manual_review:
+    - description: P07A 序章、两线寻人、招募、旧档续玩和《碑上无名》体验。
+      confirmed: true
+acceptance:
+  - 新旅程展示可跳过的穿越序章，旧档保留位置和烽火分支。
+  - 复命后在广场找荀采，问关羽、守灯或借绳救人，返回复命只奖一次经验，按原等级邀约，不重复入册。
+  - 任务仅允许近身操作，指定战斗胜利才推进；七版存档校验任务事实，覆盖取消、败逃及重启。
+verification:
+  tests: [TEST-0021]
+  checks: [architecture, contracts, doc-language]
+documentation:
+  - docs/rpg/P07.md
+recovery:
+  rollback: code_only
+  notes: 保留六版存档备份，旧版程序不能读取七版。
+approvals:
+  implementer: self
+  reviewer: optional

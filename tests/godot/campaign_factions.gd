@@ -6,7 +6,7 @@ func _saved() -> Dictionary:
 
 func _check(coins: int, stock: int, active: int, pledge: int) -> bool:
 	var s := _saved()
-	if s.Version != 6 or s.Coins != coins or s.Bag["27007"] != stock or s.Factions.Active != active or s.Factions.Allegiance != pledge:
+	if s.Version != 7 or s.Coins != coins or s.Bag["27007"] != stock or s.Factions.Active != active or s.Factions.Allegiance != pledge:
 		_fail("account mismatch " + str(s))
 		return false
 	return true

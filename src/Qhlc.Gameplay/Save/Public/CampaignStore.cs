@@ -72,6 +72,7 @@ public sealed class CampaignStore(string path)
             if (number < 3 && property.Name is nameof(CampaignSave.SkillRanks) or nameof(CampaignSave.Loadout)) continue;
             if (number < 4 && property.Name is nameof(CampaignSave.Companions) or nameof(CampaignSave.Deployed)) continue;
             if (number < 5 && property.Name == nameof(CampaignSave.Beacon)) continue;
+            if (number < 7 && property.Name == nameof(CampaignSave.Chapter)) continue;
             if (number < 6 && property.Name == nameof(CampaignSave.Factions)) continue;
             if (!root.TryGetProperty(property.Name, out _)) throw new InvalidDataException($"缺少字段 {property.Name}");
         }

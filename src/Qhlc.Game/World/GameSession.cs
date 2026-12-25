@@ -18,6 +18,7 @@ internal sealed class GameSession
     internal IReadOnlyList<RoadGate> Gates { get; }
     internal CampaignRegion Region { get; }
     internal IReadOnlyDictionary<ResidentRole, NpcCharacter> Actors { get; }
+    internal ChapterJournal Chapter { get; private set; }
     internal QuestJournal Journal { get; private set; }
     private readonly IEquipCatalog _equipment;
 
@@ -37,6 +38,7 @@ internal sealed class GameSession
             ? (new PlayerCharacter(id, name.Trim(), body, new HeroGrowth(element), equipment), StarterInventory.Create(equipment))
             : save.Restore(id, body, equipment);
         Journal = save?.RestoreJournal() ?? new QuestJournal(QuestDefinition.Beacon, QuestProgress.New);
+        Chapter = save?.RestoreChapter() ?? new(ChapterStage.Opening, Journal.Progress.Stage);
         _roads = origin?._roads ?? new CampaignRoads(new EveArchive(assetsRoot), NtsTemplates.For(assetsRoot).Scenes);
         RoadGate? crossing = null;
         if (origin != null)
@@ -101,8 +103,13 @@ internal sealed class GameSession
     }
 
     /// <summary>战后分别推进剧情和势力，单挑不计入普通讨伐。</summary>
-    internal void RecordBattle(bool won, bool duel)
+    internal void RecordBattle(bool won, bool duel, bool lampEncounter)
     {
+        if (lampEncounter)
+        {
+            Chapter = new(Chapter.AfterBattle(Region.Id, !duel, won), Journal.Progress.Stage);
+            return;
+        }
         Journal = Journal.AfterBattle(Region.District, won, duel);
         World.Player.Growth!.Factions.RecordBattle(Region.District, won, duel);
     }
@@ -115,5 +122,24 @@ internal sealed class GameSession
     internal void Execute(QuestCommand command, CampaignStore store) =>
         Journal = Journal.Commit(Region.District, command, Bag, next => store.Write(Snapshot() with { Beacon = next }));
 
-    internal CampaignSave Snapshot() => CampaignSave.Capture(Region.Id, World.Player, Bag, Journal.Progress);
+    internal CampaignSave Snapshot() => CampaignSave.Capture(Region.Id, World.Player, Bag, Journal.Progress)
+        with
+    { Chapter = Chapter.Stage };
+
+    /// <summary>读完与跳过共用安全点。写盘失败保留开场，允许原地重试。</summary>
+    internal void FinishOpening(CampaignStore store)
+    {
+        if (Chapter.Stage != ChapterStage.Opening) return;
+        store.Write(Snapshot() with { Chapter = ChapterStage.Waiting });
+        Chapter = new(ChapterStage.Waiting, Journal.Progress.Stage);
+    }
+
+    /// <summary>角色和剧情进度合成一个安全点，写盘成功才更新当前会话。</summary>
+    internal void Advance(Resident resident, ChapterAction action, CampaignStore store)
+    {
+        var foot = new MapPoint(World.PlayerX, World.PlayerY);
+        if (!Region.Residents.Contains(resident) || !resident.Point.InReach(foot))
+            throw new InvalidOperationException("请再靠近一些");
+        Chapter = ChapterSettlement.Commit(Snapshot(), World.Player, _equipment, resident.Id, action, store.Write);
+    }
 }

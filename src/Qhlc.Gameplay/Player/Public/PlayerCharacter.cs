@@ -56,10 +56,17 @@ public sealed class PlayerCharacter : Character
     public VictoryReward RewardVictory(int enemies)
     {
         if (Growth == null) return default;
-        var reward = Growth.Win(enemies);
+        return ApplyReward(Growth.Win(enemies));
+    }
+
+    /// <summary>任务复命时沿用升级后的血气规则，不伪造胜场。</summary>
+    public VictoryReward RewardStory(int experience) => Growth == null ? default : ApplyReward(Growth.GainExperience(experience));
+
+    private VictoryReward ApplyReward(VictoryReward reward)
+    {
         if (reward.Levels > 0)
         {
-            BaseStats = Growth.Stats(Growth.Spent);
+            BaseStats = Growth!.Stats(Growth.Spent);
             SetCurrentVitals(EffectiveStats().MaxHp, BaseStats.MaxSp);
         }
         return reward;

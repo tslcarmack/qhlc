@@ -53,10 +53,14 @@ public partial class GameMain : Node2D
     /// <summary>先取得地图会话，再延迟换场，避免在触发遇敌的回调里释放地图节点。</summary>
     public void EnterBattle() => EnterEncounter(null);
 
-    private void EnterEncounter(int? duelId)
+    // 仅井边对话启动的这一次战斗可以推进守灯，回图立即清除。
+    private bool _lampEncounter;
+
+    private void EnterEncounter(int? duelId, bool lampEncounter = false)
     {
         if (_stashedWorldSession != null || FindStateNode<WorldMapController>() is not { } worldMap) return;
         if (duelId is int id && _campaign?.World.Player.Growth?.Companions.Eligible(id, RecruitRoute.Duel) != true) return;
+        _lampEncounter = lampEncounter;
         _duelId = duelId;
         _stashedWorldSession = worldMap.ExportSession();
         _battleBackdrop = worldMap.EncounterBackdrop();
@@ -69,10 +73,11 @@ public partial class GameMain : Node2D
         GD.Print($"GameMain: battle ended won={won}");
         if (_campaign != null)
         {
-            _campaign.RecordBattle(won, _duelId != null);
+            _campaign.RecordBattle(won, _duelId != null, _lampEncounter);
             _notice = SaveCampaign().Text;
         }
         _duelId = null;
+        _lampEncounter = false;
         ChangeState(SliceGameState.WorldRoam);
     }
 
@@ -238,7 +243,7 @@ public partial class GameMain : Node2D
         if (_campaign != null)
         {
             var origin = _campaign;
-            world.Quests = new(origin, _store, () => Travel(origin));
+            world.Quests = new(origin, _store, () => Travel(origin), () => EnterEncounter(null, lampEncounter: true));
             world.Notice = _notice;
             world.Officer = _campaign.Officer;
             world.Duel = id => EnterEncounter(id);

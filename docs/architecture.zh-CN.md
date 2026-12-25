@@ -60,6 +60,8 @@ Godot 4.7 编辑器按 project.godot 所在目录查找同名程序集的工程�
 ## 势力与经济
 
 - [P06](rpg/P06.md) 的势力归属和本命独立。HeroGrowth 持有 [FactionOffice](../src/Qhlc.Gameplay/Player/Public/FactionOffice.cs)，按[四方表](../assets/data/progression/factions.json)推导声望、归属和通行印。GameSession.RecordBattle 并行通知烽火与势力履历，不让单挑推进任何讨伐。API-0002 六版保留履历事实，一至五版中立进入。
+- [P07](rpg/P07.md) 从烽火复命衔接[首章剧情表](../assets/data/quests/nameless.json)。[ChapterJournal](../src/Qhlc.Gameplay/Quest/Public/ChapterJournal.cs) 按物理地图和人物校验任务转换；[ChapterDialogue](../src/Qhlc.Gameplay/Dialogue/Public/ChapterDialogue.cs) 只生成页和选项。QuestInteraction 负责近身提交，GameMain 仅为井边开战保留单次标记，回图先判定剧情战果，再保存。守灯不兼算普通讨伐。
+- [ChapterSettlement](../src/Qhlc.Gameplay/Save/Public/ChapterSettlement.cs) 经任务接口复核位置，独立角色预演复命或入册，写盘成功才更新实时角色。七版存档的 Chapter 区分救人方式和领奖状态；名册仍是武将归属的唯一依据。
 - [TownPanel](../src/Qhlc.Game/Ui/TownPanel.cs) 只接续对应使者或店主的近身对话，不跨服务切换。FactionBoard 与 MarketStall 分别呈现军令与市场。GameSession.CreateAccount 将当前区域、角色、库存和写盘回调绑定给 TownAccount，换图重新装配。
 - [市价表](../assets/data/inventory/market.json) 由 Inventory 的 MarketCatalog 加载，只开放清单中的药品。买卖基价只取 Item.Dat 的 +84、+88，校验禁售位和价格后才应用势力规则。Player 的 [TownMarket](../src/Qhlc.Gameplay/Player/Public/TownMarket.cs) 在预览和成交两次核对条件。[TownAccount](../src/Qhlc.Gameplay/Player/Public/TownAccount.cs) 先校验余额，再按订单增减物资或补满血气；写盘失败撤销本次改动。军令与市井共用该入口，未增工程或模块依赖。
 

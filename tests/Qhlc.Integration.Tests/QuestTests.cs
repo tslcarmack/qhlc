@@ -88,12 +88,15 @@ public sealed class QuestTests
             if (area.Residents.Count == 0) continue;
             var speaker = area.Residents.Single(r => r.Role == ResidentRole.Story);
             Assert.True(speaker.Point.InReach(speaker.Point));
-            var actor = new NpcCharacter(speaker.Id, speaker.Name, 0, default, new StubEquipCatalog(),
-                npcs.Single(n => n.Id == speaker.Id).ModelId);
-            var animator = new ActorAnimator();
-            animator.NotifyFacing(4);
-            animator.Tick(0, actor);
-            Assert.True(animator.TryGetFrame(assets, actor, out _, out _, out _) && animator.LastFrameUsedNpcWholeImage);
+            foreach (var resident in area.Residents)
+            {
+                var actor = new NpcCharacter(resident.Id, resident.Name, 0, default, new StubEquipCatalog(),
+                    npcs.Single(n => n.Id == resident.Id).ModelId);
+                var animator = new ActorAnimator();
+                animator.NotifyFacing(4);
+                animator.Tick(0, actor);
+                Assert.True(animator.TryGetFrame(assets, actor, out _, out _, out _) && animator.LastFrameUsedNpcWholeImage);
+            }
         }
         Assert.Throws<InvalidDataException>(() => CampaignRegion.Get(-1));
     }

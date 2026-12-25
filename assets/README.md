@@ -18,7 +18,7 @@
 | `assets/data/progression/skills.json` | 剧情技能编号、分支位置与配招上限 | Gameplay 嵌入，SkillTree 校验；名称、说明、属性、气力、前置、点数及上限均取 Skill.Dat |
 | `assets/data/encounters/opening.json` | 初战遭遇配置 | Gameplay 嵌入，OpeningEncounter 读取 |
 | `assets/data/eve.Emg` | 原始地图事件包，按目录名取图，按脚本中的换图指令关联目标键 | EveArchive 解析；CampaignRoads 筛选开放图，触发区和目标为一基格，路标为像素，见 [P06](../docs/rpg/P06.md) |
-| `assets/data/quests/` | regions.json 存开放地图、人物、服务归属、条件目标键和宝箱；beacon.json 存委托分支、对话与药品奖励 | Gameplay 嵌入；CampaignRegion 和 QuestDefinition 加载，人物编号取 Npc.Dat，X/Y 为脚底像素，不定义换图坐标 |
+| `assets/data/quests/` | regions.json 存开放地图、人物、服务归属、条件目标键和宝箱；beacon.json 存委托分支、对话与药品奖励；nameless.json 存序章、寻人对白、地图与伙伴编号和经验奖励 | Gameplay 嵌入；CampaignRegion、QuestDefinition 和 ChapterDefinition 加载，人物编号取 Npc.Dat，X/Y 为脚底像素，不定义换图坐标 |
 | `assets/pic/item*.BMg` 或 `assets/pic/item/*.BMg` | 药品、装备等物品原图，只读本地归档 | 物品编号 → Item.Dat 的 +24 IconId → 按归档目录查找 IconId.bmp；+93 是限制位。复用 ItemIcons，缺图保留名称，不单绘或导出 PNG |
 | `assets/data/<模块>/` | 未来物品、任务、对话等表，例如 inventory、quests、dialogue | 纯 C# 模块优先沿用嵌入资源，不引入 Godot |
 

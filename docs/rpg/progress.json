@@ -1,9 +1,9 @@
 {
-  "branch": "codex/rpg-06-factions",
-  "base": "470514e0cfa6814b2d17d18a31cff7196dca36b8",
-  "change": "CHG-0021",
-  "record": "docs/rpg/P06.md",
-  "next": "P06 已放行，本地归档后启动 P07。",
+  "branch": "main",
+  "base": "b2e27bc1aef5a6121c2516d75aab502e558374bd",
+  "change": "CHG-0022",
+  "record": "docs/rpg/P07.md",
+  "next": "07B 另立变更及任务分支，核对通往广宗方向的原始地图事件和可达落点，建立黄巾之乱制作卡；P07 人工验收仍待整章完成。",
   "tasks": [
     {"id":"01A","name":"基线和计划","after":null,"state":"verified","evidence":"已核对分支和 REQ-0013，范围见 P01.md。"},
     {"id":"01B","name":"成长与战斗规则","after":"01A","state":"verified","evidence":"Debug 构建通过；TEST-0014 通过 7 项，覆盖配招、胜负、加点和跨级。"},
@@ -28,12 +28,13 @@
     {"id":"06C","name":"步行转场与人物交互整改","after":"06B","state":"verified","evidence":"rpg_p06.ps1 通过 P01 至 P06；任务 13 项、阵营与经济 21 项，含事件包双路口比对、两条任务实走及交易重启。"},
     {"id":"06D","name":"原始事件包与多地图路网","after":"06C","state":"verified","evidence":"rpg_p06.ps1 通过 P01 至 P06，含 3673 图事件引用、8 图 13 条有向连接、幽州续玩、两条任务及城镇服务。"},
     {"id":"06E","name":"势力与经济回归放行","after":"06D","state":"verified","evidence":"已接入技能等级。299 招 2040 组合，16 组召唤形态及 1710 回放场景通过；P01 至 P06 自动回归通过，TEST-0020 共 63 项。用户已确认 P06 人工验收，全量门禁及 250 项测试通过。"},
-    {"id":"07A","name":"穿越序章与首个伙伴任务","after":"06E","state":"todo","evidence":"独立备稿 docs/rpg/P07-story.zh-CN.md；尚未接入游戏。"},
+    {"id":"07A","name":"穿越序章与首个伙伴任务","after":"06E","state":"verified","evidence":"P01 至 P07A 场景回归通过，含守灯、败逃改借绳、复命邀约及重启。TEST-0021 七项，Release 全仓 257 项通过；用户已确认 P07A 人工验收，整章另验。"},
     {"id":"07B","name":"黄巾之乱、首章内容验收","after":"07A","state":"todo","evidence":""},
     {"id":"08A","name":"后续战役与多结局","after":"07B","state":"todo","evidence":""},
     {"id":"08B","name":"兼容性、导出包与发行审核","after":"08A","state":"todo","evidence":""}
   ],
   "artifacts": {
+    "07A": ["docs/rpg/P07.md","assets/data/quests/nameless.json","assets/data/quests/regions.json","src/Qhlc.Gameplay/Quest/Public/ChapterDefinition.cs","src/Qhlc.Gameplay/Quest/Public/ChapterJournal.cs","src/Qhlc.Gameplay/Dialogue/Public/ChapterDialogue.cs","src/Qhlc.Gameplay/Save/Public/ChapterSettlement.cs","src/Qhlc.Gameplay/Save/Public/CampaignSave.cs","src/Qhlc.Game/World/GameSession.cs","src/Qhlc.Game/Ui/QuestPanel.Chapter.cs","tests/Qhlc.Integration.Tests/ChapterTests.cs","tests/godot/campaign_chapter.gd","scripts/rpg_p07.ps1"],
     "06E": ["assets/data/combat/skill_levels.json","src/Qhlc.Gameplay/Combat/Skills/SkillLevelCatalog.cs","tests/Qhlc.Combat.Tests/SkillLevelTests.cs","assets/data/progression/chapter.json","assets/data/progression/skills.json","src/Qhlc.Gameplay/Player/Public/SkillTree.cs","src/Qhlc.Gameplay/Player/Public/SkillBook.cs","src/Qhlc.Gameplay/World/Public/CampaignRoads.cs","src/Qhlc.Core/Nts/ItemAppearance.cs","src/Qhlc.Core/Nts/NtsJma.cs","src/Qhlc.Core/Nts/Tables/SceneTable.cs","src/Qhlc.Core/Nts/Tables/SkillTable.cs","src/Qhlc.Core/Nts/Tables/WeapBodyTable.cs","src/Qhlc.Core/Nts/Tables/NtsTemplates.cs","src/Qhlc.Core/Nts/Tables/NpcTable.cs","src/Qhlc.Core/Nts/Tables/ItemTable.cs","src/Qhlc.Gameplay/Player/Public/CompanionProfile.cs","src/Qhlc.Gameplay/Inventory/Public/Medicine.cs","src/Qhlc.Gameplay/Inventory/Public/MarketCatalog.cs","tests/Qhlc.Core.Tests/TemplateTableTests.cs","tests/Qhlc.Integration.Tests/ChapterTemplateTests.cs"],
     "06D": ["src/Qhlc.Core/Nts/EveArchive.cs","src/Qhlc.Core/Nts/NtsArchive.cs","src/Qhlc.Gameplay/World/Public/CampaignRoads.cs","src/Qhlc.Gameplay/World/Public/CampaignRegion.cs","assets/data/quests/regions.json","src/Qhlc.Game/World/GameSession.cs","src/Qhlc.Game/World/QuestMarkers.cs","src/Qhlc.Game/World/WorldMapController.cs","src/Qhlc.Game/Ui/QuestPanel.cs","tests/Qhlc.Core.Tests/EveArchiveTests.cs","tests/Qhlc.Integration.Tests/QuestTests.cs","tests/godot/campaign_walk.gd","scripts/rpg_p06.ps1"],
     "06C": ["assets/data/quests/regions.json","src/Qhlc.Gameplay/World/Public/CampaignRegion.cs","src/Qhlc.Game/World/QuestMarkers.cs","src/Qhlc.Game/World/WorldMapController.cs","src/Qhlc.Game/World/GameSession.cs","src/Qhlc.Game/Ui/QuestPanel.cs","src/Qhlc.Game/Ui/TownPanel.cs","tests/Qhlc.Integration.Tests/QuestTests.cs","tests/godot/campaign_walk.gd","tests/godot/campaign_quests.gd","tests/godot/campaign_factions.gd"],

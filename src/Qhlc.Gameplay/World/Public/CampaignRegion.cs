@@ -37,15 +37,16 @@ public sealed record CampaignRegion(int Id, string Name, IReadOnlyList<Resident>
         if (rows is not { Length: > 1 } || rows.Any(r => r.Id <= 0 || string.IsNullOrWhiteSpace(r.Name) ||
             r.Residents == null || r.Residents.DistinctBy(n => n.Role).Count() != r.Residents.Count ||
             r.Residents.Any(n => !Enum.IsDefined(n.Role) || n.Id <= 0 || string.IsNullOrWhiteSpace(n.Name) ||
-                n.Role != ResidentRole.Story && (string.IsNullOrWhiteSpace(n.Greeting) || string.IsNullOrWhiteSpace(n.Offer))) ||
+                n.Role is ResidentRole.Office or ResidentRole.Trade or ResidentRole.Inn && (string.IsNullOrWhiteSpace(n.Greeting) || string.IsNullOrWhiteSpace(n.Offer))) ||
             r.Points.Any(p => p is not { X: > 0, Y: > 0 }) ||
-            r.ServiceArea is int district && (r.Residents.Count != 0 ||
-                !rows.Any(other => other.Id == district && other.ServiceArea == null && other.Residents.Count > 0))) ||
+            r.ServiceArea is int district && (!rows.Any(other => other.Id == district && other.ServiceArea == null && other.Residents.Count > 0 &&
+                !other.Residents.Select(n => n.Role).Intersect(r.Residents.Select(n => n.Role)).Any()))) ||
             rows.DistinctBy(r => r.Id).Count() != rows.Length)
             throw new InvalidDataException("剧情区域或服务归属无效");
         return rows.ToDictionary(r => r.Id, r => r with
         {
-            Residents = Array.AsReadOnly(rows.Single(a => a.Id == r.District).Residents.ToArray()),
+            Residents = Array.AsReadOnly(r.ServiceArea == null ? r.Residents.ToArray() :
+                rows.Single(a => a.Id == r.District).Residents.Concat(r.Residents).ToArray()),
             BranchKeys = r.BranchKeys == null ? null : r.BranchKeys.ToDictionary().AsReadOnly()
         });
     }
@@ -70,4 +71,4 @@ public sealed record Resident(ResidentRole Role, int Id, string Name, MapPoint P
 
 /// <summary>一次对话只可进入当前人物提供的服务。</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<ResidentRole>))]
-public enum ResidentRole { Story, Office, Trade, Inn }
+public enum ResidentRole { Story, Office, Trade, Inn, Xun, Child }

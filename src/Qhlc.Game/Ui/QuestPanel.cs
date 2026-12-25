@@ -7,12 +7,12 @@ using static Qhlc.Game.JadeUi;
 namespace Qhlc.Game;
 
 /// <summary>共用一张漆面显示人物对话、行记和宝箱。选路先看目标与酬谢，再确认落盘。</summary>
-internal sealed class QuestPanel
+internal sealed partial class QuestPanel
 {
     private readonly QuestInteraction _source;
     private readonly Action<string> _notice;
     private readonly Control _map, _veil;
-    private readonly Label _objective, _title, _subtitle, _body, _hint;
+    private readonly Label _trackedTitle, _objective, _title, _subtitle, _body, _hint;
     private readonly Button _log, _close, _first, _second;
     private readonly Control _portrait;
     private readonly HeroFigure _figure;
@@ -45,8 +45,8 @@ internal sealed class QuestPanel
         _log = JadeUi.Action(_map, "OpenJournal", "", 8, 103, 256, Log, "091719ec", 62);
         ReturnFocus = _log;
         Motif(_log, "scroll", 22, 16, 29, 29, Gold);
-        Text(_log, Journal.Quest.Title, 60, 3, 176, 19, Gold, true);
-        _objective = Text(_log, Journal.Objective, 60, 29, 180, 15);
+        _trackedTitle = Text(_log, source.Title, 60, 3, 176, 19, Gold, true);
+        _objective = Text(_log, source.Objective, 60, 29, 180, 15);
         _objective.Name = "QuestObjective";
         var area = source.Region;
         var road = new Control { Size = new(172, 95), MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -96,7 +96,21 @@ internal sealed class QuestPanel
         MapVisibility?.Invoke(visible);
     }
 
-    internal void Close() => _veil.Hide();
+    internal void Close()
+    {
+        if (_source.Chapter.Stage == ChapterStage.Opening)
+        {
+            try { _source.FinishOpening(); }
+            catch (Exception ex)
+            {
+                GD.PrintErr($"Opening: {ex}");
+                _hint.Text = "保存失败，请重试";
+                return;
+            }
+        }
+        _close.Text = "返回";
+        _veil.Hide();
+    }
 
     /// <summary>只显示相对于玩家的道路方向，不接收输入。旧档在远处也可辨认归途。</summary>
     internal void UpdateDirection(MapPoint foot)
@@ -119,6 +133,13 @@ internal sealed class QuestPanel
 
     private void Log()
     {
+        if (_source.TrackingChapter)
+        {
+            Show(_log, _source.Title, _source.Chapter.Completed ? "行记 · 已完成" : "行记 · 寻人",
+                _source.Chapter.Completed ? _source.Chapter.Story.Lines["after"] : "过关四十七人，归四十六人。荀采正在涿郡广场清点名册。\n" + Journal.Route!.Ending,
+                _source.Objective);
+            return;
+        }
         var q = Journal.Quest;
         var route = Journal.Route;
         var done = Journal.Progress.Stage == QuestStage.Completed;
@@ -138,6 +159,11 @@ internal sealed class QuestPanel
     {
         if (!_source.CanTalk(resident)) return;
         _figure.Refresh(_assets, _source.Actor(resident));
+        if (_source.ReadChapter(resident) is { } scene)
+        {
+            ReadPage(origin, resident, scene, 0);
+            return;
+        }
         if (resident.Role != ResidentRole.Story)
         {
             Show(origin, resident.Name, _source.Region.Name, resident.Greeting, "", portrait: true);
@@ -218,8 +244,7 @@ internal sealed class QuestPanel
             _hint.Text = ex is InvalidOperationException ? ex.Message : "保存失败，进度未变，请重试";
             return;
         }
-        _objective.Text = Journal.Objective;
-        Changed?.Invoke();
+        RefreshTracker();
         _notice(reward == null ? Journal.Objective : "获得 " + reward.Label);
         if (command.Action == QuestAction.Report)
             Talk(ReturnFocus, _source.Region.Residents.Single(n => n.Role == ResidentRole.Story));

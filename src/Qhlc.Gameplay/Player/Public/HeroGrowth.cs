@@ -84,6 +84,15 @@ public sealed class HeroGrowth
         if (enemies < 1) throw new ArgumentOutOfRangeException(nameof(enemies));
         var coins = (int)Math.Min(int.MaxValue - Coins, (long)Rules.VictoryCoins * enemies);
         var earned = (long)Rules.VictoryXp * enemies;
+        var reward = GainExperience(earned);
+        Coins += coins;
+        return reward with { Coins = coins };
+    }
+
+    /// <summary>仅发放经验，不触发普通讨伐、声望或铜钱奖励。</summary>
+    internal VictoryReward GainExperience(long earned)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(earned);
         var remaining = earned + Experience;
         var oldLevel = Level;
         while (Level < Rules.LevelCap && remaining >= NextLevelXp)
@@ -92,8 +101,7 @@ public sealed class HeroGrowth
             Level++;
         }
         Experience = Level == Rules.LevelCap ? 0 : (int)remaining;
-        Coins += coins;
-        return new((int)(earned - remaining + Experience), coins, Level - oldLevel);
+        return new((int)(earned - remaining + Experience), 0, Level - oldLevel);
     }
 
     internal CharacterStats Stats(StatPoints points)
